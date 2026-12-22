@@ -204,7 +204,7 @@ own cards may go up to 2 over, because they are the reason to pick that leader.
 
 ## Checks on the history
 
-The names here come from general knowledge and must be checked against a source before release (milestone 9). Points to
+The names here come from general knowledge and must be checked against a source before release (milestone 10). Points to
 look at first:
 
 - **Night Witches** were the Soviet 588th Night Bomber Regiment, which flew light biplanes.

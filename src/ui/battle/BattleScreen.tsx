@@ -161,7 +161,7 @@ export function BattleScreen({ battle, onLeave, onAgain }: Props) {
     const hurt = events.some((e) => e.type === 'damaged' && e.target === id);
     const using = events.some((e) => e.type === 'directiveUsed' && e.seat === seat);
     return (
-      <div className={`bar ${mine ? 'mine' : 'theirs'}`}>
+      <div className={`bar ${mine ? 'mine' : 'theirs'}${aimed ? ' aim' : ''}`} data-leader={id} onClick={(e) => aimed && !(e.target as Element).closest('button') && tap(id, null)}>
         <button
           type="button"
           className={['leader', aimed && 'aim', marked === id && 'marked', hurt && 'shaken'].filter(Boolean).join(' ')}

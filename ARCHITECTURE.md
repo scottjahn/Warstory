@@ -16,7 +16,8 @@ Accord asks the server for news every so often, which suits long turns. A card g
 at once, so this part follows Frontline1944.
 
 **No PixiJS or canvas.** At most 12 units and 8 cards are on screen, which ordinary page elements with CSS animation
-handle well. That also gives sharp text, screen-reader support and simple tests.
+handle well. That also gives sharp text, screen-reader support and simple tests. Milestone 9 adds a 3D layer for the
+units and battle effects behind these elements, which keep the numbers, the touch targets and the spoken names.
 
 ## 2. The parts
 
@@ -39,6 +40,7 @@ handle well. That also gives sharp text, screen-reader support and simple tests.
 | `src/ui/` | React screens and styles | `engine`, `content`, `ai`, `game` |
 | `src/server/` | Rooms, WebSocket, storage, page serving | `engine`, `content`, `game/online` message types |
 | `src/runner/` | Headless games and balance reports | `engine`, `content`, `ai`, `game` |
+| `pwa/` | Service worker and the build step that fills it in | nothing |
 | `server/` | Dockerfile and hosting notes | |
 | `tests/` | All tests | anything |
 
@@ -190,7 +192,7 @@ Phones cut connections whenever the screen locks, so this must be routine:
 
 Messages are checked for shape and size and limited per connection. Codes cannot be guessed at speed because joins are
 limited per address, as in Accord. Player names are limited in length and shown as plain text. There is no chat; a few
-fixed phrases come in milestone 9.
+fixed phrases come in milestone 10.
 
 ## 6. Hosting
 
@@ -230,9 +232,13 @@ warstory.example.com {
 
 ## 7. PWA
 
-- Installs to the home screen, opens full screen in portrait.
-- The service worker stores the whole game, so Skirmish, Campaign and the deck builder work offline.
-- When a new version is ready the game says so on the main menu. It never reloads during a battle.
+- Installs to the home screen and opens full screen, upright or on its side. The main menu offers to install where the
+  browser allows it; on an iPhone or iPad it is Share > Add to Home Screen.
+- `pwa/sw.js` is the service worker. It stores the whole game, so everything but online play works offline.
+  `pwa/offlineCopy.ts` gives it the list of files during `npm run build`, each with a fingerprint. A server or proxy that
+  rewrites files on the way would therefore stop the game from installing.
+- A new version is fetched in the background. It takes over when the player taps "New version ready" on the main menu, or
+  the next time the game is opened after being closed. It never reloads during a battle.
 - Decks, settings and a battle in progress are stored on the device. A deck can be copied as a short **deck code** to
   move or share it.
 

@@ -14,7 +14,7 @@ export interface Drag {
 
 export interface Drop {
   source: Source;
-  /** The unit or leader let go on, if any. */
+  /** The unit or leader let go on, if any. Anywhere on a leader's bar counts as the leader. */
   target: TargetId | null;
   /** Let go over the player's own row or the space around it. */
   onBoard: boolean;
@@ -90,7 +90,7 @@ export function useGestures({ canDrag, onPick, onDrop, onLook }: Handlers) {
       const row = [...e.currentTarget.querySelectorAll('.row.mine .unit')].map((u) => u.getBoundingClientRect());
       onDrop({
         source: p.source!,
-        target: under?.closest<HTMLElement>('[data-target]')?.dataset.target ?? null,
+        target: under?.closest<HTMLElement>('[data-target]')?.dataset.target ?? under?.closest<HTMLElement>('[data-leader]')?.dataset.leader ?? null,
         onBoard: under?.closest('.row, .desk') != null,
         slot: row.filter((r) => r.left + r.width / 2 < e.clientX).length,
       });

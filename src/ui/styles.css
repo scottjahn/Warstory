@@ -194,6 +194,19 @@ button small {
   line-height: 1.1;
 }
 
+.menu-page button.news {
+  border-color: var(--go);
+  color: var(--go);
+}
+
+.menu-page footer {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
 .directive-text {
   font-size: 1.0625rem;
   line-height: 1.25;

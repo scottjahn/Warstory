@@ -44,4 +44,7 @@ next. Scott's notes from testing go in `TODO.md`.
 - `src/game/`: client logic with no React. `battle.ts` one battle as the screen sees it, `playback.ts` events into
   animation frames, `saves.ts` the battle kept in the browser, `log.ts` the battle log
 - `src/runner/`: headless games
-- `src/ui/`: React screens; `battle/` is the battle screen
+- `src/ui/`: React screens; `battle/` is the battle screen, `install.ts` installing and updating
+- `pwa/`: the service worker and the build step that lists the files for it. Check changes with `npm run build` and
+  `npm run preview`; the dev server does not use it
+- Raise `version` in `package.json` with each milestone; the main menu shows it

@@ -3,6 +3,7 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { keepOnDevice } from './install';
 import './styles.css';
 import './battle/battle.css';
 
@@ -11,3 +12,4 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+if (import.meta.env.PROD) void keepOnDevice();

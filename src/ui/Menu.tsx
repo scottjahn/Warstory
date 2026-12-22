@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { version } from '../../package.json';
 import { content } from '../content';
 import type { SavedBattle } from '../game/saves';
 import { NATION_MARKS } from './icons';
+import { install, takeUpdate, useInstall } from './install';
 
 const leaders = Object.values(content.leaders);
 const lastName = (id: string) => content.leaders[id].name.split(' ').at(-1)!;
@@ -15,6 +17,7 @@ interface Props {
 export function Menu({ saved, onContinue, onStart }: Props) {
   const [you, setYou] = useState('churchill');
   const [opponent, setOpponent] = useState('rommel');
+  const device = useInstall();
 
   /** Choosing the leader you are facing swaps the two, since people rarely want a mirror match by accident. */
   function chooseYou(id: string): void {
@@ -42,6 +45,12 @@ export function Menu({ saved, onContinue, onStart }: Props) {
   return (
     <main className="menu-page">
       <h1>Warstory</h1>
+      {device.update && (
+        <button type="button" className="news" onClick={takeUpdate}>
+          New version ready
+          <small>Tap to update</small>
+        </button>
+      )}
       {saved && (
         <button type="button" className="primary" onClick={onContinue}>
           Carry on your battle
@@ -64,6 +73,14 @@ export function Menu({ saved, onContinue, onStart }: Props) {
           {saved && <small>Gives up the battle in progress</small>}
         </button>
       </form>
+      <footer>
+        <span>{`Version ${version}`}</span>
+        {device.install && (
+          <button type="button" onClick={install}>
+            Install on this device
+          </button>
+        )}
+      </footer>
     </main>
   );
 }

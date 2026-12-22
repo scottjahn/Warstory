@@ -10,15 +10,17 @@ S, M, L.
 | 2 | **First playable** | Churchill against Rommel on your phone, with simple cards | M |
 | 3 | Full card rules | Every keyword, and both leaders' real decks | M |
 | 4 | A real opponent | Three difficulty levels, and the first balance report | M |
-| 5 | Deck builder and install | Build decks, install the game, play offline | M |
+| 5 | Deck builder | Build decks, keep them and share them | M |
 | 6 | **Online play (MVP)** | Play a friend through your server | L |
 | 7 | All six leaders | The full 88-card set, balanced | L |
 | 8 | WW2 campaign | Solo battles from each leader's war | L |
-| 9 | Polish and release | Art, sound, tutorial, history check | M |
+| 9 | Units in 3D | Models on the board, aircraft that fly in and bomb | L |
+| 10 | Polish and release | Art, sound, tutorial, history check | M |
 
 **Why this order.** You play on a phone as early as possible, because fun is the biggest unknown. Online comes before the
 other four leaders because hidden information shapes the engine, and it is easier to get right with a small card set.
-Milestones 7 and 8 can swap if you would rather have the campaign sooner.
+Milestones 7 and 8 can swap if you would rather have the campaign sooner. Milestone 9 changes only what the battle looks
+like, so it can move up to any point after milestone 3.
 
 ## How each milestone runs
 
@@ -47,7 +49,7 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 
 ## 1. Rules engine
 
-*Built 21 December 2026. Waiting for your test.*
+*Built 21 December 2026.*
 
 **Build**
 - Setup, opening card swap, going second, turns, Supply, drawing, Attrition, hand and board limits
@@ -70,7 +72,7 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 
 ## 2. First playable
 
-*Built 21 December 2026. Waiting for your test.*
+*Built 21 December 2026. Play tested 22 December: "Overall it's good."*
 
 **Build**
 - The battle screen from `DESIGN.md` section 7, portrait first, then tablet and desktop
@@ -80,10 +82,16 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 - Skirmish against the simple computer player
 - A battle survives closing the browser
 
+**Added after play testing** (22 December 2026)
+- An attack on a leader can be dropped anywhere on their bar
+- Toughness is red and Strength is green
+- Moved here from milestone 5: icons, install, offline play, and "New version ready" on the main menu
+
 **You test**
 1. On your phone, play three games as each leader using one thumb.
 2. Close the browser during a battle, open it again, and carry on.
 3. Play one game on a desktop.
+4. Install it on a tablet, switch on airplane mode, and play a whole game.
 
 **What to judge:** Does it feel good to play? Can you read the cards? Is 6 units a side right? Do games run too long at
 30 life? Is the computer's turn shown too fast or too slowly?
@@ -133,18 +141,16 @@ finish cleanly.
 **Done when** Normal beats the milestone 2 player at least 80% of the time, Hard beats Normal at least 60% of the time,
 no move takes more than 1 second on your phone, and Churchill against Rommel is between 45/55 and 55/45.
 
-## 5. Deck builder and install
+## 5. Deck builder
 
 **Build**
 - Leader screen with biography and Directive
 - Deck builder: filter by cost, type and text; card counts; cost curve; clear reasons when a deck is not legal
 - Several saved decks per leader; deck codes to copy and paste
-- PWA: icons, install, full offline play, "new version ready" on the main menu
 
 **You test**
 1. Build a deck on your phone in under five minutes and win with it.
 2. Send its code to another device and load it there.
-3. Install the game, switch on airplane mode, and play a whole game.
 
 **Done when** an illegal deck can never start a game, and an installed copy updates itself without losing decks or a
 battle in progress.
@@ -201,11 +207,35 @@ Leaders are added one at a time, in that order, and each is playable as soon as 
 **Done when** every battle can be won, Normal difficulty wins against a starter deck 30% to 60% of the time in test runs,
 and every history note has a source.
 
-## 9. Polish and release
+## 9. Units in 3D
+
+*Asked for by the play testers, 22 December 2026.*
+
+**Build**
+- A unit becomes a 3D model on the board when it is deployed. Its Strength, Toughness and keywords stay readable beside it
+- Its original card appears when the mouse rests on it, or when it is held on a touch screen
+- Attacks to suit the unit: tanks and guns fire, aircraft dive, ships fire broadsides, infantry charge
+- Operations and Directives happen on the board: for Air Strike an aircraft flies in and drops its bomb, for Artillery
+  Barrage shells land along the enemy row
+- Hits, destroyed units, repairs and new keywords in the same style
+- One model for each unit type first, then its own for each famous unit (Tiger I, Spitfire, HMS Warspite). Frontline1944
+  already has tanks, aircraft, ships and soldiers to start from
+- The flat board stays, for slow devices and for people who turn motion off
+
+**You test**
+1. Play three games on the tablet and one on the oldest phone you have.
+2. Hand it to the play testers again.
+
+**Decide first:** the look, from two or three sample units on a real board, before all of them are made.
+
+**Done when** every card in the game has its own attack or effect, a battle holds 30 pictures a second on your phone with
+12 units in play, the numbers can still be read at 360 pixels wide, and the 3D part is under 2 MB and works offline.
+
+## 10. Polish and release
 
 **Build**
 - A playable tutorial of about five minutes
-- Card art in one style, leader portraits, table design per leader
+- Card art in one style, leader portraits, table design per leader (the 3D models can be the source for the card art)
 - Sound, music, volume and mute; phone vibration where supported
 - Fixed phrases online, instead of chat
 - Accessibility pass, including reduced motion and screen readers

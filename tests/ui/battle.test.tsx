@@ -243,6 +243,28 @@ describe('dragging and holding', () => {
     expect(document.querySelector('.selected'), 'the click after a drag is not a tap').toBeNull();
   });
 
+  it.each(['.counts', '.menu', '.bar'])('attacks the leader when let go anywhere on their bar: %s', (part) => {
+    carryOn({ mine: ['light-tank'] });
+    drag(find(/^Your Light Tank/)!, document.querySelector(part === '.bar' ? '.bar.theirs' : `.bar.theirs ${part}`)!);
+    expect(saved().state.players[1].life).toBe(27);
+  });
+
+  it('attacks the leader when their bar is tapped beside the name', () => {
+    carryOn({ mine: ['light-tank'] });
+    const counts = document.querySelector('.bar.theirs .counts')!;
+    fireEvent.click(counts);
+    expect(saved().state.players[1].life).toBe(30);
+    press(/^Your Light Tank/);
+    fireEvent.click(counts);
+    expect(saved().state.players[1].life).toBe(27);
+  });
+
+  it('does not attack the leader past a Guard, even on their bar', () => {
+    carryOn({ mine: ['light-tank'], theirs: ['machine-gun-nest'] });
+    drag(find(/^Your Light Tank/)!, document.querySelector('.bar.theirs')!);
+    expect(saved().state.players[1].life).toBe(30);
+  });
+
   it('deploys a unit by dragging it to the board', () => {
     carryOn({ hand: ['rifle-squad'], mine: ['light-tank'] });
     drag(find(/^Rifle Squad/)!, row('Your units'));

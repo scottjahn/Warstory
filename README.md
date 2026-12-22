@@ -4,7 +4,7 @@ A card battle game between leaders from history, for phones and browsers. The fi
 Churchill, Roosevelt, Zhukov, Rommel, Yamamoto and Mannerheim.
 
 **Status:** you can play Churchill against Rommel in the browser, with 15 simple cards and a simple computer opponent.
-The full card rules are next; see milestone 3.
+It installs on a phone or tablet and plays offline. The full card rules are next; see milestone 3.
 
 | Read | For |
 | --- | --- |
