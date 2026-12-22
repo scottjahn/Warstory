@@ -144,6 +144,14 @@ export const BENCH_CASES: BenchCase[] = [
     theirs: [],
   },
   {
+    name: 'Air, Land and Naval',
+    doThis: 'Pick up Flak Battery, Torpedo Boat and Strafing Run, and see which enemies light up.',
+    expect: 'Only the Stuka, only the Cruiser, and only the Tank, the Artillery and the Infantry.',
+    yours: [],
+    hand: ['flak-battery', 'torpedo-boat', 'strafing-run'],
+    theirs: units('stuka', 'cruiser', 'panzer-iii', 'field-gun', 'rifle-squad'),
+  },
+  {
     name: 'A destroyed unit this turn',
     doThis: 'Attack the Rifle Squad with the Field Gun, then play Captured Fuel.',
     expect: 'You draw 2 cards instead of 1.',

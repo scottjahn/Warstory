@@ -1,4 +1,4 @@
-import type { Condition, Content, HandCard, Keyword, Seat, TargetId, Unit, UnitCard } from './types';
+import type { Condition, Content, HandCard, Keyword, Seat, TargetId, TypeGroup, Unit, UnitCard } from './types';
 
 export const otherSeat = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
 export const leaderTarget = (seat: Seat): TargetId => `leader${seat}`;
@@ -8,6 +8,9 @@ export function unitCard(unit: Unit, content: Content): UnitCard {
   if (card?.kind !== 'unit') throw new Error(`"${unit.card}" is not a unit card`);
   return card;
 }
+
+/** Whether a unit is of a type, or one of the land types. */
+export const isOfType = ({ type }: UnitCard, wanted: TypeGroup): boolean => (wanted === 'land' ? type === 'infantry' || type === 'tank' || type === 'artillery' : type === wanted);
 
 /** A unit that has just arrived. */
 export const freshUnit = (id: string, card: string, turn: number): Unit => ({ id, card, damage: 0, buffs: [], deployedOn: turn, attackedOn: 0, suppressedOn: 0, lost: [] });

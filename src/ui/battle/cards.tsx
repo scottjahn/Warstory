@@ -1,13 +1,11 @@
 /** How cards and units look. Nothing here knows the rules; it shows the numbers the engine gives. */
 import { content } from '../../content';
-import { KEYWORDS } from '../../content/keywords';
-import { isSuppressed, unitCard, unitStats, type Card, type GameEvent, type Keyword, type Outcome, type TargetId, type Unit } from '../../engine';
+import { KEYWORDS, TYPE_NAMES } from '../../content/keywords';
+import { isOfType, isSuppressed, unitCard, unitStats, type Card, type GameEvent, type Keyword, type Outcome, type TargetId, type Unit } from '../../engine';
 import { ICONS, KEYWORD_ICONS, TYPE_ICONS } from '../icons';
 
-const TYPE_NAMES = { infantry: 'Infantry', tank: 'Tank', artillery: 'Artillery', air: 'Air', naval: 'Naval' };
-
 /** Where the long words in card names may break on a narrow card. Browsers do not hyphenate capitalised words. */
-const BREAKS = ['Ma-chine', 'Motor-cycle', 'Engi-neers', 'Quar-ter-master', 'Artil-lery', 'Requi-sition', 'Infan-try', 'De-stroyer', 'Vet-eran', 'Panzer-grena-diers', 'Entren-ched', 'Battle-ship', 'Com-mandos', 'Relent-less', 'Ad-vance', 'Re-serve', 'Arm-ored', 'Gar-dens', 'War-spite', 'Bletch-ley', 'Lan-caster', 'Squad-ron', 'Oper-ation', 'Cap-tured', 'Bar-rage'];
+const BREAKS = ['Ma-chine', 'Motor-cycle', 'Engi-neers', 'Quar-ter-master', 'Artil-lery', 'Requi-sition', 'Infan-try', 'De-stroyer', 'Vet-eran', 'Panzer-grena-diers', 'Entren-ched', 'Battle-ship', 'Com-mandos', 'Relent-less', 'Ad-vance', 'Re-serve', 'Arm-ored', 'Gar-dens', 'War-spite', 'Bletch-ley', 'Lan-caster', 'Squad-ron', 'Oper-ation', 'Sharp-shooter', 'Tor-pedo', 'Straf-ing', 'Bat-tery', 'Cap-tured', 'Bar-rage'];
 
 /** A card's name on a small card. A word moves to the next line whole, and only breaks when it is wider than the card. */
 const BreakableName = ({ name }: { name: string }) => (
@@ -19,7 +17,13 @@ const BreakableName = ({ name }: { name: string }) => (
 );
 
 export const typeName = (card: Card): string => `${card.elite ? 'Elite ' : ''}${card.kind === 'unit' ? TYPE_NAMES[card.type] : 'Operation'}`;
-const typeIcon = (card: Card) => TYPE_ICONS[card.kind === 'unit' ? card.type : 'operation'];
+const isLand = (card: Card): boolean => card.kind === 'unit' && isOfType(card, 'land');
+
+/** The picture for a card's type, on sky, land or sea. */
+function Art({ card }: { card: Card }) {
+  const ground = card.kind !== 'unit' ? '' : isLand(card) ? ' land' : ` ${card.type}`;
+  return <span className={`art${ground}`}>{TYPE_ICONS[card.kind === 'unit' ? card.type : 'operation']}</span>;
+}
 
 const named = (keywords: Keyword[]): string[] => keywords.map((k) => `${KEYWORDS[k].name}.`);
 
@@ -47,9 +51,9 @@ export function FullCard({ card, cost = card.cost }: { card: Card; cost?: number
   return (
     <span className="full-card">
       <span className={`cost${cost < card.cost ? ' cheaper' : ''}`}>{cost}</span>
-      <span className="art">{typeIcon(card)}</span>
+      <Art card={card} />
       <span className="name">{card.name}</span>
-      <span className="type">{typeName(card)}</span>
+      <span className="type">{`${typeName(card)}${isLand(card) ? ` · ${TYPE_NAMES.land}` : ''}`}</span>
       <span className="text">{cardText(card)}</span>
       {card.kind === 'unit' && (
         <>
@@ -73,7 +77,7 @@ interface HandCardProps {
 }
 
 export function HandCard({ id, card, cost, playable, selected, isNew, onTap }: HandCardProps) {
-  const stats = card.kind === 'unit' ? `, ${card.strength} Strength, ${card.toughness} Toughness` : '';
+  const stats = card.kind === 'unit' ? `, ${typeName(card)}, ${card.strength} Strength, ${card.toughness} Toughness` : '';
   return (
     <button
       type="button"
@@ -85,7 +89,7 @@ export function HandCard({ id, card, cost, playable, selected, isNew, onTap }: H
       onClick={onTap}
     >
       <span className={`cost${cost < card.cost ? ' cheaper' : ''}`}>{cost}</span>
-      <span className="art">{typeIcon(card)}</span>
+      <Art card={card} />
       <BreakableName name={card.name} />
       {card.kind === 'unit' && (
         <>
@@ -186,6 +190,7 @@ export function UnitTile({ unit, row, turn, mine, usable, selected, aimed, outco
   });
   const label = [
     `${mine ? 'Your' : 'Enemy'} ${card.name}`,
+    TYPE_NAMES[card.type],
     `${strength} Strength`,
     `${toughness}${toughness < maxToughness ? ` of ${maxToughness}` : ''} Toughness`,
     ...keywords.map((k) => KEYWORDS[k].name),
@@ -210,7 +215,7 @@ export function UnitTile({ unit, row, turn, mine, usable, selected, aimed, outco
         {(card.lastStand || card.endOfTurn || card.aura) && <i>{ICONS.special}</i>}
       </span>
       {suppressed && <span className="pinned">{ICONS.suppressed}</span>}
-      <span className="art">{typeIcon(card)}</span>
+      <Art card={card} />
       <BreakableName name={card.name} />
       <span className={`strength${strength > card.strength ? ' raised' : ''}`}>{strength}</span>
       <span className={`toughness${toughness < maxToughness ? ' hurt' : maxToughness > card.toughness ? ' raised' : ''}`}>{toughness}</span>

@@ -5,6 +5,8 @@ export type Seat = 0 | 1;
 /* ---------- Content: what cards and leaders are ---------- */
 
 export type UnitType = 'infantry' | 'tank' | 'artillery' | 'air' | 'naval';
+/** What an effect may be limited to: one type, or `land` for infantry, tanks and artillery together. */
+export type TypeGroup = UnitType | 'land';
 export type Keyword = 'blitz' | 'guard' | 'ambush' | 'bombard' | 'overrun' | 'armor1' | 'armor2' | 'dugIn' | 'concealed';
 
 /** Which things an effect may reach, seen from the player using it. */
@@ -47,7 +49,7 @@ export type Effect = { if?: Condition } & (
 export interface Ability {
   target?: TargetGroup;
   /** Narrows the choice to units of a type, or to units that have attacked this turn. */
-  only?: { type?: UnitType; hasAttacked?: true };
+  only?: { type?: TypeGroup; hasAttacked?: true };
   effects: Effect[];
 }
 

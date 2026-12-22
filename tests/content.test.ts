@@ -38,6 +38,8 @@ describe('the content checker', () => {
     ['a bonus that lasts longer than the text says', 'forced-march', operation((c) => ((c.play.effects[0] as { lasts: string }).lasts = 'forGood'))],
     ['a random pick the text does not mention', 'artillery-barrage', operation((c) => ((c.play.effects[0] as { to: unknown }).to = { random: 'enemyUnit', count: 1 }))],
     ['an always-on effect that does not match', 'afrika-korps', unit((c) => (c.aura!.strength = 2))],
+    ['a type the text does not name', 'flak-battery', unit((c) => (c.deploy!.only = { type: 'naval' }))],
+    ['a type the text names and the card does not', 'strafing-run', operation((c) => delete c.play.only)],
     ['a unit made out of nothing', 'requisition', operation((c) => c.play.effects.push({ do: 'deploy', card: 'dragon', amount: 1 }))],
   ])('finds %s', (_, id, change) => {
     expect(contentProblems(spoiled(id, change)).join()).toContain(id);
@@ -62,8 +64,8 @@ describe('CARDS.md', () => {
     else if (heading.length > 0 && !cells[0].startsWith('---')) printed.set(cells[0].replace('★ ', ''), { ...Object.fromEntries(heading.map((h, i) => [h, cells[i]])), elite: String(cells[0].startsWith('★')) });
   }
 
-  it('lists 88 cards and the tokens', () => {
-    expect(printed.size).toBe(88 + 3);
+  it('lists 92 cards and the tokens', () => {
+    expect(printed.size).toBe(92 + 3);
   });
 
   it('says the same as the game about every card in it', () => {
@@ -153,6 +155,29 @@ describe('each unit', () => {
     expect(play('anti-tank-gun', 'b1', {}, { units: ['panzer-iii'] }).enemy.units).toEqual([]);
     expect(() => play('anti-tank-gun', 'b1', {}, { units: [big] })).toThrow('refused');
     expect(() => play('anti-tank-gun', 'a1', { units: ['panzer-iii'] })).toThrow('refused');
+  });
+
+  // An enemy of every type, tough enough to survive.
+  const everyType = { infantry: 'afrika-korps', tank: 'desert-rats', artillery: 'anti-tank-gun', air: 'lancaster-bomber', naval: big };
+
+  it.each([
+    ['sharpshooter', 2, ['infantry']],
+    ['torpedo-boat', 4, ['naval']],
+    ['flak-battery', 3, ['air']],
+    ['anti-tank-gun', 3, ['tank']],
+    ['strafing-run', 3, ['infantry', 'tank', 'artillery']],
+  ])('%s deals %i damage to an enemy that is %s, and to nothing else', (card, amount, types) => {
+    for (const [type, enemy] of Object.entries(everyType)) {
+      const use = () => play(card, 'b1', {}, { units: [enemy, big] }).enemy.units[0];
+      if (!types.includes(type)) expect(use, type).toThrow('refused');
+      else expect(use().card === enemy ? use().damage : 'gone', type).toBe(amount >= (content.cards[enemy] as UnitCard).toughness ? 'gone' : amount);
+    }
+    expect(() => play(card, 'a1', { units: Object.values(everyType) })).toThrow('refused');
+  });
+
+  it('Every type of unit has a common card that hunts it', () => {
+    const hunted = cards.filter((c) => c.pool === 'common').map((c) => (c.kind === 'unit' ? c.deploy : c.play)?.only?.type);
+    expect(hunted).toEqual(expect.arrayContaining(Object.keys(everyType).filter((t) => t !== 'artillery').concat('land')));
   });
 
   it('Field Officer gives your other units +1 Strength this turn', () => {

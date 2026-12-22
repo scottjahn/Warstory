@@ -107,6 +107,7 @@ Kept short, because a phone card has little room. Tapping a keyword in the game 
 | **Deploy:** | Happens when you play this from your hand. |
 | **Last Stand:** | Happens when this is destroyed. |
 | **Suppressed** | A condition, not a skill: the unit cannot attack during its owner's next turn. |
+| **Land** | Any Infantry, Tank or Artillery unit. |
 
 ### Fine print
 
@@ -132,11 +133,11 @@ These settle the cases that otherwise become bugs.
 
 ## 4. Cards
 
-- **Units** stay in play. Each has a type: Infantry, Tank, Artillery, Air or Naval. Types do nothing alone; other cards
-  refer to them.
+- **Units** stay in play. Each has a type: Infantry, Tank, Artillery, Air or Naval. The first three together are **Land**.
+  Types do nothing alone; other cards refer to them, and every type has a common card that hunts it.
 - **Operations** happen once and are discarded.
 - **Elite** cards are famous units, one per deck. Each leader has one.
-- **Pools:** each leader has 10 cards nobody else can use. Everyone shares 28 common WW2 cards. That is **88 cards** at
+- **Pools:** each leader has 10 cards nobody else can use. Everyone shares 32 common WW2 cards. That is **92 cards** at
   launch. All of them are in [`CARDS.md`](CARDS.md).
 
 A leader's own cards fill at most 19 of the 30 places, so every deck needs at least 11 common cards. That keeps deck

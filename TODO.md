@@ -12,6 +12,8 @@ Notes from play testing, and requests for later. Milestones are in `MILESTONES.m
 
 ## Done
 
+- 22 December 2026: each unit shows whether it is Air, Land or Naval, and Sharpshooter, Torpedo Boat, Flak Battery and
+  Strafing Run join the Anti-Tank Gun as cards that hunt one type. All are in the starter decks
 - 22 December 2026: starting life is 25 and not 30, and the 88 mm Gun is 4/2 and not 4/3, to shorten games (`BALANCE.md`)
 - 22 December 2026: an attack on the enemy leader can be dropped anywhere on their bar
 - 22 December 2026: Toughness (health) is red and Strength is green

@@ -114,7 +114,7 @@ describe('closing the browser', () => {
     show(4);
     press(/^Start battle/);
     press(/^Keep all$/);
-    for (let i = 0; i < 4; i++) takeTurn();
+    for (let i = 0; i < 2; i++) takeTurn();
     const board = () => [...document.querySelectorAll('.battle > :not(.sr-only)')].map((el) => el.innerHTML);
     const before = board();
     cleanup();

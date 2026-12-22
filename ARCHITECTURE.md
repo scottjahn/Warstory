@@ -115,7 +115,7 @@ happens only when that is true.
 An always-on effect (`aura`) is worked out from the row each time a unit's numbers are asked for. Nothing has to be added
 or taken away when units come and go.
 
-| Part | Options needed for the first 88 cards |
+| Part | Options needed for the first 92 cards |
 | --- | --- |
 | **Actions** | `damage`, `restore`, `destroy`, `draw`, `deploy`, `buff`, `giveKeyword`, `suppress`, `readyAgain`, `returnToHand`, `changeCost`, `gainSupply`, `raiseMaxSupply` |
 | **When** | played, `deploy`, `lastStand`, `endOfTurn`, always on (`aura`) |

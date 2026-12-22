@@ -190,8 +190,21 @@
   padding: 0;
   touch-action: none;
 }
+/* Aircraft stand on sky, ships on sea and the rest on land, because some cards only reach one of the three. */
+.art.air {
+  background: #b5dcec;
+}
+.art.land {
+  background: #bdbb74;
+}
+.art.naval {
+  background: #6fa9b8;
+}
 /* The picture starts below the keyword signs. */
 .unit .art {
+  align-self: stretch;
+  display: grid;
+  justify-items: center;
   margin-top: clamp(0.95rem, 26cqi, 1.45rem);
   font-size: clamp(1.6rem, 52cqi, 3.6rem);
 }

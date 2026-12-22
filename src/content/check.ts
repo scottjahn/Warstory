@@ -1,7 +1,7 @@
 /** Finds mistakes in the cards, leaders and decks that no type can catch, because they are read from JSON. */
-import { deckProblems, type Ability, type Aura, type Card, type Condition, type Content, type Effect, type Reach, type UnitType } from '../engine';
+import { deckProblems, type Ability, type Aura, type Card, type Condition, type Content, type Effect, type Reach, type TypeGroup, type UnitType } from '../engine';
 import type { Deck } from './index';
-import { KEYWORDS } from './keywords';
+import { KEYWORDS, TYPE_NAMES } from './keywords';
 
 const TYPES: UnitType[] = ['infantry', 'tank', 'artillery', 'air', 'naval'];
 const GROUPS = ['unit', 'friendlyUnit', 'enemyUnit', 'friendlyUnitOrLeader'];
@@ -47,7 +47,14 @@ export function contentProblems(content: Content, decks: Record<string, Deck> = 
     if (ability.target && !GROUPS.includes(ability.target)) problems.push(`${at}: unknown group "${ability.target}"`);
     if (ability.target && !choose) problems.push(`${at}: happens by itself, so nobody can choose a target`);
     if (ability.only && !ability.target) problems.push(`${at}: narrows a choice it never asks for`);
-    if (ability.only?.type && !TYPES.includes(ability.only.type)) problems.push(`${at}: unknown type "${ability.only.type}"`);
+    if (ability.only?.type) {
+      const name = TYPE_NAMES[ability.only.type];
+      if (!name) problems.push(`${at}: unknown type "${ability.only.type}"`);
+      else if (!text.includes(name)) problems.push(`${at}: the text should say "${name}"`);
+    }
+    // A unit named after a type in the text has to be one the effect is really limited to.
+    const promised = (Object.keys(TYPE_NAMES) as TypeGroup[]).find((type) => new RegExp(`(a|an|enemy|friendly) ${TYPE_NAMES[type]}\\b`).test(text));
+    if (promised && !ability.only?.type && ability.target) problems.push(`${at}: the text names a type and the card does not`);
     if (ability.effects.length === 0) problems.push(`${at}: does nothing`);
     for (const effect of ability.effects) {
       const wording = WORDING[effect.do] as { says: (e: Effect, all: Effect[]) => string } | undefined;

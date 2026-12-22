@@ -1,11 +1,11 @@
 # How balanced is it?
 
-Version 0.4.0, 22 December 2026. Churchill against Rommel with their starter decks, played by the Hard computer player.
+Version 0.4.1, 22 December 2026. Churchill against Rommel with their starter decks, played by the Hard computer player.
 ± is the range that holds the true number 19 times out of 20.
 
 ## In short
 
-Two numbers changed in version 0.4: **starting life is 25, down from 30**, and the **88 mm Gun is 4/2, down from 4/3**.
+Two numbers changed in version 0.4.0: **starting life is 25, down from 30**, and the **88 mm Gun is 4/2, down from 4/3**.
 
 | | Before | After | Target |
 | --- | --- | --- | --- |
@@ -20,7 +20,22 @@ Two numbers changed in version 0.4: **starting life is 25, down from 30**, and t
 - **Ambush by itself is not a problem.** Spitfire Squadron has it too and is only average (−0.7).
 - **Still off target:** games are a little long, and going first is now worth slightly too much.
 
-## What was tried
+## Cards that hunt a type, version 0.4.1
+
+Four new cards went into the starter decks, and the decks were adjusted until the leaders were even again: 5 pairs of decks
+were tried, with Churchill winning between 40% and 64%. The last pair was then played again on new seeds:
+
+| | Version 0.4.0 | Version 0.4.1 | Target |
+| --- | --- | --- | --- |
+| Churchill wins | 49.3% ± 1.7 | 51.3% ± 2.0 | 45% to 55% |
+| Going first wins | 53.8% ± 1.7 | 54.4% ± 2.0 | 47% to 53% |
+| Turns each, middle game | 12 | 12 | 7 to 10 |
+| Reach Attrition | 1.5% | 1.0% | under 2% |
+
+The decks matter more than any one card: changing a handful of cards in both moved the result by up to 24 points. Milestone 5
+lets players build their own.
+
+## What was tried for version 0.4.0
 
 | Change | Churchill wins | Going first wins | Turns each | Reach Attrition | Games |
 | --- | --- | --- | --- | --- | --- |
@@ -53,18 +68,18 @@ Easy and Hard.
 
 ## Full report
 
-3200 games between computer players: hard, with starter decks.
+2400 games between computer players: hard, with starter decks.
 
 ### Against the targets
 
 | What | Measured | Target |  |
 | --- | --- | --- | --- |
-| Churchill against Rommel | 49.3% ± 1.7 | 45% to 55% | on target |
-| Going first | 53.8% ± 1.7 | 47% to 53% | off target, but too close to be sure |
+| Churchill against Rommel | 51.3% ± 2.0 | 45% to 55% | on target |
+| Going first | 54.4% ± 2.0 | 47% to 53% | off target, but too close to be sure |
 | Turns each, middle game | 12 | 7 to 10 | off target |
-| Games that reach Attrition | 1.5% | under 2% | on target |
+| Games that reach Attrition | 1.0% | under 2% | on target |
 
-Four games in five last 8 to 17 turns each. Draws: 0.
+Four games in five last 8 to 16 turns each. Draws: 0.
 
 ### Cards
 
@@ -72,39 +87,42 @@ How much more often a leader wins when they have drawn the card within their fir
 
 | Card | Leader | Cost | Gain when drawn | Won when drawn | Won when played | Played if drawn |
 | --- | --- | --- | --- | --- | --- | --- |
-| Matilda II | Churchill | 4 | +9.9 ± 3.4 | 54% | 55% | 98% |
-| Stuka | Rommel | 4 | +9.4 ± 3.4 | 55% | 55% | 98% |
-| Panzer III | Rommel | 3 | +9.1 ± 3.6 | 54% | 54% | 100% |
-| Bletchley Park | Churchill | 5 | +7.5 ± 3.5 | 53% | 56% | 93% |
-| Panzergrenadiers | Rommel | 2 | +6.9 ± 3.6 | 53% | 53% | 100% |
-| Lancaster Bomber | Churchill | 6 | +6.8 ± 3.5 | 53% | 54% | 97% |
-| Medium Tank | Rommel | 4 | +6.7 ± 3.5 | 54% | 54% | 99% |
-| 88 mm Gun | Rommel | 4 | +6.1 ± 3.5 | 54% | 54% | 100% |
-| Captured Fuel | Rommel | 2 | +5.4 ± 3.5 | 53% | 52% | 99% |
-| Artillery Barrage | Churchill | 4 | +5.2 ± 3.5 | 52% | 51% | 92% |
-| Commandos | Churchill | 2 | +4.3 ± 3.6 | 51% | 52% | 99% |
-| Direct Hit | Churchill | 5 | +4.2 ± 3.9 | 52% | 52% | 82% |
-| Field Officer | Rommel | 4 | +3.6 ± 3.8 | 53% | 53% | 97% |
-| Tiger I | Rommel | 7 | +3.6 ± 3.8 | 53% | 52% | 91% |
-| Afrika Korps | Rommel | 5 | +3.3 ± 3.5 | 52% | 53% | 97% |
-| Air Strike | Churchill | 3 | +1.9 ± 3.6 | 50% | 50% | 99% |
-| Veteran Infantry | Churchill | 2 | +1.1 ± 3.5 | 50% | 51% | 97% |
-| Light Tank | Rommel | 3 | +0.9 ± 3.6 | 51% | 50% | 99% |
-| Mortar Team | Churchill | 3 | +0.1 ± 3.6 | 49% | 50% | 99% |
-| Cruiser | Churchill | 6 | -0.3 ± 3.8 | 49% | 55% | 89% |
-| Spitfire Squadron | Churchill | 3 | -0.7 ± 3.6 | 49% | 50% | 97% |
-| Forced March | Rommel | 1 | -1.0 ± 3.5 | 50% | 50% | 99% |
-| Field Medic | Churchill | 2 | -2.7 ± 3.6 | 48% | 49% | 97% |
-| HMS Warspite | Churchill | 8 | -2.8 ± 3.8 | 47% | 57% | 81% |
-| Air Strike | Rommel | 3 | -3.3 ± 3.6 | 49% | 47% | 95% |
-| Home Guard | Churchill | 1 | -5.1 ± 3.6 | 47% | 48% | 99% |
-| Their Finest Hour | Churchill | 4 | -6.3 ± 3.8 | 45% | 69% | 54% |
-| Armored Car | Rommel | 1 | -6.8 ± 3.6 | 48% | 48% | 100% |
-| Desert Rats | Churchill | 4 | -7.1 ± 3.5 | 46% | 51% | 89% |
-| Devil's Gardens | Rommel | 2 | -8.2 ± 3.6 | 48% | 43% | 92% |
-| Fighter Patrol | Rommel | 2 | -8.7 ± 3.6 | 47% | 46% | 97% |
-| Machine-Gun Nest | Churchill | 2 | -9.1 ± 3.5 | 46% | 47% | 94% |
-| Relentless Advance | Rommel | 3 | -9.2 ± 3.6 | 45% | 48% | 70% |
-| Motorcycle Scout | Rommel | 1 | -10.2 ± 3.6 | 47% | 46% | 99% |
+| Artillery Barrage | Churchill | 4 | +9.4 ± 4.0 | 56% | 55% | 91% |
+| Panzer III | Rommel | 3 | +9.2 ± 4.1 | 52% | 52% | 100% |
+| Matilda II | Churchill | 4 | +8.3 ± 4.0 | 55% | 56% | 97% |
+| 88 mm Gun | Rommel | 4 | +8.3 ± 4.0 | 53% | 53% | 100% |
+| Tiger I | Rommel | 7 | +8.2 ± 4.4 | 55% | 52% | 90% |
+| Medium Tank | Rommel | 4 | +7.8 ± 4.0 | 53% | 52% | 99% |
+| Air Strike | Churchill | 3 | +7.4 ± 4.1 | 54% | 54% | 98% |
+| Captured Fuel | Rommel | 2 | +6.1 ± 4.1 | 51% | 50% | 98% |
+| Afrika Korps | Rommel | 5 | +6.1 ± 4.0 | 52% | 52% | 97% |
+| Panzergrenadiers | Rommel | 2 | +4.8 ± 4.1 | 51% | 51% | 100% |
+| Bletchley Park | Churchill | 5 | +4.8 ± 4.0 | 54% | 56% | 94% |
+| Direct Hit | Churchill | 5 | +3.9 ± 4.3 | 54% | 53% | 81% |
+| Commandos | Churchill | 2 | +3.4 ± 4.1 | 53% | 53% | 98% |
+| Field Officer | Rommel | 4 | +1.9 ± 4.4 | 50% | 50% | 97% |
+| Stuka | Rommel | 4 | +1.4 ± 4.0 | 49% | 48% | 97% |
+| Spitfire Squadron | Churchill | 3 | +1.3 ± 4.2 | 52% | 53% | 97% |
+| Lancaster Bomber | Churchill | 6 | +1.0 ± 4.0 | 52% | 55% | 95% |
+| Anti-Tank Gun | Churchill | 4 | +0.6 ± 4.4 | 52% | 55% | 91% |
+| Light Tank | Rommel | 3 | +0.0 ± 4.1 | 49% | 48% | 98% |
+| Flak Battery | Churchill | 3 | -0.4 ± 4.1 | 51% | 56% | 87% |
+| Forced March | Rommel | 1 | -0.7 ± 4.1 | 48% | 48% | 99% |
+| Strafing Run | Rommel | 2 | -0.8 ± 4.2 | 48% | 45% | 94% |
+| Field Medic | Churchill | 2 | -1.6 ± 4.1 | 51% | 52% | 98% |
+| HMS Warspite | Churchill | 8 | -2.3 ± 4.4 | 50% | 62% | 79% |
+| Machine-Gun Nest | Churchill | 2 | -3.1 ± 4.1 | 49% | 51% | 94% |
+| Veteran Infantry | Churchill | 2 | -3.7 ± 4.1 | 50% | 51% | 97% |
+| Fighter Patrol | Rommel | 2 | -4.9 ± 4.1 | 46% | 44% | 96% |
+| Sharpshooter | Rommel | 2 | -5.8 ± 4.1 | 45% | 44% | 98% |
+| Cruiser | Churchill | 6 | -6.0 ± 4.4 | 47% | 55% | 86% |
+| Torpedo Boat | Rommel | 2 | -6.0 ± 4.1 | 45% | 41% | 89% |
+| Home Guard | Churchill | 1 | -6.7 ± 4.1 | 49% | 49% | 100% |
+| Relentless Advance | Rommel | 3 | -6.7 ± 4.1 | 44% | 48% | 65% |
+| Armored Car | Rommel | 1 | -7.0 ± 4.1 | 46% | 46% | 100% |
+| Desert Rats | Churchill | 4 | -7.8 ± 4.0 | 47% | 53% | 89% |
+| Devil's Gardens | Rommel | 2 | -9.6 ± 4.1 | 45% | 39% | 90% |
+| Their Finest Hour | Churchill | 4 | -10.0 ± 4.4 | 44% | 68% | 51% |
+| Motorcycle Scout | Rommel | 1 | -10.5 ± 4.1 | 42% | 42% | 100% |
 
 Make a new one with `npm run balance -- --players hard --games 3200`.

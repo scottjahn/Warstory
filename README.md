@@ -10,7 +10,7 @@ next; see milestone 5.
 | Read | For |
 | --- | --- |
 | [`DESIGN.md`](DESIGN.md) | Rules, leaders, modes and screens |
-| [`CARDS.md`](CARDS.md) | All 88 cards, starter decks, and how cards are priced |
+| [`CARDS.md`](CARDS.md) | All 92 cards, starter decks, and how cards are priced |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How it is built, hosted and tested |
 | [`MILESTONES.md`](MILESTONES.md) | The build order, and how each step is tested |
 | [`BALANCE.md`](BALANCE.md) | How fair the game is, measured, and what to change |

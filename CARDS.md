@@ -1,7 +1,7 @@
 # Warstory: WW2 card list
 
-Status: agreed as a first draft, 21 December 2026. 88 cards: 28 common, and 10 for each of the six
-leaders. The numbers follow the pricing guide at the end. The game reads `src/content/cards.json`, which holds the common
+Status: agreed as a first draft, 21 December 2026; four cards that hunt a type were added on 22 December. 92 cards: 32
+common, and 10 for each of the six leaders. The numbers follow the pricing guide at the end. The game reads `src/content/cards.json`, which holds the common
 cards and Churchill's and Rommel's so far; the other leaders join in milestone 7. Change a card in both places; a test
 compares them.
 
@@ -24,10 +24,13 @@ Any WW2 leader can use these.
 | Field Medic | 2 | Infantry | 1/3 | | Deploy: Restore 2 life to a friendly unit or your leader. |
 | Quartermaster | 2 | Infantry | 1/1 | | Deploy: Draw a card. |
 | Fighter Patrol | 2 | Air | 2/1 | Blitz | |
+| Sharpshooter | 2 | Infantry | 1/2 | | Deploy: Deal 2 damage to an enemy Infantry unit. |
+| Torpedo Boat | 2 | Naval | 2/1 | | Deploy: Deal 4 damage to an enemy Naval unit. |
 | Light Tank | 3 | Tank | 3/2 | Blitz | |
 | Field Gun | 3 | Artillery | 3/2 | Bombard | |
 | Mortar Team | 3 | Artillery | 2/3 | | Deploy: Suppress an enemy unit. |
 | Entrenched Infantry | 3 | Infantry | 2/2 | Guard, Dug In | |
+| Flak Battery | 3 | Artillery | 2/3 | | Deploy: Deal 3 damage to an enemy Air unit. |
 | Medium Tank | 4 | Tank | 4/3 | Armor 1 | |
 | Anti-Tank Gun | 4 | Artillery | 3/3 | | Deploy: Deal 3 damage to an enemy Tank. |
 | Field Officer | 4 | Infantry | 3/4 | | Deploy: Your other units get +1 Strength this turn. |
@@ -45,6 +48,7 @@ Any WW2 leader can use these.
 | Forced March | 1 | A friendly unit gets +4 Strength this turn. |
 | Fortify | 2 | Give a friendly unit +1/+3 and Guard. |
 | Smoke Screen | 2 | Suppress two random enemy units. |
+| Strafing Run | 2 | Deal 3 damage to an enemy Land unit. |
 | Air Strike | 3 | Deal 4 damage to a unit. |
 | Requisition | 3 | Draw 2 cards. |
 | Artillery Barrage | 4 | Deal 2 damage to all enemy units. |
@@ -173,12 +177,12 @@ A ready deck for each of the first two leaders, so nobody has to build one befor
 milestone 7.
 
 **Churchill, "Hold the Line" (30):** 2 Home Guard, 2 Commandos, 2 Spitfire Squadron, 2 Desert Rats, 2 Matilda II,
-1 Their Finest Hour, 2 Bletchley Park, 2 Lancaster Bomber, 1 HMS Warspite, 2 Machine-Gun Nest, 2 Field Medic,
-2 Veteran Infantry, 2 Mortar Team, 2 Air Strike, 2 Artillery Barrage, 1 Direct Hit, 1 Cruiser
+1 Their Finest Hour, 2 Bletchley Park, 2 Lancaster Bomber, 1 HMS Warspite, 1 Machine-Gun Nest, 2 Field Medic,
+2 Veteran Infantry, 2 Flak Battery, 1 Anti-Tank Gun, 2 Air Strike, 2 Artillery Barrage, 1 Direct Hit, 1 Cruiser
 
 **Rommel, "Desert Fox" (30):** 2 Armored Car, 2 Panzergrenadiers, 2 Captured Fuel, 2 Devil's Gardens, 2 Panzer III,
-1 Relentless Advance, 2 88 mm Gun, 2 Stuka, 2 Afrika Korps, 1 Tiger I, 2 Motorcycle Scout, 2 Fighter Patrol,
-2 Light Tank, 2 Medium Tank, 1 Field Officer, 2 Air Strike, 1 Forced March
+1 Relentless Advance, 2 88 mm Gun, 2 Stuka, 2 Afrika Korps, 1 Tiger I, 1 Motorcycle Scout, 1 Sharpshooter,
+1 Fighter Patrol, 1 Torpedo Boat, 2 Light Tank, 2 Medium Tank, 1 Field Officer, 2 Strafing Run, 1 Forced March
 
 ## Pricing guide
 
@@ -195,6 +199,7 @@ own cards may go up to 2 over, because they are the reason to pick that leader.
 | Armor 2 | 4 |
 | Blitz | 1, plus half the unit's Strength, rounded down |
 | Deal damage | 1.5 for each point of damage |
+| Deal damage to one type only | 1 for each point of damage, or 0.5 for Naval, which few decks hold. Land counts in full |
 | Deal damage to all enemy units | 4 for each point of damage |
 | Draw a card | 3 |
 | Restore life | 0.5 for each point of life |

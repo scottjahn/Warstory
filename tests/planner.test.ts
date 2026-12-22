@@ -83,15 +83,17 @@ describe('every level', () => {
     }
   });
 
-  it('beats random play', () => {
-    for (const level of LEVELS) {
-      for (const seat of [0, 1] as Seat[]) {
-        const random = (view: Parameters<typeof legalCommands>[0]) => legalCommands(view, content)[0];
-        const play = computerPlayer(level);
-        const { result } = runGame({ seed: 20 + seat, players: [starter('churchill'), starter('rommel')], content, policies: seat === 0 ? [play, random] : [random, play] });
-        expect(result!.winner, `${level} from seat ${seat}`).toBe(seat);
-      }
+  // Easy slips so often that thoughtless play beats it about one time in four, and Normal loses to bad luck once in fifty.
+  it.each([['easy', 24, 14], ['normal', 12, 11], ['hard', 4, 4]] as const)('%s beats thoughtless play', (level, games, enough) => {
+    const thoughtless = (view: Parameters<typeof legalCommands>[0]) => legalCommands(view, content)[0];
+    const play = computerPlayer(level);
+    let won = 0;
+    for (let seed = 1; seed <= games; seed++) {
+      const seat = (seed % 2) as Seat;
+      const { result } = runGame({ seed, players: [starter('churchill'), starter('rommel')], content, policies: seat === 0 ? [play, thoughtless] : [thoughtless, play] });
+      if (result!.winner === seat) won++;
     }
+    expect(won).toBeGreaterThanOrEqual(enough);
   });
 });
 

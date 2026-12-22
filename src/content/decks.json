@@ -11,14 +11,15 @@
       "bletchley-park": 2,
       "lancaster-bomber": 2,
       "hms-warspite": 1,
-      "machine-gun-nest": 2,
+      "machine-gun-nest": 1,
       "field-medic": 2,
       "veteran-infantry": 2,
-      "mortar-team": 2,
       "air-strike": 2,
       "artillery-barrage": 2,
       "direct-hit": 1,
-      "cruiser": 1
+      "cruiser": 1,
+      "flak-battery": 2,
+      "anti-tank-gun": 1
     }
   },
   "rommel": {
@@ -34,13 +35,15 @@
       "stuka": 2,
       "afrika-korps": 2,
       "tiger-i": 1,
-      "motorcycle-scout": 2,
-      "fighter-patrol": 2,
+      "motorcycle-scout": 1,
+      "fighter-patrol": 1,
       "light-tank": 2,
       "medium-tank": 2,
       "field-officer": 1,
-      "air-strike": 2,
-      "forced-march": 1
+      "forced-march": 1,
+      "strafing-run": 2,
+      "sharpshooter": 1,
+      "torpedo-boat": 1
     }
   }
 }

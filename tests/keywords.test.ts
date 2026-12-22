@@ -313,6 +313,14 @@ describe('effects that name a type', () => {
     expect(damageTo(act(state, 0, play('b2')).state, 'b2')).toBe('gone');
     expect(refusal(table({ hand: ['pierce'] }, { units: ['grunt'] }), 0, play())).toBe('needsTarget');
   });
+
+  it('treat Infantry, Tanks and Artillery as Land', () => {
+    for (const unit of ['grunt', 'tank', 'gun']) expect(damageTo(act(table({ hand: ['strafe'] }, { units: [unit] }), 0, play('b1')).state, 'b1'), unit).toBe('gone');
+    for (const unit of ['plane', 'ship']) {
+      expect(refusal(table({ hand: ['strafe'] }, { units: [unit, 'grunt'] }), 0, play('b1')), unit).toBe('badTarget');
+      expect(refusal(table({ hand: ['strafe'] }, { units: [unit] }), 0, play()), unit).toBe('needsTarget');
+    }
+  });
 });
 
 describe('units made by effects', () => {

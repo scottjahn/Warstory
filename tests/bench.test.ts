@@ -83,6 +83,11 @@ const plays: Record<string, (table: Table) => void> = {
     expect(state().players[0].units.map((u) => unitStats(u, state().players[0].units, content).strength)).toEqual([4, 2, 3]);
     expect(attempt(attack('u3', 'leader1'))).toBeNull();
   },
+  'Air, Land and Naval': ({ state }) => {
+    const reached = (card: string) => state().players[1].units.map((u) => u.id).filter((target) => !('error' in apply(state(), 0, play(card, target), content)));
+    const [stuka, cruiser, ...land] = state().players[1].units.map((u) => u.id);
+    expect([reached('c100'), reached('c101'), reached('c102')]).toEqual([[stuka], [cruiser], land]);
+  },
   'A destroyed unit this turn': ({ state, attempt }) => {
     attempt(attack('u1', 'u2'));
     attempt(play('c100'));

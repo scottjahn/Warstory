@@ -3,7 +3,7 @@
  * something that player cannot see.
  */
 import type { Ability, Command, Content, HandCard, PlayerView, RuleCode, RuleError, TargetGroup, TargetId, Unit } from './types';
-import { costOf, hasKeyword, leaderTarget, otherSeat, unitCard, unitStats } from './units';
+import { costOf, hasKeyword, isOfType, leaderTarget, otherSeat, unitCard, unitStats } from './units';
 
 const refuse = (code: RuleCode, message: string): RuleError => ({ code, message });
 
@@ -34,7 +34,7 @@ export function choicesFor(ability: Ability, view: PlayerView, content: Content)
   return everythingIn(ability.target, view).filter((id) => {
     if (id === leaderTarget(view.seat)) return true;
     const unit = units.find((u) => u.id === id);
-    return unit !== undefined && (!type || unitCard(unit, content).type === type) && (!hasAttacked || unit.attackedOn === view.turn);
+    return unit !== undefined && (!type || isOfType(unitCard(unit, content), type)) && (!hasAttacked || unit.attackedOn === view.turn);
   });
 }
 

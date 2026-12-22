@@ -12,7 +12,7 @@ S, M, L.
 | 4 | A real opponent | Three difficulty levels, and the first balance report | M |
 | 5 | Deck builder | Build decks, keep them and share them | M |
 | 6 | **Online play (MVP)** | Play a friend through your server | L |
-| 7 | All six leaders | The full 88-card set, balanced | L |
+| 7 | All six leaders | The full 92-card set, balanced | L |
 | 8 | WW2 campaign | Solo battles from each leader's war | L |
 | 9 | Units in 3D | Models on the board, aircraft that fly in and bomb | L |
 | 10 | Polish and release | Art, sound, tutorial, history check | M |

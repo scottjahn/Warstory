@@ -79,6 +79,11 @@ export function gameChecker(players: [PlayerSetup, PlayerSetup], content: Conten
         const enemies = before.players[e.seat === 0 ? 1 : 0].units;
         const chosen = enemies.find((u) => u.id === e.target);
         must(!chosen || !has(chosen, enemies, 'concealed'), 'a Concealed unit cannot be chosen by the enemy');
+        const card = e.type === 'cardPlayed' ? content.cards[e.card] : undefined;
+        const named = (card?.kind === 'unit' ? card.deploy : card?.play)?.only?.type;
+        const either = SEATS.flatMap((seat) => before.players[seat].units).find((u) => u.id === e.target);
+        const type = either && printed(either).type;
+        must(!named || (named === 'land' ? type !== undefined && type !== 'air' && type !== 'naval' : type === named), 'a card that names a type is only used on that type');
       }
       if (e.type === 'cardPlayed' && command?.type === 'play') {
         const { discount = 0 } = before.players[e.seat].hand.find((c) => c.id === command.card)!;

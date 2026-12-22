@@ -1,4 +1,4 @@
-import type { Card, Keyword } from '../engine';
+import type { Card, Keyword, TypeGroup } from '../engine';
 
 export interface Term {
   name: string;
@@ -18,17 +18,22 @@ export const KEYWORDS: Record<Keyword, Term> = {
   concealed: { name: 'Concealed', text: 'Enemies cannot attack or choose this until it attacks. Random effects and effects on "all" still reach it.' },
 };
 
+/** What cards call each type of unit. */
+export const TYPE_NAMES: Record<TypeGroup, string> = { infantry: 'Infantry', tank: 'Tank', artillery: 'Artillery', air: 'Air', naval: 'Naval', land: 'Land' };
+
 /** Other words on cards that need explaining. */
 export const TERMS = {
   deploy: { name: 'Deploy', text: 'Happens when you play this from your hand.' },
   lastStand: { name: 'Last Stand', text: 'Happens when this is destroyed.' },
   suppressed: { name: 'Suppressed', text: "The unit cannot attack during its owner's next turn." },
+  land: { name: 'Land', text: 'Any Infantry, Tank or Artillery unit.' },
 } satisfies Record<string, Term>;
 
 const SPOKEN: [RegExp, Term][] = [
   [/^Deploy:/, TERMS.deploy],
   [/Last Stand:/, TERMS.lastStand],
   [/Suppress/, TERMS.suppressed],
+  [/\bLand unit/, TERMS.land],
   ...Object.values(KEYWORDS).map((term): [RegExp, Term] => [new RegExp(`\\b${term.name}\\b`), term]),
 ];
 
