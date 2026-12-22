@@ -1,0 +1,112 @@
+/** A small fixed set of cards and rules, so changing the real cards never breaks the rule tests. */
+import { apply, createGame, type Card, type Command, type Content, type GameState, type Keyword, type OperationCard, type RuleCode, type Seat, type Step, type Unit, type UnitCard } from '../src/engine';
+
+const unit = (id: string, stats: string, extra: Partial<UnitCard> = {}): UnitCard => {
+  const [strength, toughness] = stats.split('/').map(Number);
+  return { id, name: id, pool: 'common', cost: 1, text: '', kind: 'unit', type: 'infantry', strength, toughness, keywords: [], ...extra };
+};
+const operation = (id: string, play: OperationCard['play'], extra: Partial<OperationCard> = {}): OperationCard => ({ id, name: id, pool: 'common', cost: 1, text: id, kind: 'operation', play, ...extra });
+const keywords = (...list: Keyword[]) => ({ keywords: list });
+
+const cards: Card[] = [
+  unit('grunt', '2/3'),
+  unit('giant', '6/7', { cost: 5 }),
+  unit('wall', '1/4', keywords('guard')),
+  unit('raider', '3/1', keywords('blitz')),
+  unit('unarmed', '0/3'),
+  unit('sapper', '1/1', { deploy: { target: 'unit', effects: [{ do: 'damage', amount: 1, to: 'target' }] } }),
+  unit('scholar', '1/1', { deploy: { effects: [{ do: 'draw', amount: 1 }] } }),
+  operation('strike', { target: 'unit', effects: [{ do: 'damage', amount: 4, to: 'target' }] }),
+  operation('sweep', { effects: [{ do: 'damage', amount: 2, to: { all: 'enemyUnit' } }] }),
+  operation('blast', { effects: [{ do: 'damage', amount: 3, to: { all: 'unit' } }] }),
+  operation('mend', { target: 'friendlyUnitOrLeader', effects: [{ do: 'restore', amount: 3, to: 'target' }] }),
+  operation('study', { effects: [{ do: 'draw', amount: 2 }] }),
+  operation('brace', { target: 'friendlyUnit', effects: [{ do: 'buff', strength: 1, toughness: 2, to: 'target', lasts: 'thisTurn' }] }),
+  operation('shoot-twice', { target: 'enemyUnit', effects: [{ do: 'damage', amount: 3, to: 'target' }, { do: 'damage', amount: 3, to: 'target' }] }),
+  operation('champion', { effects: [] }, { elite: true }),
+  operation('secret', { effects: [] }, { pool: 'grey' }),
+  operation('crate', { effects: [{ do: 'gainSupply', amount: 1 }] }, { pool: 'token', cost: 0 }),
+];
+
+export const fixture: Content = {
+  rules: { version: 1, deckSize: 12, copies: 12, eliteCopies: 1, startingLife: 20, maxSupply: 5, boardLimit: 3, handLimit: 5, openingHand: [2, 3], secondPlayerCard: 'crate' },
+  cards: Object.fromEntries(cards.map((c) => [c.id, c])),
+  leaders: {
+    grey: { id: 'grey', name: 'General Grey', nation: 'North', side: 'allies', directive: { name: 'Rally', cost: 2, text: '', ability: { effects: [{ do: 'draw', amount: 1 }] } } },
+    brown: {
+      id: 'brown',
+      name: 'Marshal Brown',
+      nation: 'South',
+      side: 'axis',
+      directive: { name: 'Push', cost: 1, text: '', ability: { target: 'friendlyUnit', effects: [{ do: 'giveKeyword', keyword: 'blitz', to: 'target', lasts: 'thisTurn' }] } },
+    },
+  },
+};
+
+export const gruntDeck: string[] = Array<string>(12).fill('grunt');
+
+export interface Side {
+  /** Cards in hand; the first gets the id `h1`. */
+  hand?: string[];
+  /** Units in play since earlier turns. Seat 0's get ids a1, a2...; seat 1's get b1, b2... */
+  units?: (string | Partial<Unit>)[];
+  deck?: string[];
+  life?: number;
+  supply?: number;
+  maxSupply?: number;
+}
+
+/** A game in the middle of play on turn 9, with seat 0 to move. */
+export function table(mine: Side = {}, theirs: Side = {}, content: Content = fixture): GameState {
+  const [one, two] = Object.keys(content.leaders);
+  const filler = Object.values(content.cards).find((c) => c.pool === 'common')!.id;
+  const side = (leader: string, s: Side, prefix: string) => ({
+    leader,
+    life: s.life ?? content.rules.startingLife,
+    supply: s.supply ?? content.rules.maxSupply,
+    maxSupply: s.maxSupply ?? content.rules.maxSupply,
+    directiveUsed: false,
+    attrition: 0,
+    swapped: true,
+    deck: s.deck ?? Array<string>(5).fill(filler),
+    hand: (s.hand ?? []).map((card, i) => ({ id: `h${i + 1}`, card })),
+    units: (s.units ?? []).map((u, i) => ({ id: `${prefix}${i + 1}`, card: '', damage: 0, buffs: [], deployedOn: 1, attackedOn: 0, ...(typeof u === 'string' ? { card: u } : u) })),
+    nextCard: 100,
+  });
+  return {
+    rules: content.rules.version,
+    rng: [1, 2, 3, 4],
+    phase: 'main',
+    turn: 9,
+    first: 0,
+    active: 0,
+    players: [side(one, mine, 'a'), side(two, theirs, 'b')],
+    nextUnit: 1,
+    result: null,
+  };
+}
+
+/** Carries out commands that must all be legal, and returns the last step. */
+export function act(state: GameState, seat: Seat, ...commands: Command[]): Step {
+  return actWith(fixture, state, seat, ...commands);
+}
+
+export function actWith(content: Content, state: GameState, seat: Seat, ...commands: Command[]): Step {
+  let step: Step = { state, events: [] };
+  for (const command of commands) {
+    const next = apply(step.state, seat, command, content);
+    if ('error' in next) throw new Error(`${JSON.stringify(command)} was refused: ${next.error.message}`);
+    step = next;
+  }
+  return step;
+}
+
+/** Why a command is refused. Fails if it is not. */
+export function refusal(state: GameState, seat: Seat, command: Command, content: Content = fixture): RuleCode {
+  const step = apply(state, seat, command, content);
+  if (!('error' in step)) throw new Error(`${JSON.stringify(command)} was allowed`);
+  return step.error.code;
+}
+
+export const newGame = (seed = 1, decks: [string[], string[]] = [gruntDeck, gruntDeck]) =>
+  createGame({ seed, players: [{ leader: 'grey', deck: decks[0] }, { leader: 'brown', deck: decks[1] }] }, fixture);

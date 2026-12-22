@@ -112,8 +112,8 @@ Kept short, because a phone card has little room. Tapping a keyword in the game 
 
 These settle the cases that otherwise become bugs.
 
-- **Deploy with no valid target:** the unit still arrives and the effect is skipped. An operation that needs a target
-  cannot be played without one.
+- **Deploy effects that need a target** can be skipped, so a unit never has to hurt your own side to arrive. With no
+  valid target the effect is skipped anyway. An operation that needs a target cannot be played without one.
 - **Order of events:** damage is dealt, then all destroyed units leave together, then their Last Stands happen: the
   active player's first, in the order the units were deployed.
 - **Guard and Concealed together:** Guard does nothing while the unit is Concealed.
@@ -123,7 +123,10 @@ These settle the cases that otherwise become bugs.
 - **Cheaper cards:** nothing can take a card below 1 Supply (a card printed at 0 stays 0).
 - **"This turn"** ends with the current turn. **"Until your next turn"** ends when your next turn starts.
 - **Toughness gained** adds to both current and maximum. Restoring life never goes above the maximum.
-- **Strength** never counts as less than 0.
+- **Strength** never counts as less than 0, and a unit with 0 Strength cannot attack.
+- **Supply gained for one turn** may go above your maximum, even at 10.
+- **Swapped opening cards** go back into the deck after the new ones are drawn, so the same card cannot come straight
+  back. The Reserve Crate arrives after swapping and cannot be swapped.
 - **Returning a unit to hand** resets it: damage, bonuses and conditions are gone.
 - **Random effects** with nothing to hit do nothing.
 
@@ -159,7 +162,7 @@ becomes a bigger unit later.
 
 ### Why these people
 
-You asked for someone less triggering than Hitler. The rule I suggest is: **no leader who is mainly remembered for terror
+The rule is: **no leader who is mainly remembered for terror
 or war crimes.** That rules out Hitler, Stalin, Mussolini and Tojo, and it is why a general stands for the Soviet Union while
 Churchill and Roosevelt, as heads of government, stand for their own countries.
 

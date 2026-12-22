@@ -1,7 +1,8 @@
 # Warstory: WW2 card list
 
 Status: agreed as a first draft, 21 December 2026. 88 cards: 28 common, and 10 for each of the six leaders. The numbers follow the pricing
-guide at the end but have not been played. Edit any row; this file becomes the game's card data in milestone 3.
+guide at the end but have not been played. The game reads
+`src/content/cards.json`, which holds the **M1** cards so far; the rest join in milestone 3. Change a card in both places.
 
 **S/T** is Strength/Toughness. Keywords are explained in [`DESIGN.md`](DESIGN.md#keywords). A **★** marks an Elite card
 (one per deck). Everything else allows two copies.

@@ -3,7 +3,7 @@
 A card battle game between leaders from history, for phones and browsers. The first set covers the Second World War:
 Churchill, Roosevelt, Zhukov, Rommel, Yamamoto and Mannerheim.
 
-**Status: planning.** There is nothing to run yet.
+**Status:** the rules engine works and plays whole games by itself. There is no playable screen yet; that is milestone 2.
 
 | Read | For |
 | --- | --- |
@@ -11,3 +11,15 @@ Churchill, Roosevelt, Zhukov, Rommel, Yamamoto and Mannerheim.
 | [`CARDS.md`](CARDS.md) | All 88 cards, starter decks, and how cards are priced |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How it is built, hosted and tested |
 | [`MILESTONES.md`](MILESTONES.md) | The build order, and how each step is tested |
+
+## Develop
+
+Needs Node 24. Run `npm install` once.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server at http://localhost:5173 |
+| `npm test` | All tests (a few seconds) |
+| `npm run headless -- --seed 1` | Plays one game between two random players and prints it |
+| `npm run soak` | Plays 10,000 random games and checks every step |
+| `npm run build` | Typecheck and build into `dist/` |

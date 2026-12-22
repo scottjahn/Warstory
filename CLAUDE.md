@@ -1,0 +1,40 @@
+# Warstory: working rules
+
+Read `DESIGN.md` for the rules of the game, `ARCHITECTURE.md` for the structure and `MILESTONES.md` for what to build
+next. Scott's notes from testing go in `TODO.md`.
+
+## Rules
+
+- **The engine is pure and deterministic.** `src/engine/` imports nothing from outside itself and never reads a clock or
+  `Math.random`. All chance goes through `rng.ts`, whose state lives in `GameState.rng`. `tests/purity.test.ts` checks.
+- **State is plain JSON,** and `apply` never changes the state it is given. Functions in `play.ts` do change theirs;
+  only `game.ts` calls them, with a copy.
+- **Commands are the only way to change a game,** for screens, computer players and the server alike.
+- **Legality is judged on a `PlayerView`.** `validate` and `legalCommands` never see the full state, so a refusal cannot
+  give away a hidden card. The two are built from the same helpers, and a test checks by brute force that they agree.
+- **Hidden information leaves only through `viewFor` and `eventsFor`.** Anything new in the state or the events that a
+  player should not see must be left out there, and the scramble test in `tests/randomPlay.test.ts` must cover it.
+- **Every change to a unit or leader makes an event.** Animations, the log and online play depend on it.
+- **Cards are data.** A card is JSON in `src/content/cards.json`, built from the effects in `types.ts`. A new kind of
+  effect needs a rule test; a new card needs a test that it does what its text says. Keep `CARDS.md` in step.
+- **Rule tests use `tests/fixture.ts`,** so balance changes to real cards never break them.
+- **`src/runner/check.ts` works out the rules for itself** instead of asking the engine. Extend it with each new rule.
+- **Units are cleared away in `settle`,** after a whole effect or attack, never in the middle of one.
+- **Never put a real host name in the repository;** it is public.
+
+## Commands
+
+- `npm test`: all tests, a few seconds
+- `npm run headless -- --seed 1 --leaders churchill,rommel`: one random game as a readable log
+- `npm run soak -- --games 10000`: random games with every step checked, on half the machine's cores (about 25 seconds)
+- `npm run dev`, `npm run build`, `npm run typecheck`
+
+## Layout
+
+- `src/engine/`: `types.ts` all shapes, `legal.ts` what is allowed, `play.ts` what happens, `view.ts` what each player
+  sees, `game.ts` the way in
+- `src/content/`: leaders, cards and rule numbers
+- `src/ai/`: computer players
+- `src/game/`: client logic with no React; so far the battle log
+- `src/runner/`: headless games
+- `src/ui/`: React screens

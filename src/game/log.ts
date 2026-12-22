@@ -1,0 +1,95 @@
+import { leaderTarget, otherSeat, unitStats, type Content, type GameEvent, type GameState, type Keyword, type Seat, type TargetId, type Unit } from '../engine';
+
+const KEYWORDS: Record<Keyword, string> = { blitz: 'Blitz', guard: 'Guard' };
+const SEATS: Seat[] = [0, 1];
+
+const count = (n: number, thing: string): string => `${n} ${thing}${n === 1 ? '' : 's'}`;
+const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
+
+/** A leader's last name, with the player's number when both sides have the same leader. */
+export function sideName(state: GameState, seat: Seat, content: Content): string {
+  const name = content.leaders[state.players[seat].leader].name.split(' ').at(-1)!;
+  return state.players[0].leader === state.players[1].leader ? `${name} ${seat + 1}` : name;
+}
+
+function describeUnit(unit: Unit, content: Content): string {
+  const { strength, toughness, keywords } = unitStats(unit, content);
+  return [`${content.cards[unit.card].name} ${strength}/${toughness}`, ...keywords.map((k) => KEYWORDS[k])].join(' ');
+}
+
+/**
+ * Turns one step's events into sentences. `before` and `after` are the game on either side of the step, which is where
+ * the names of units come from: some have only just arrived and some have already been destroyed.
+ */
+export function describeEvents(events: GameEvent[], before: GameState, after: GameState, content: Content): string[] {
+  const side = (seat: Seat) => sideName(after, seat, content);
+  const units = new Map<string, { card: string; seat: Seat }>();
+  for (const seat of SEATS) for (const u of [...before.players[seat].units, ...after.players[seat].units]) units.set(u.id, { card: u.card, seat });
+  for (const e of events) if (e.type === 'unitDeployed') units.set(e.unit, { card: e.card, seat: e.seat });
+
+  const cardName = (id: string) => content.cards[id].name;
+  const target = (id: TargetId): string => {
+    const leader = SEATS.find((seat) => leaderTarget(seat) === id);
+    if (leader !== undefined) return side(leader);
+    const unit = units.get(id)!;
+    return `${side(unit.seat)}'s ${cardName(unit.card)}`;
+  };
+  const on = (id: TargetId | null) => (id === null ? '' : ` on ${target(id)}`);
+
+  return events.flatMap((e): string[] => {
+    switch (e.type) {
+      case 'gameStarted':
+        return [`${side(e.first)} goes first.`];
+      case 'cardsSwapped':
+        return [`${side(e.seat)} swaps ${e.count === 0 ? 'no cards' : count(e.count, 'card')}.`];
+      case 'turnStarted':
+        return [];
+      case 'cardDrawn':
+        return [`${side(e.seat)} draws ${e.card ? cardName(e.card.card) : 'a card'}.`];
+      case 'cardGiven':
+        return [`${side(e.seat)} is given ${e.card ? cardName(e.card.card) : 'a card'}.`];
+      case 'cardDiscarded':
+        return [`${side(e.seat)}'s hand is full: ${cardName(e.card)} is discarded.`];
+      case 'cardPlayed':
+        return [`${side(e.seat)} plays ${cardName(e.card)} (${e.cost})${on(e.target)}.`];
+      case 'unitDeployed':
+        return [];
+      case 'directiveUsed': {
+        const { name, cost } = content.leaders[after.players[e.seat].leader].directive;
+        return [`${side(e.seat)} uses ${name} (${cost})${on(e.target)}.`];
+      }
+      case 'attacked':
+        return [`${target(e.unit)} attacks ${target(e.target)}.`];
+      case 'damaged':
+        return [e.cause === 'attrition' ? `  ${target(e.target)} has no cards left and takes ${e.amount}.` : `  ${target(e.target)} takes ${e.amount}.`];
+      case 'restored':
+        return [`  ${target(e.target)} is restored by ${e.amount}.`];
+      case 'buffed': {
+        const gains = [
+          ...(e.strength || e.toughness ? [`${signed(e.strength)}/${signed(e.toughness)}`] : []),
+          ...e.keywords.map((k) => KEYWORDS[k]),
+        ].join(' and ');
+        return [`  ${target(e.unit)} gets ${gains}${e.lasts === 'thisTurn' ? ' this turn' : ''}.`];
+      }
+      case 'supplyGained':
+        return [`  ${side(e.seat)} gains ${e.amount} Supply.`];
+      case 'unitDestroyed':
+        return [`  ${target(e.unit)} is destroyed.`];
+      case 'turnEnded':
+        return [`${side(e.seat)} ends the turn.`];
+      case 'gameOver':
+        if (e.result.winner === 'draw') return ['Both leaders fall. The game is a draw.'];
+        return [`${side(e.result.winner)} wins: ${side(otherSeat(e.result.winner))} ${e.result.reason === 'concede' ? 'concedes' : 'is eliminated'}.`];
+    }
+  });
+}
+
+/** Both sides at a glance, one line each. */
+export function describeBoard(state: GameState, content: Content): string[] {
+  const width = Math.max(...SEATS.map((seat) => sideName(state, seat, content).length));
+  return SEATS.map((seat) => {
+    const p = state.players[seat];
+    const units = p.units.map((u) => describeUnit(u, content)).join(', ') || 'no units';
+    return `${sideName(state, seat, content).padEnd(width)}  life ${String(p.life).padStart(2)}  hand ${p.hand.length}  deck ${String(p.deck.length).padStart(2)}  | ${units}`;
+  });
+}

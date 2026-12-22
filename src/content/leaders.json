@@ -1,0 +1,38 @@
+[
+  {
+    "id": "churchill",
+    "name": "Winston Churchill",
+    "nation": "United Kingdom",
+    "side": "allies",
+    "directive": {
+      "name": "Never Surrender",
+      "cost": 2,
+      "text": "Give a friendly unit +0/+1 and Guard.",
+      "ability": {
+        "target": "friendlyUnit",
+        "effects": [
+          { "do": "buff", "toughness": 1, "to": "target", "lasts": "forGood" },
+          { "do": "giveKeyword", "keyword": "guard", "to": "target", "lasts": "forGood" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "rommel",
+    "name": "Erwin Rommel",
+    "nation": "Germany",
+    "side": "axis",
+    "directive": {
+      "name": "Flanking Strike",
+      "cost": 2,
+      "text": "A friendly unit gets +1 Strength and Blitz this turn.",
+      "ability": {
+        "target": "friendlyUnit",
+        "effects": [
+          { "do": "buff", "strength": 1, "to": "target", "lasts": "thisTurn" },
+          { "do": "giveKeyword", "keyword": "blitz", "to": "target", "lasts": "thisTurn" }
+        ]
+      }
+    }
+  }
+]

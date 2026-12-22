@@ -35,10 +35,10 @@ handle well. That also gives sharp text, screen-reader support and simple tests.
 | `src/engine/` | Rules, seeded random numbers, what each player may see | nothing outside itself |
 | `src/content/` | Leaders, cards, keywords, starter decks and rule numbers as JSON, with a checker | `engine` types |
 | `src/ai/` | Computer players | `engine` |
-| `src/game/` | Sessions (local and online), saved decks, autosave. No React | `engine`, `content`, `ai` |
+| `src/game/` | Sessions (local and online), saved decks, autosave, the battle log. No React | `engine`, `content`, `ai` |
 | `src/ui/` | React screens and styles | `game` |
 | `src/server/` | Rooms, WebSocket, storage, page serving | `engine`, `content`, `game/online` message types |
-| `src/runner/` | Headless games and balance reports | `engine`, `content`, `ai` |
+| `src/runner/` | Headless games and balance reports | `engine`, `content`, `ai`, `game` |
 | `server/` | Dockerfile and hosting notes | |
 | `tests/` | All tests | anything |
 
@@ -52,24 +52,28 @@ type Seat = 0 | 1;
 interface GameState {
   rules: number;             // version of the rules, for old saves and matches
   rng: RngState;             // the only source of chance
-  phase: 'mulligan' | 'main' | 'over';
-  turn: number;
+  phase: 'swap' | 'main' | 'over';
+  turn: number;              // counts each player's turn separately
+  first: Seat;
   active: Seat;
   players: [PlayerState, PlayerState];
-  result: null | { winner: Seat | 'draw'; reason: 'life' | 'concede' | 'timeout' };
+  nextUnit: number;
+  result: null | { winner: Seat | 'draw'; reason: 'life' | 'concede' };   // 'timeout' joins in milestone 6
 }
 
 type Command =
-  | { type: 'mulligan'; cards: CardId[] }
-  | { type: 'play'; card: CardId; slot?: number; targets?: TargetId[] }
+  | { type: 'swap'; cards: CardId[] }
+  | { type: 'play'; card: CardId; target?: TargetId; slot?: number }
   | { type: 'attack'; unit: UnitId; target: TargetId }
-  | { type: 'directive'; targets?: TargetId[] }
+  | { type: 'directive'; target?: TargetId }
   | { type: 'endTurn' }
   | { type: 'concede' };
 
-apply(state, seat, command): { state: GameState; events: GameEvent[] } | { error: RuleError }
-legalCommands(view): Command[]              // for the AI and for lighting up targets
-preview(view, command): Outcome             // what an attack would do, shown before you commit
+createGame({ seed, players }, content): { state, events }
+apply(state, seat, command, content): { state, events } | { error: RuleError }
+validate(view, command, content): RuleError | null   // why a button is disabled
+legalCommands(view, content): Command[]     // for the AI and for lighting up targets
+preview(view, command, content): Outcome    // what an attack would do, shown before you commit (milestone 2)
 viewFor(state, seat): PlayerView            // everything this player may see, and nothing else
 eventsFor(events, seat): GameEvent[]        // the same, for what just happened
 ```
@@ -80,9 +84,10 @@ eventsFor(events, seat): GameEvent[]        // the same, for what just happened
    give the same game.
 2. **State is plain JSON.** It can be saved, sent and compared as it is.
 3. **Commands are the only way to change a game**, for people, the computer and the server alike.
-4. **Events tell the story.** Every change produces an event (`unitDeployed`, `damageDealt`, `unitDestroyed`,
+4. **Legality is judged on the view**, never on the full state, so a refusal cannot give away anything hidden.
+5. **Events tell the story.** Every change produces an event (`unitDeployed`, `damageDealt`, `unitDestroyed`,
    `cardDrawn`...). Animations, the battle log and online play all run on them.
-5. **The screens do no rules maths.** They show what `view`, `legalCommands` and `preview` return.
+6. **The screens do no rules maths.** They show what `view`, `legalCommands` and `preview` return.
 
 ### Cards are data
 
@@ -92,15 +97,19 @@ A card is a row of JSON, and its effect is built from a short list of actions. E
 {
   "id": "stuka", "name": "Stuka", "leader": "rommel", "cost": 4,
   "kind": "unit", "type": "air", "strength": 3, "toughness": 3, "keywords": [],
-  "deploy": [{ "do": "damage", "amount": 2, "to": { "choose": "enemyUnit" } }]
+  "text": "Deploy: Deal 2 damage to an enemy unit.",
+  "deploy": { "target": "enemyUnit", "effects": [{ "do": "damage", "amount": 2, "to": "target" }] }
 }
 ```
+
+`target` is what the player chooses, once per card. Each effect then acts on `"target"` or on everything in a group, such
+as `{ "all": "enemyUnit" }`.
 
 | Part | Options needed for the first 88 cards |
 | --- | --- |
 | **Actions** | `damage`, `restore`, `destroy`, `draw`, `deploy`, `buff`, `giveKeyword`, `suppress`, `readyAgain`, `returnToHand`, `changeCost`, `gainSupply`, `raiseMaxSupply` |
 | **When** | played, `deploy`, `lastStand`, `endOfTurn`, always on (`aura`) |
-| **Who** | `choose`, `all`, `random`, `self`, a leader; narrowed by side and unit type |
+| **Who** | the chosen target, `all`, `random`, itself, a leader; narrowed by side and unit type |
 | **How long** | for good, this turn, until your next turn |
 | **If** | you have a type in play; an enemy unit was destroyed this turn; the target is a type |
 
@@ -112,9 +121,10 @@ missing cards, illegal starter decks and card text that has no matching effect.
 The server must never send anything a player should not know, because anyone can read what their browser receives.
 
 - The opponent's hand and both decks are sent as **counts only**.
-- The random seed and generator state **never leave the server**.
-- **Card ids give nothing away.** A card gets a fresh id when it becomes visible, so an id cannot be traced back to its
-  place in the deck.
+- The random seed and generator state **never leave the server**. Online games must start from 128 random bits, not the
+  small whole numbers used in tests, or a player could try every seed until one matches their hand (milestone 6).
+- **Card ids give nothing away.** Cards in the deck have no id. A card in hand has one that only its owner is told, and a
+  unit gets a new public one when it is deployed.
 - The computer player receives a `PlayerView` like anyone else, so it cannot cheat by accident.
 - Tests change hidden details and confirm the view stays identical.
 

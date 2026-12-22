@@ -31,6 +31,8 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 
 ## 0. Project setup
 
+*Built 21 December 2026. Waiting for GitHub Pages to be switched on.*
+
 **Build**
 - Vite, React, TypeScript and Vitest, laid out as in `ARCHITECTURE.md`
 - `CLAUDE.md` with the working rules, `TODO.md` for your notes
@@ -44,6 +46,8 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 **Done when** a push to `main` updates the live page by itself, and a failing test stops it.
 
 ## 1. Rules engine
+
+*Built 21 December 2026. Waiting for your test.*
 
 **Build**
 - Setup, opening card swap, going second, turns, Supply, drawing, Attrition, hand and board limits
@@ -60,7 +64,7 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 2. Run `npm run headless -- --seed 1`. Read the log and check that it follows the rules as you meant them.
 3. Run it again. The game is identical. Change the seed, and it is different.
 
-**Done when** 10,000 random games finish with no error and no illegal state, and the secrecy tests pass.
+**Done when** 10,000 random games finish with no error and no illegal state (`npm run soak`), and the secrecy tests pass.
 
 **Not yet** a screen, or an opponent that tries to win.
 

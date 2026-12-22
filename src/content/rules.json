@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "deckSize": 30,
+  "copies": 2,
+  "eliteCopies": 1,
+  "startingLife": 30,
+  "maxSupply": 10,
+  "boardLimit": 6,
+  "handLimit": 8,
+  "openingHand": [3, 4],
+  "secondPlayerCard": "reserve-crate"
+}
