@@ -148,19 +148,35 @@ play will offer the same face.
    happen together, such as both hits of an attack, share a frame.
 3. The screen draws one frame at a time. CSS animates whatever its events mention.
 4. The player can act again without waiting for their own animations. The opponent's moves are always shown in full.
+5. The opponent may answer later instead of at once, so the computer can think in a web worker and online play can use the
+   same door. An answer that comes after the player has conceded or left is ignored.
+
+**Copied games.** A battle remembers its seed, both decks and every command. "Copy this game" writes the log for people and
+one `Replay:` line from which `npm run headless -- --replay` plays it again exactly, on the same version of the game.
 
 ## 4. Computer player
 
 - **Milestone 2:** a simple player that takes the best-looking action, over and over, looking one action past it. Good
   enough to test the screens.
-- **Milestone 4:** searches sequences of actions within its own turn and scores the board that results: life, units,
-  cards, threats, and whether it can win now.
-- To look ahead it fills in what it cannot see (its next cards, the opponent's hand) with a plausible guess, then plays
-  that made-up game through the same `apply`.
-- **Hard** adds the opponent's likely reply, using guesses at their hand that fit what has been seen.
-- **Easy** is the same player that sometimes takes its second or third choice.
-- Leader-specific weights are data, like Accord's `ai.json`.
-- On a phone it runs in a web worker, so the screen never freezes. Budget: 1 second per action on a mid-range phone.
+- **Milestone 4:** `src/ai/planner.ts` thinks through its whole turn. After each action it keeps the most promising
+  positions and goes on from those, then makes the first move of the best turn it found, and thinks again after it.
+- It plays on a made-up game: what it can see is real, and its own next cards stay unknown, so it never plans with them.
+  An effect that chance decides is tried with several dice and counted as the average.
+- Before settling, it looks separately for any way to win this turn.
+- `src/ai/judge.ts` says how good a position is: 25 measures of each side (life, what would be left of it after the next
+  attacks, Strength, Toughness, each keyword, cards in hand), each times a weight.
+- **The weights are learned.** `npm run learn` plays thousands of games of the computer against itself, notes every turn's
+  position, and finds the weights that best tell who went on to win. There is one set per leader in `src/ai/weights.json`,
+  and an average one for a leader it has never played.
+- **Hard** keeps 16 positions after each action, and tries its best 6 turns against two guessed hands of the opponent.
+  **Normal** keeps 3 positions. **Easy** keeps 1, and more often than not does the first useful thing that comes to mind.
+- It runs in a web worker, so the screen never freezes, and on the screen's own thread where there is none. It counts
+  steps, never time, so it plays the same everywhere. With every slot full, in a browser slowed down 6 times, Hard needs at most
+  0.7 seconds for an action; the budget is 1 second.
+
+What was tried and gave nothing: a small neural network as the judge, playing each turn several turns onward, and even
+letting it see the opponent's real hand (54% against the same player without). One turn planned well is about as good as
+it gets with these cards; the rest is the luck of the draw.
 
 ## 5. Online play
 

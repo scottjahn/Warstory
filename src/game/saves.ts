@@ -1,11 +1,17 @@
 /** The battle in progress, kept on this device. Every access is guarded, so the game also runs without storage. */
+import { LEVELS, type Level } from '../ai/planner';
 import { viewFor, type Content, type GameState, type Seat } from '../engine';
 import { describeBoard } from './log';
+import type { GameRecord } from './record';
 
 export interface SavedBattle {
   state: GameState;
   human: Seat;
   log: string[];
+  /** How hard the computer thinks. */
+  level: Level;
+  /** Missing in battles that began in an older version, or on the test bench. */
+  record?: GameRecord;
 }
 
 export type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -37,6 +43,33 @@ export function clearBattle(storage: Storage | null): void {
   }
 }
 
+/** What was picked for the last battle, to be offered again. */
+export interface Choices {
+  you: string;
+  opponent: string;
+  level: Level;
+}
+
+const CHOICES = 'warstory.choices';
+
+export function saveChoices(choices: Choices, storage: Storage | null): void {
+  try {
+    storage?.setItem(CHOICES, JSON.stringify(choices));
+  } catch {
+    // They are only a convenience.
+  }
+}
+
+export function loadChoices(content: Content, storage: Storage | null): Choices {
+  const usual: Choices = { you: 'churchill', opponent: 'rommel', level: 'normal' };
+  try {
+    const { you, opponent, level } = { ...usual, ...(JSON.parse(storage?.getItem(CHOICES) ?? '{}') as Partial<Choices>) };
+    return content.leaders[you] && content.leaders[opponent] && LEVELS.includes(level) ? { you, opponent, level } : usual;
+  } catch {
+    return usual;
+  }
+}
+
 /** Version 0.2 knew fewer rules. A battle saved by it goes on with nothing Suppressed and no keyword lost. */
 function fillIn(state: GameState): void {
   for (const player of state.players) {
@@ -57,6 +90,8 @@ export function loadBattle(content: Content, storage: Storage | null): SavedBatt
     const { state, human, log } = saved;
     if (state.rules !== content.rules.version || state.phase === 'over' || !Array.isArray(log) || (human !== 0 && human !== 1)) return null;
     fillIn(state);
+    // Version 0.3 had one computer player, a little weaker than Normal.
+    if (!LEVELS.includes(saved.level)) saved.level = 'normal';
     // A card or leader that no longer exists makes the game impossible to carry on.
     for (const player of state.players) {
       if (![...player.deck, ...player.hand.map((c) => c.card)].every((id) => content.cards[id])) return null;

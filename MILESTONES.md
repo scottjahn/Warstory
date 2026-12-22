@@ -137,6 +137,7 @@ finish cleanly.
 - `npm run balance`: thousands of games across all processor cores, reporting win rates, going first, game length and
   how each card performs
 - First tuning of life, card costs and the Reserve Crate
+- "Copy this game" on the result screen and in the battle log, and a replay of a copied game
 
 **You test**
 1. Play each difficulty. Easy should lose to a beginner, and Hard should beat you some of the time.
@@ -145,6 +146,11 @@ finish cleanly.
 
 **Done when** Normal beats the milestone 2 player at least 80% of the time, Hard beats Normal at least 60% of the time,
 no move takes more than 1 second on your phone, and Churchill against Rommel is between 45/55 and 55/45.
+
+**Measured** (22 December 2026, details in `BALANCE.md`): Hard beats Normal 63%. Churchill against Rommel is 50/50. The
+slowest move took 0.7 seconds in a browser slowed down 6 times. **Not reached:** Normal beats the milestone 2 player 54%
+and not 80%. Even the strongest player tried got only about 70%, because the cards drawn decide the rest. The changes to
+starting life and the 88 mm Gun proposed in `BALANCE.md` wait for a decision.
 
 ## 5. Deck builder
 

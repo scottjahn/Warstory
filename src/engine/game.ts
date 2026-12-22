@@ -1,3 +1,4 @@
+import { copyState } from './copy';
 import { deckProblems } from './deck';
 import { validate } from './legal';
 import { attack, draw, endTurn, finish, playCard, swapCards, useDirective, type Play } from './play';
@@ -67,7 +68,7 @@ export function apply(state: GameState, seat: Seat, command: Command, content: C
   const error = validate(viewFor(state, seat), command, content);
   if (error) return { error };
 
-  const play: Play = { state: structuredClone(state), events: [], content };
+  const play: Play = { state: copyState(state), events: [], content };
   switch (command.type) {
     case 'swap':
       swapCards(play, seat, command.cards);

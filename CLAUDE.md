@@ -8,7 +8,8 @@ next. Scott's notes from testing go in `TODO.md`.
 - **The engine is pure and deterministic.** `src/engine/` imports nothing from outside itself and never reads a clock or
   `Math.random`. All chance goes through `rng.ts`, whose state lives in `GameState.rng`. `tests/purity.test.ts` checks.
 - **State is plain JSON,** and `apply` never changes the state it is given. Functions in `play.ts` do change theirs;
-  only `game.ts` calls them, with a copy.
+  only `game.ts` calls them, with a copy. That copy is written out by hand in `copy.ts` for speed, so a new list or object
+  in the state has to be added there.
 - **Commands are the only way to change a game,** for screens, computer players and the server alike.
 - **Legality is judged on a `PlayerView`.** `validate` and `legalCommands` never see the full state, so a refusal cannot
   give away a hidden card. The two are built from the same helpers, and a test checks by brute force that they agree.
@@ -28,6 +29,7 @@ next. Scott's notes from testing go in `TODO.md`.
 - **The screens do no rules maths.** They ask `legalCommands`, `validate`, `preview` and `unitStats`.
 - **The battle screen never scrolls and must fit 360 x 560** with 6 units a side and 8 cards in hand, each at least 44
   pixels from the next. Check that size, a phone on its side, a tablet and a desktop after changing it.
+- **The computer player counts steps, never time,** so it plays the same on every device and in every test.
 - **Interface tests find things by accessible name,** so every button needs one that says what it does right now.
 - **Units are cleared away in `settle`,** after a whole effect or attack, never in the middle of one.
 - **Never put a real host name in the repository;** it is public.
@@ -37,6 +39,12 @@ next. Scott's notes from testing go in `TODO.md`.
 - `npm test`: all tests, a few seconds
 - `npm run headless -- --seed 1 --leaders churchill,rommel`: one random game as a readable log
 - `npm run soak -- --games 10000`: random games with every step checked, on half the machine's cores (about 25 seconds)
+- `npm run headless -- --replay TODO.md`: plays a game again from "Copy this game" text pasted into any file. Only works on
+  the version it was played on
+- `npm run balance -- --games 2000`: computer against computer, as a report against the targets in `DESIGN.md` section 8.
+  `--set rules.startingLife=25` tries a change without editing a file; `--players hard,normal` compares two levels
+- `npm run learn`: works out `src/ai/weights.json` again from self-played games. Run it, twice over, after cards or rules
+  change much
 - `npm run dev`, `npm run build`, `npm run typecheck`
 
 ## Layout
@@ -44,11 +52,13 @@ next. Scott's notes from testing go in `TODO.md`.
 - `src/engine/`: `types.ts` all shapes, `legal.ts` what is allowed, `play.ts` what happens, `view.ts` what each player
   sees, `preview.ts` what a command would do, `game.ts` the way in
 - `src/content/`: leaders, cards, starter decks, keywords and rule numbers; `check.ts` finds mistakes in them
-- `src/ai/`: computer players
+- `src/ai/`: computer players. `planner.ts` plans a whole turn (Easy, Normal, Hard), `judge.ts` says how good a position is
+  with the learned numbers in `weights.json`, `simplePlayer.ts` is the milestone 2 player, kept to measure against
 - `src/game/`: client logic with no React. `battle.ts` one battle as the screen sees it, `playback.ts` events into
-  animation frames, `saves.ts` the battle kept in the browser, `log.ts` the battle log,
+  animation frames, `saves.ts` the battle kept in the browser, `log.ts` the battle log, `record.ts` a game as text and
+  back, `opponent.ts` the computer player in its web worker,
   `bench.ts` the test bench and its odd cases
-- `src/runner/`: headless games
+- `src/runner/`: headless games, the balance report and learning
 - `src/ui/`: React screens; `battle/` is the battle screen, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
   and updating
 - `pwa/`: the service worker and the build step that lists the files for it. Check changes with `npm run build` and

@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content } from '../../src/content';
 import { BENCH_CASES, benchGame } from '../../src/game/bench';
+import { readGame, replay } from '../../src/game/record';
 import { loadBattle, saveBattle } from '../../src/game/saves';
 import { App } from '../../src/ui/App';
 
@@ -33,7 +34,7 @@ function commit(): void {
   const before = saved().log.length;
   const name = nameOf(target);
   fireEvent.click(target);
-  if (saved().log.length === before) {
+  if (saved()?.log.length === before) {
     expect(desk().textContent).toContain('That is your own unit');
     fireEvent.click(buttons().find((b) => nameOf(b) === name)!);
   }
@@ -63,7 +64,7 @@ function carryOn(set: { hand?: string[]; mine?: string[]; theirs?: string[]; sup
     },
     content,
   );
-  saveBattle({ state, human: 0, log: ['# Turn 9: Churchill'] }, localStorage);
+  saveBattle({ state, human: 0, log: ['# Turn 9: Churchill'], level: 'easy' }, localStorage);
   show();
   press(/^Carry on your battle/);
 }
@@ -208,6 +209,32 @@ describe('before committing', () => {
     expect(screen.getByRole('dialog', { name: 'Victory' })).toBeTruthy();
   });
 
+  it('copies the game, or shows it to copy by hand where the browser does not allow that', async () => {
+    const written: string[] = [];
+    const clipboard = { writeText: vi.fn(async (text: string) => void written.push(text)) };
+    vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: clipboard } }));
+    try {
+      show(6);
+      press(/^Start battle/);
+      press(/^Keep all$/);
+      press(/^End turn$/);
+      press(/^Battle log and menu$/);
+      press(/^Copy this game$/);
+      await screen.findByRole('button', { name: 'Copied' });
+      expect(written[0]).toMatch(/^Warstory \d+\.\d+\.\d+: Churchill against Rommel \(Normal\), turn \d+\. Not finished\.\n/);
+      expect([...replay(readGame(written[0]), content)].at(-1)!.state).toEqual(saved().state);
+
+      press(/^Back to battle$/);
+      clipboard.writeText.mockRejectedValue(new Error('Not allowed'));
+      press(/^Battle log and menu$/);
+      press(/^Copy this game$/);
+      const box = (await screen.findByRole('textbox', { name: 'This game as text' })) as HTMLTextAreaElement;
+      expect(box.value).toBe(written[0]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('needs two taps to concede', () => {
     carryOn({});
     press(/^Battle log and menu$/);
@@ -215,6 +242,39 @@ describe('before committing', () => {
     expect(saved()).not.toBeNull();
     press(/^Tap again to concede$/);
     expect(screen.getByRole('dialog', { name: 'Defeat' }).textContent).toContain('You conceded.');
+  });
+});
+
+describe('the main menu', () => {
+  const chosen = () => screen.getAllByRole<HTMLInputElement>('radio').filter((r) => r.checked).map((r) => r.value);
+
+  it('starts with the chosen difficulty, says it when carrying on, and offers the same again', () => {
+    show();
+    expect(chosen()).toEqual(['churchill', 'rommel', 'normal']);
+    fireEvent.click(within(screen.getByRole('group', { name: 'You lead' })).getByText('Rommel'));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Difficulty' })).getByText('Hard'));
+    press(/^Start battle/);
+    expect(saved().level).toBe('hard');
+    press(/^Keep all$/);
+    press(/^Battle log and menu$/);
+    press(/^Save and leave$/);
+    expect(find(/^Carry on your battle/)!.textContent).toMatch(/Rommel against Churchill \(Hard\), turn \d/);
+    expect(chosen()).toEqual(['rommel', 'churchill', 'hard']);
+    press(/^Carry on your battle/);
+    press(/^Battle log and menu$/);
+    press(/^Concede$/);
+    press(/^Tap again to concede$/);
+    press(/^Play again$/);
+    expect(saved().level).toBe('hard');
+  });
+
+  it('is not confused by choices it cannot use', () => {
+    for (const bad of ['nonsense', '{"you":"nobody"}', '{"level":"godlike"}', 'null']) {
+      localStorage.setItem('warstory.choices', bad);
+      show();
+      expect(chosen(), bad).toEqual(['churchill', 'rommel', 'normal']);
+      cleanup();
+    }
   });
 });
 

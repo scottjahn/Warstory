@@ -5,6 +5,7 @@ import type { Battle } from '../../game/battle';
 import { ICONS, NATION_MARKS } from '../icons';
 import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
 import { CloseUp, type Look } from './CloseUp';
+import { CopyGame } from './CopyGame';
 import { Dialog } from './Dialog';
 import { LogLines, LogSheet } from './Log';
 import { Opening } from './Opening';
@@ -278,9 +279,10 @@ export function BattleScreen({ battle, onLeave, onAgain, exit }: Props) {
           }}
           onLeave={onLeave}
           exit={exit}
+          copy={<CopyGame battle={battle} />}
         />
       )}
-      {over && !resultSeen && sheet === null && <ResultDialog view={view} onAgain={onAgain} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
+      {over && !resultSeen && sheet === null && <ResultDialog view={view} copy={<CopyGame battle={battle} />} onAgain={onAgain} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
     </div>
   );
 }
@@ -412,7 +414,7 @@ function DragLine({ drag, card, aiming }: { drag: { from: { x: number; y: number
   );
 }
 
-function ResultDialog({ view, onAgain, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; onAgain: () => void; onLeave: () => void; exit?: string; onLook: () => void }) {
+function ResultDialog({ view, copy, onAgain, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; copy: ReactNode; onAgain: () => void; onLeave: () => void; exit?: string; onLook: () => void }) {
   const { winner, reason } = view.result!;
   const won = winner === view.seat;
   const [title, text] =
@@ -425,10 +427,13 @@ function ResultDialog({ view, onAgain, onLeave, exit = 'Main menu', onLook }: { 
     <Dialog label={title} className={`result ${won ? 'won' : 'lost'}`}>
       <h2>{title}</h2>
       <p>{text}</p>
-      <p>{`${view.turn} turns between you.`}</p>
-      <button type="button" className="primary" onClick={onAgain}>Play again</button>
-      <button type="button" onClick={onLook}>Look at the board</button>
-      <button type="button" onClick={onLeave}>{exit}</button>
+      <p>{view.turn === 1 ? 'Over in 1 turn.' : `${view.turn} turns between you.`}</p>
+      <footer>
+        <button type="button" className="primary" onClick={onAgain}>Play again</button>
+        <button type="button" onClick={onLook}>Look at the board</button>
+        {copy}
+        <button type="button" onClick={onLeave}>{exit}</button>
+      </footer>
     </Dialog>
   );
 }

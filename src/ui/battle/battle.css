@@ -750,8 +750,25 @@
   flex: 1 1 8rem;
 }
 
+.copy-text {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 6rem;
+  font: 0.875rem/1.2 ui-monospace, monospace;
+}
+
 .result {
   text-align: center;
+}
+.result footer {
+  display: grid;
+  gap: 0.6rem;
+}
+/* A phone on its side has the width for two in a row, but not the height for four */
+@media (max-height: 450px) {
+  .result footer {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 .result h2 {
   padding-bottom: 0.3rem;

@@ -1,8 +1,9 @@
 import { useState, useSyncExternalStore } from 'react';
-import { simpleCommand } from '../ai/simplePlayer';
 import { content, starterDecks } from '../content';
+import type { Level } from '../ai/planner';
 import { newBattle, openBattle, type Battle, type BattleOptions } from '../game/battle';
-import { browserStorage, clearBattle, loadBattle } from '../game/saves';
+import { opponentAt } from '../game/opponent';
+import { browserStorage, clearBattle, loadBattle, loadChoices, saveChoices, type Choices } from '../game/saves';
 import { BattleScreen } from './battle/BattleScreen';
 import { Bench } from './Bench';
 import { Menu } from './Menu';
@@ -27,17 +28,19 @@ export function App({ pace = 'normal', seed = anySeed }: Props) {
 
 function Game({ pace, seed }: Required<Props>) {
   const storage = browserStorage();
-  const options: BattleOptions = { content, opponent: simpleCommand, storage, pace };
-  const [battle, setBattle] = useState<{ id: number; battle: Battle; you: string; opponent: string } | null>(null);
+  const options = (level: Level): BattleOptions => ({ content, opponent: opponentAt(level), storage, pace });
+  const [battle, setBattle] = useState<{ id: number; battle: Battle; choices: Choices } | null>(null);
 
-  function show(next: Battle, you: string, opponent: string): void {
+  function show(next: Battle, choices: Choices): void {
     battle?.battle.leave();
-    setBattle({ id: (battle?.id ?? 0) + 1, battle: next, you, opponent });
+    setBattle({ id: (battle?.id ?? 0) + 1, battle: next, choices });
   }
-  function start(you: string, opponent: string): void {
+  function start(choices: Choices): void {
     clearBattle(storage);
+    saveChoices(choices, storage);
+    const { you, opponent, level } = choices;
     const players = [you, opponent].map((leader) => ({ leader, deck: starterDecks[leader].cards })) as Parameters<typeof newBattle>[0]['players'];
-    show(newBattle({ seed: seed(), players, human: 0 }, options), you, opponent);
+    show(newBattle({ seed: seed(), players, human: 0, level }, options(level)), choices);
   }
 
   if (battle) {
@@ -45,7 +48,7 @@ function Game({ pace, seed }: Required<Props>) {
       <BattleScreen
         key={battle.id}
         battle={battle.battle}
-        onAgain={() => start(battle.you, battle.opponent)}
+        onAgain={() => start(battle.choices)}
         onLeave={() => {
           battle.battle.leave();
           setBattle(null);
@@ -57,11 +60,12 @@ function Game({ pace, seed }: Required<Props>) {
   return (
     <Menu
       saved={saved}
+      last={loadChoices(content, storage)}
       onStart={start}
       onContinue={() => {
         if (!saved) return;
         const [mine, theirs] = [saved.human, saved.human === 0 ? 1 : 0].map((seat) => saved.state.players[seat].leader);
-        show(openBattle(saved, options), mine, theirs);
+        show(openBattle(saved, options(saved.level)), { you: mine, opponent: theirs, level: saved.level });
       }}
     />
   );

@@ -4,6 +4,9 @@ Notes from play testing, and requests for later. Milestones are in `MILESTONES.m
 
 ## Open
 
+- Watch: Ambush may be too strong on defence (22 December 2026). The balance report says it is the 88 mm Gun and not Ambush:
+  Spitfire Squadron has it too and is only average. See `BALANCE.md`
+- Decide on the two changes proposed in `BALANCE.md`
 - Units become 3D models on the board when played, with the original card on mouseover (milestone 9)
 - Animations for attacks and effects, such as an aircraft that flies in and bombs for Air Strike (milestone 9)
 

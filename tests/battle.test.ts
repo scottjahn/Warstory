@@ -1,9 +1,11 @@
 /** The battle session: playback, the computer's turns, saving and carrying on. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { computerPlayer } from '../src/ai/planner';
 import { simpleCommand } from '../src/ai/simplePlayer';
 import { content } from '../src/content';
-import { eventsFor, freshUnit, legalCommands, viewFor, type PlayerSetup, type Seat } from '../src/engine';
+import { createGame, eventsFor, freshUnit, legalCommands, viewFor, type PlayerSetup, type Seat } from '../src/engine';
 import { newBattle, openBattle, type Battle, type BattleOptions } from '../src/game/battle';
+import type { Question } from '../src/game/opponentWorker';
 import { applyEvent, framesFor } from '../src/game/playback';
 import { loadBattle, saveBattle, type SavedBattle, type Storage } from '../src/game/saves';
 import { playersFor, starter } from '../src/runner/decks';
@@ -170,7 +172,10 @@ describe('saving', () => {
     playOn(start(9, { storage }), 25);
     const now = JSON.parse(storage.data.get('warstory.battle')!) as SavedBattle;
     expect(now.state.players.some((p) => p.units.length > 0)).toBe(true);
-    const old = structuredClone(now) as { state: { players: { lostUnitOn?: number; units: { suppressedOn?: number; lost?: unknown }[] }[] } };
+    const old = structuredClone(now) as { level?: unknown; record?: unknown; state: { players: { lostUnitOn?: number; units: { suppressedOn?: number; lost?: unknown }[] }[] } };
+    delete old.level;
+    delete old.record;
+    delete now.record;
     for (const player of old.state.players) {
       delete player.lostUnitOn;
       for (const unit of player.units) {
@@ -199,8 +204,128 @@ describe('saving', () => {
     const broken: Storage = { getItem: () => { throw new Error(); }, setItem: () => { throw new Error(); }, removeItem: () => { throw new Error(); } };
     expect(loadBattle(content, broken)).toBeNull();
     const { state } = JSON.parse(JSON.stringify({ state: 1 })) as { state: never };
-    expect(() => saveBattle({ state, human: 0, log: [] }, broken)).not.toThrow();
+    expect(() => saveBattle({ state, human: 0, log: [], level: 'normal' }, broken)).not.toThrow();
     playOn(start(2, { storage: broken }));
+  });
+});
+
+describe('an opponent that takes its time', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  /** Answers only when told to. */
+  function slow() {
+    const waiting: (() => void)[] = [];
+    const opponent: BattleOptions['opponent'] = (view, cards, rng) => {
+      const command = simpleCommand(view, cards, rng);
+      return new Promise((resolve) => waiting.push(() => resolve(command)));
+    };
+    return { opponent, waiting, answer: async () => { waiting.splice(0).forEach((go) => go()); await vi.advanceTimersByTimeAsync(0); } };
+  }
+
+  it('lets the player choose their opening cards meanwhile, and starts once both have', async () => {
+    const { opponent, answer } = slow();
+    const battle = start(4, { opponent, pace: 'normal' });
+    expect(battle.getSnapshot()).toMatchObject({ ready: true, view: { phase: 'swap' } });
+    expect(battle.dispatch({ type: 'swap', cards: [] })).toBeNull();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(battle.getSnapshot().view.phase).toBe('swap');
+    await answer();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(battle.getSnapshot().view.phase).toBe('main');
+  });
+
+  it('does not disturb the player who is still choosing', async () => {
+    const { opponent, answer } = slow();
+    const battle = start(4, { opponent, pace: 'normal' });
+    const shown: boolean[] = [];
+    battle.subscribe(() => shown.push(battle.getSnapshot().ready));
+    await answer();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(battle.getSnapshot()).toMatchObject({ ready: true, events: [], view: { phase: 'swap', opponent: { swapped: true } } });
+    expect(shown).toEqual([true]);
+  });
+
+  it('waits for a slow answer, but shows a quick one no sooner than usual', async () => {
+    const { opponent, waiting, answer } = slow();
+    const battle = start(4, { opponent, pace: 'normal' });
+    battle.dispatch({ type: 'swap', cards: [] });
+    await answer();
+    // On to the computer's first turn, whoever goes first.
+    for (let i = 0; i < 100 && waiting.length === 0; i++) {
+      if (battle.getSnapshot().ready) battle.dispatch({ type: 'endTurn' });
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    const moves = () => battle.record()!.moves.length;
+    const before = moves();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(moves()).toBe(before);
+    await answer();
+    expect(moves()).toBe(before + 1);
+    // The next one is answered at once and still takes its time.
+    while (waiting.length === 0) await vi.advanceTimersByTimeAsync(10);
+    const next = moves();
+    await answer();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(moves()).toBe(next);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(moves()).toBe(next + 1);
+  });
+
+  it('is not listened to once the player has conceded or left', async () => {
+    for (const stop of [(b: Battle) => void b.dispatch({ type: 'concede' }), (b: Battle) => b.leave()]) {
+      const { opponent, waiting, answer } = slow();
+      const storage = memory();
+      const battle = start(4, { opponent, pace: 'normal', storage });
+      battle.dispatch({ type: 'swap', cards: [] });
+      await answer();
+      for (let i = 0; i < 100 && waiting.length === 0; i++) {
+        if (battle.getSnapshot().ready) battle.dispatch({ type: 'endTurn' });
+        await vi.advanceTimersByTimeAsync(100);
+      }
+      // By now only the answer is missing, and not the usual pause.
+      await vi.advanceTimersByTimeAsync(5_000);
+      stop(battle);
+      const after = { moves: battle.record()!.moves, saved: storage.data.get('warstory.battle') };
+      await answer();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(battle.record()!.moves).toEqual(after.moves);
+      expect(storage.data.get('warstory.battle')).toBe(after.saved);
+    }
+  });
+});
+
+describe('the computer player in a web worker', () => {
+  afterEach(() => void vi.unstubAllGlobals());
+  const view = viewFor(createGame({ seed: 1, players }, content).state, 1);
+  const here = computerPlayer('normal')(view, content, [1, 2, 3, 4]);
+
+  it('answers with the same move as it would without one', async () => {
+    const asked: Question[] = [];
+    class Working extends EventTarget {
+      postMessage(q: Question) {
+        asked.push(structuredClone(q));
+        // Someone else's answer first.
+        for (const [id, command] of [[q.id + 1, { type: 'concede' }], [q.id, computerPlayer(q.level)(q.view, content, q.rng)]]) this.dispatchEvent(new MessageEvent('message', { data: { id, command } }));
+      }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', Working);
+    const { opponentAt } = await import('../src/game/opponent');
+    const rng: [number, number, number, number] = [1, 2, 3, 4];
+    expect(await opponentAt('normal')(view, content, rng)).toEqual(here);
+    expect(rng).not.toEqual([1, 2, 3, 4]);
+    expect(asked).toHaveLength(1);
+  });
+
+  it.each([
+    ['cannot be made', class { constructor() { throw new Error(); } }],
+    ['breaks', class extends EventTarget { postMessage() { queueMicrotask(() => this.dispatchEvent(new Event('error'))); } terminate() {} }],
+  ])('thinks here instead when the worker %s', async (_, Broken) => {
+    vi.resetModules();
+    vi.stubGlobal('Worker', Broken);
+    const { opponentAt } = await import('../src/game/opponent');
+    expect(await opponentAt('normal')(view, content, [1, 2, 3, 4])).toEqual(here);
   });
 });
 

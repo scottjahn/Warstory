@@ -201,8 +201,9 @@ Churchill and Roosevelt, as heads of government, stand for their own countries.
 | **Online** | A live game by invite link or code, or against the next person waiting | 6 |
 | **Campaign** | A series of battles from one leader's war, each with its own special rule | 8 |
 
-**Computer opponent.** Easy makes human mistakes, Normal plays each turn well, Hard also thinks about your reply. None
-of them can see your hand or either deck's order, and none gets extra Supply.
+**Computer opponent.** Easy makes human mistakes, Normal plays sensibly, Hard plans its whole turn and thinks about your
+reply. None of them can see your hand or either deck's order, and none gets extra Supply. The main menu offers your last
+choice again.
 
 **Online.** No accounts, as in Accord: your browser holds a private key to your seat. A turn has a 90-second timer. If
 your connection drops, the game waits for you up to the timer and you rejoin where you were. Missing two turns in a row

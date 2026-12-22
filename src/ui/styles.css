@@ -162,20 +162,42 @@ button small {
   cursor: pointer;
 }
 
-.leaders label.chosen {
+.leaders label.chosen,
+.levels label.chosen {
   border-color: var(--paper);
   background: var(--paper);
   color: var(--ink);
 }
 
-.leaders label:focus-within {
+.leaders label:focus-within,
+.levels label:focus-within {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
 
-.leaders input {
+.leaders input,
+.levels input {
   position: absolute;
   opacity: 0;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.levels label {
+  position: relative;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--ground-2);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .leaders .mark {

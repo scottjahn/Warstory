@@ -1,10 +1,10 @@
 /** The test bench, at `#bench`. It has no part in the game itself and never touches the saved battle. */
 import { useState } from 'react';
-import { simpleCommand } from '../ai/simplePlayer';
 import { content } from '../content';
 import type { Card } from '../engine';
 import { openBattle, type Battle, type BattleOptions } from '../game/battle';
 import { BENCH_CASES, benchGame, emptyBench, passes, setupFor, type BenchCase, type BenchSetup, type BenchSide } from '../game/bench';
+import { opponentAt } from '../game/opponent';
 import { BattleScreen } from './battle/BattleScreen';
 import { FullCard } from './battle/cards';
 
@@ -21,7 +21,7 @@ export function Bench({ pace = 'normal' }: { pace?: BattleOptions['pace'] }) {
 
   function start(from: BenchSetup): void {
     battle?.battle.leave();
-    const next = openBattle({ state: benchGame(from, content), human: 0, log: [] }, { content, opponent: from.enemyPlays ? simpleCommand : passes, storage: null, pace });
+    const next = openBattle({ state: benchGame(from, content), human: 0, log: [], level: 'normal' }, { content, opponent: from.enemyPlays ? opponentAt('normal') : passes, storage: null, pace });
     setBattle({ id: (battle?.id ?? 0) + 1, battle: next });
   }
   function leave(): void {

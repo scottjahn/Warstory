@@ -4,7 +4,8 @@ A card battle game between leaders from history, for phones and browsers. The fi
 Churchill, Roosevelt, Zhukov, Rommel, Yamamoto and Mannerheim.
 
 **Status:** you can play Churchill against Rommel in the browser with their full starter decks and every keyword, against
-a simple computer opponent. It installs on a phone or tablet and plays offline. A better opponent is next; see milestone 4.
+a computer opponent that is Easy, Normal or Hard. It installs on a phone or tablet and plays offline. The deck builder is
+next; see milestone 5.
 
 | Read | For |
 | --- | --- |
@@ -12,6 +13,7 @@ a simple computer opponent. It installs on a phone or tablet and plays offline. 
 | [`CARDS.md`](CARDS.md) | All 88 cards, starter decks, and how cards are priced |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How it is built, hosted and tested |
 | [`MILESTONES.md`](MILESTONES.md) | The build order, and how each step is tested |
+| [`BALANCE.md`](BALANCE.md) | How fair the game is, measured, and what to change |
 
 ## Develop
 
@@ -21,6 +23,8 @@ Needs Node 24. Run `npm install` once.
 | --- | --- |
 | `npm run dev` | Dev server at http://localhost:5173 |
 | `npm test` | All tests (a few seconds) |
-| `npm run headless -- --seed 1` | Plays one game between two random players and prints it |
+| `npm run headless -- --seed 1` | Plays one game and prints it. `--players hard,normal` picks who plays, `--replay file` plays a copied game again |
 | `npm run soak` | Plays 10,000 random games and checks every step |
+| `npm run balance` | Plays 2,000 games between computer players and reports how fair the game is |
+| `npm run learn` | Teaches the computer player from its own games, after cards or rules change |
 | `npm run build` | Typecheck and build into `dist/` |

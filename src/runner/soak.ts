@@ -2,13 +2,12 @@
  * Plays many random games and checks every step of each. The work is split over half the machine's cores.
  *   npm run soak -- --games 10000 --from 1 --jobs 6
  */
-import { spawn } from 'node:child_process';
-import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { content } from '../content';
 import { gameChecker } from './check';
 import { playersFor } from './decks';
 import { runGame } from './runGame';
+import { inShares, usualJobs, wholeNumber } from './shares';
 
 interface Tally {
   turns: number[];
@@ -35,39 +34,23 @@ function playGames(from: number, games: number): Tally {
   return tally;
 }
 
-/** Runs this script again in another process for one share of the games. */
-function playElsewhere(from: number, games: number): Promise<Tally> {
-  return new Promise((resolve, reject) => {
-    const args = [...process.execArgv, process.argv[1], '--share', '--from', String(from), '--games', String(games)];
-    const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
-    let out = '';
-    child.stdout.on('data', (chunk: Buffer) => (out += chunk));
-    child.on('error', reject);
-    child.on('close', (code) => (code === 0 ? resolve(JSON.parse(out) as Tally) : reject(new Error(`Games from seed ${from} stopped early.`))));
-  });
-}
-
 async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       games: { type: 'string', default: '10000' },
       from: { type: 'string', default: '1' },
-      jobs: { type: 'string', default: String(Math.max(1, availableParallelism() >> 1)) },
+      jobs: { type: 'string', default: String(usualJobs()) },
       share: { type: 'boolean', default: false },
     },
   });
-  const [games, from, jobs] = [Number(values.games), Number(values.from), Number(values.jobs)];
-  if (![games, from, jobs].every(Number.isInteger) || games < 1 || jobs < 1) throw new Error('--games, --from and --jobs must be whole numbers');
+  const [games, from, jobs] = [wholeNumber('games', values.games), wholeNumber('from', values.from), wholeNumber('jobs', values.jobs)];
   if (values.share) {
     process.stdout.write(JSON.stringify(playGames(from, games)));
     return;
   }
 
   const started = Date.now();
-  const share = Math.ceil(games / jobs);
-  const shares: Promise<Tally>[] = [];
-  for (let done = 0; done < games; done += share) shares.push(playElsewhere(from + done, Math.min(share, games - done)));
-  const tallies = await Promise.all(shares);
+  const tallies = await inShares<Tally>(from, games, jobs);
 
   const turns = tallies.flatMap((t) => t.turns).sort((a, b) => a - b);
   const percent = (key: 'first' | 'second' | 'draw' | 'attrition') => `${((100 * tallies.reduce((sum, t) => sum + t[key], 0)) / games).toFixed(1)}%`;

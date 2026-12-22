@@ -1,22 +1,28 @@
 import { useState } from 'react';
 import { version } from '../../package.json';
+import { LEVELS, type Level } from '../ai/planner';
 import { content, starterDecks } from '../content';
-import type { SavedBattle } from '../game/saves';
+import type { Choices, SavedBattle } from '../game/saves';
 import { NATION_MARKS } from './icons';
 import { install, takeUpdate, useInstall } from './install';
 
 const leaders = Object.values(content.leaders);
 const lastName = (id: string) => content.leaders[id].name.split(' ').at(-1)!;
 
+export const LEVEL_NAMES: Record<Level, string> = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+
 interface Props {
   saved: SavedBattle | null;
+  /** What was picked last time. */
+  last: Choices;
   onContinue: () => void;
-  onStart: (you: string, opponent: string) => void;
+  onStart: (choices: Choices) => void;
 }
 
-export function Menu({ saved, onContinue, onStart }: Props) {
-  const [you, setYou] = useState('churchill');
-  const [opponent, setOpponent] = useState('rommel');
+export function Menu({ saved, last, onContinue, onStart }: Props) {
+  const [you, setYou] = useState(last.you);
+  const [opponent, setOpponent] = useState(last.opponent);
+  const [level, setLevel] = useState(last.level);
   const device = useInstall();
 
   /** Choosing the leader you are facing swaps the two, since people rarely want a mirror match by accident. */
@@ -54,13 +60,13 @@ export function Menu({ saved, onContinue, onStart }: Props) {
       {saved && (
         <button type="button" className="primary" onClick={onContinue}>
           Carry on your battle
-          <small>{`${lastName(saved.state.players[saved.human].leader)} against ${lastName(saved.state.players[saved.human === 0 ? 1 : 0].leader)}, turn ${Math.max(1, saved.state.turn)}`}</small>
+          <small>{`${lastName(saved.state.players[saved.human].leader)} against ${lastName(saved.state.players[saved.human === 0 ? 1 : 0].leader)} (${LEVEL_NAMES[saved.level]}), turn ${Math.max(1, saved.state.turn)}`}</small>
         </button>
       )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          onStart(you, opponent);
+          onStart({ you, opponent, level });
         }}
       >
         {pick('You lead', you, chooseYou)}
@@ -70,6 +76,17 @@ export function Menu({ saved, onContinue, onStart }: Props) {
           <b>Deck</b> {starterDecks[you].name}
         </p>
         {pick('Against', opponent, setOpponent)}
+        <fieldset>
+          <legend>Difficulty</legend>
+          <div className="levels">
+            {LEVELS.map((l) => (
+              <label key={l} className={level === l ? 'chosen' : ''}>
+                <input type="radio" name="Difficulty" value={l} checked={level === l} onChange={() => setLevel(l)} />
+                {LEVEL_NAMES[l]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <button type="submit" className={saved ? '' : 'primary'}>
           Start battle
           {saved && <small>Gives up the battle in progress</small>}
