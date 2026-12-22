@@ -1,0 +1,240 @@
+# Warstory: architecture
+
+Status: agreed 21 December 2026. Read [`DESIGN.md`](DESIGN.md) first.
+
+## 1. Approach
+
+Warstory reuses what already works in your other two games:
+
+| From | What Warstory takes |
+| --- | --- |
+| **Accord** | TypeScript, Vite, React and Vitest. A pure, seeded rules engine that the screens, the computer player, the test runner and the server all share. Players sent only what they may see. Seats held by a private key, with no accounts. Matches saved to disk. |
+| **Frontline1944** | Live play over WebSockets (`/ws`, using the `ws` package). A PWA that works offline. |
+| **Both** | One container serving pages and server on port 8080, built by GitHub Actions, published to GHCR, run behind your Caddy. GitHub Pages for the static copy. |
+
+Accord asks the server for news every so often, which suits long turns. A card game needs the opponent's move on screen
+at once, so this part follows Frontline1944.
+
+**No PixiJS or canvas.** At most 12 units and 8 cards are on screen, which ordinary page elements with CSS animation
+handle well. That also gives sharp text, screen-reader support and simple tests.
+
+## 2. The parts
+
+```
+                    +-----------------------+
+                    |   engine (pure TS)    |   state + command -> new state + events
+                    +-----------------------+
+                     ^     ^      ^      ^
+                     |     |      |      |
+                  screens  AI   runner  server
+                 (React)       (Node)   (Node + ws)
+```
+
+| Folder | Contents | May import |
+| --- | --- | --- |
+| `src/engine/` | Rules, seeded random numbers, what each player may see | nothing outside itself |
+| `src/content/` | Leaders, cards, keywords, starter decks and rule numbers as JSON, with a checker | `engine` types |
+| `src/ai/` | Computer players | `engine` |
+| `src/game/` | Sessions (local and online), saved decks, autosave. No React | `engine`, `content`, `ai` |
+| `src/ui/` | React screens and styles | `game` |
+| `src/server/` | Rooms, WebSocket, storage, page serving | `engine`, `content`, `game/online` message types |
+| `src/runner/` | Headless games and balance reports | `engine`, `content`, `ai` |
+| `server/` | Dockerfile and hosting notes | |
+| `tests/` | All tests | anything |
+
+## 3. The engine
+
+### Shape
+
+```ts
+type Seat = 0 | 1;
+
+interface GameState {
+  rules: number;             // version of the rules, for old saves and matches
+  rng: RngState;             // the only source of chance
+  phase: 'mulligan' | 'main' | 'over';
+  turn: number;
+  active: Seat;
+  players: [PlayerState, PlayerState];
+  result: null | { winner: Seat | 'draw'; reason: 'life' | 'concede' | 'timeout' };
+}
+
+type Command =
+  | { type: 'mulligan'; cards: CardId[] }
+  | { type: 'play'; card: CardId; slot?: number; targets?: TargetId[] }
+  | { type: 'attack'; unit: UnitId; target: TargetId }
+  | { type: 'directive'; targets?: TargetId[] }
+  | { type: 'endTurn' }
+  | { type: 'concede' };
+
+apply(state, seat, command): { state: GameState; events: GameEvent[] } | { error: RuleError }
+legalCommands(view): Command[]              // for the AI and for lighting up targets
+preview(view, command): Outcome             // what an attack would do, shown before you commit
+viewFor(state, seat): PlayerView            // everything this player may see, and nothing else
+eventsFor(events, seat): GameEvent[]        // the same, for what just happened
+```
+
+### Rules for the code
+
+1. **Pure and deterministic.** No clock, no `Math.random`, no imports from outside. The same seed and commands always
+   give the same game.
+2. **State is plain JSON.** It can be saved, sent and compared as it is.
+3. **Commands are the only way to change a game**, for people, the computer and the server alike.
+4. **Events tell the story.** Every change produces an event (`unitDeployed`, `damageDealt`, `unitDestroyed`,
+   `cardDrawn`...). Animations, the battle log and online play all run on them.
+5. **The screens do no rules maths.** They show what `view`, `legalCommands` and `preview` return.
+
+### Cards are data
+
+A card is a row of JSON, and its effect is built from a short list of actions. Example:
+
+```json
+{
+  "id": "stuka", "name": "Stuka", "leader": "rommel", "cost": 4,
+  "kind": "unit", "type": "air", "strength": 3, "toughness": 3, "keywords": [],
+  "deploy": [{ "do": "damage", "amount": 2, "to": { "choose": "enemyUnit" } }]
+}
+```
+
+| Part | Options needed for the first 88 cards |
+| --- | --- |
+| **Actions** | `damage`, `restore`, `destroy`, `draw`, `deploy`, `buff`, `giveKeyword`, `suppress`, `readyAgain`, `returnToHand`, `changeCost`, `gainSupply`, `raiseMaxSupply` |
+| **When** | played, `deploy`, `lastStand`, `endOfTurn`, always on (`aura`) |
+| **Who** | `choose`, `all`, `random`, `self`, a leader; narrowed by side and unit type |
+| **How long** | for good, this turn, until your next turn |
+| **If** | you have a type in play; an enemy unit was destroyed this turn; the target is a type |
+
+New cards made from these parts need no code. A new part needs a test. The content checker rejects unknown keywords,
+missing cards, illegal starter decks and card text that has no matching effect.
+
+### Hidden information
+
+The server must never send anything a player should not know, because anyone can read what their browser receives.
+
+- The opponent's hand and both decks are sent as **counts only**.
+- The random seed and generator state **never leave the server**.
+- **Card ids give nothing away.** A card gets a fresh id when it becomes visible, so an id cannot be traced back to its
+  place in the deck.
+- The computer player receives a `PlayerView` like anyone else, so it cannot cheat by accident.
+- Tests change hidden details and confirm the view stays identical.
+
+## 4. Computer player
+
+- **Milestone 2:** a simple player that picks the best-looking single action, over and over. Good enough to test the
+  screens.
+- **Milestone 4:** searches sequences of actions within its own turn and scores the board that results: life, units,
+  cards, threats, and whether it can win now.
+- To look ahead it fills in what it cannot see (its next cards, the opponent's hand) with a plausible guess, then plays
+  that made-up game through the same `apply`.
+- **Hard** adds the opponent's likely reply, using guesses at their hand that fit what has been seen.
+- **Easy** is the same player that sometimes takes its second or third choice.
+- Leader-specific weights are data, like Accord's `ai.json`.
+- On a phone it runs in a web worker, so the screen never freezes. Budget: 1 second per action on a mid-range phone.
+
+## 5. Online play
+
+### How a game runs
+
+1. A player picks a leader and deck and creates a room, or presses Quick Match.
+2. The server returns a six-character code, an invite link and a **private seat key**, which the browser stores.
+3. The second player joins with the code. The server checks both decks, shuffles, and starts the game.
+4. Each command goes to the server. The server applies it, saves the match, and sends each player their own events and
+   view.
+5. After the game either player can ask for a rematch.
+
+### Messages on `/ws`
+
+| From the browser | From the server |
+| --- | --- |
+| `hello` (build, seat key if there is one) | `welcome` (seat, full view) |
+| `create`, `join`, `quickMatch` | `room` (code, who is here) |
+| `command` (number, command) | `update` (number, events, view, time left) |
+| `rematch`, `leave` | `rejected` (reason), `reload` (new version is out) |
+
+Commands are numbered so that one sent twice after a dropped connection counts once.
+
+### Staying connected
+
+Phones cut connections whenever the screen locks, so this must be routine:
+
+- The browser reconnects by itself with its seat key and receives a full view. There is nothing to catch up on.
+- The turn timer belongs to the server. If it runs out, the turn ends. Two in a row lose the game.
+- Every match is written to disk after each command, so a server restart or an update does not end games in progress.
+- A match saved under rules the new version no longer supports ends as a draw, with a message.
+
+### Fair use
+
+Messages are checked for shape and size and limited per connection. Codes cannot be guessed at speed because joins are
+limited per address, as in Accord. Player names are limited in length and shown as plain text. There is no chat; a few
+fixed phrases come in milestone 9.
+
+## 6. Hosting
+
+Same as your other games: one image, one Caddy entry.
+
+```yaml
+services:
+  warstory:
+    image: ghcr.io/<owner>/warstory:latest
+    container_name: warstory
+    restart: unless-stopped
+    volumes:
+      - warstory-data:/data
+
+volumes:
+  warstory-data:
+```
+
+```caddy
+warstory.example.com {
+    reverse_proxy warstory:8080
+}
+```
+
+| Setting | Default | |
+| --- | --- | --- |
+| `PORT` | 8080 | |
+| `DATA_DIR` | `/data` | Matches in progress |
+| `MAX_ROOMS` | 50 | Games at once |
+| `TURN_SECONDS` | 90 | Turn timer |
+| `CREATE_KEY` | none | If set, making a room takes this key |
+
+- `/api/hello` answers health checks.
+- The image is built for amd64 and arm64.
+- The GitHub Pages copy plays offline modes. For online play it takes the server's address in Settings, as
+  Frontline1944 does. The repository is public, so no real host name goes in it.
+
+## 7. PWA
+
+- Installs to the home screen, opens full screen in portrait.
+- The service worker stores the whole game, so Skirmish, Campaign and the deck builder work offline.
+- When a new version is ready the game says so on the main menu. It never reloads during a battle.
+- Decks, settings and a battle in progress are stored on the device. A deck can be copied as a short **deck code** to
+  move or share it.
+
+## 8. Testing
+
+| Test | What it proves |
+| --- | --- |
+| **Rule tests** | Each rule and keyword, on a small fixed set of test cards, so changing real cards never breaks them |
+| **Card tests** | Every real card does what its text says |
+| **Random play** | 10,000 games of random legal commands: no crash, no illegal state, every game ends |
+| **Replay** | A recorded game replays to exactly the same end |
+| **Secrecy** | Changing hidden cards never changes what the opponent receives |
+| **Screens** | A whole game played through the real interface in jsdom |
+| **Server** | Two pretend players finish a game, including dropped connections and a restart |
+| **Balance** | Computer against computer, against the targets in `DESIGN.md` section 8 |
+
+GitHub Actions runs everything except the long balance report on each push. A failing test stops both the Pages deploy
+and the server image.
+
+## 9. Main risks
+
+| Risk | What we do about it |
+| --- | --- |
+| Card effects interact in ways nobody planned | Small list of actions, fine print written down, random play from milestone 1 |
+| The game is correct but not fun | Playable on your phone in milestone 2, before most cards exist |
+| Too much on a small screen | Limits of 6 units and 8 cards chosen to fit; every screen checked at 360 pixels wide |
+| Going first wins too often | Extra card and Reserve Crate; measured from milestone 4 |
+| Phones drop connections | Full view on every reconnect; tested by cutting connections on purpose |
+| Subject matter | The rules in `DESIGN.md` section 5, and a source check before release |

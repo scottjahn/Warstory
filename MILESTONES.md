@@ -1,0 +1,233 @@
+# Warstory: milestones
+
+Status: agreed 21 December 2026. Each milestone ends with something you can run and judge. Sizes are relative to each other:
+S, M, L.
+
+| # | Milestone | You get | Size |
+| --- | --- | --- | --- |
+| 0 | Project setup | An empty Warstory page live on your phone | S |
+| 1 | Rules engine | Whole games played by the computer, printed as a readable log | M |
+| 2 | **First playable** | Churchill against Rommel on your phone, with simple cards | M |
+| 3 | Full card rules | Every keyword, and both leaders' real decks | M |
+| 4 | A real opponent | Three difficulty levels, and the first balance report | M |
+| 5 | Deck builder and install | Build decks, install the game, play offline | M |
+| 6 | **Online play (MVP)** | Play a friend through your server | L |
+| 7 | All six leaders | The full 88-card set, balanced | L |
+| 8 | WW2 campaign | Solo battles from each leader's war | L |
+| 9 | Polish and release | Art, sound, tutorial, history check | M |
+
+**Why this order.** You play on a phone as early as possible, because fun is the biggest unknown. Online comes before the
+other four leaders because hidden information shapes the engine, and it is easier to get right with a small card set.
+Milestones 7 and 8 can swap if you would rather have the campaign sooner.
+
+## How each milestone runs
+
+1. I propose the details and you agree them.
+2. I build it with its tests, and check it in a phone-sized browser.
+3. You follow the "You test" steps on your own devices.
+4. Your notes go into `TODO.md` and are fixed or scheduled before the next milestone starts.
+
+---
+
+## 0. Project setup
+
+**Build**
+- Vite, React, TypeScript and Vitest, laid out as in `ARCHITECTURE.md`
+- `CLAUDE.md` with the working rules, `TODO.md` for your notes
+- GitHub Actions: tests, then publish to GitHub Pages
+- A test that fails if `src/engine/` imports anything from outside itself
+
+**You test**
+1. Once: in the GitHub repository, set Settings > Pages > Source to "GitHub Actions".
+2. Open the Pages address on your phone. You see the Warstory title page.
+
+**Done when** a push to `main` updates the live page by itself, and a failing test stops it.
+
+## 1. Rules engine
+
+**Build**
+- Setup, opening card swap, going second, turns, Supply, drawing, Attrition, hand and board limits
+- Units, attacks, damage, destruction, winning, draws, conceding
+- Keywords **Blitz** and **Guard**; **Deploy** effects
+- Actions `damage`, `restore`, `draw`, `buff`, `giveKeyword`, `gainSupply`
+- Churchill's and Rommel's Directives
+- The 15 cards marked **M1** in `CARDS.md`, two of each, as both players' deck
+- `viewFor` and `eventsFor`, so secrecy is there from the start
+- A headless runner, with a player that picks random legal actions
+
+**You test**
+1. Run `npm test`. Everything passes.
+2. Run `npm run headless -- --seed 1`. Read the log and check that it follows the rules as you meant them.
+3. Run it again. The game is identical. Change the seed, and it is different.
+
+**Done when** 10,000 random games finish with no error and no illegal state, and the secrecy tests pass.
+
+**Not yet** a screen, or an opponent that tries to win.
+
+## 2. First playable
+
+**Build**
+- The battle screen from `DESIGN.md` section 7, portrait first, then tablet and desktop
+- Tap and drag to play and attack, lit-up targets, the result shown before you commit
+- Card close-up, battle log, coin flip, opening swap, result screen with "Play again"
+- Simple animations driven by events: deploy, attack, damage, destroyed
+- Skirmish against the simple computer player
+- A battle survives closing the browser
+
+**You test**
+1. On your phone, play three games as each leader using one thumb.
+2. Close the browser during a battle, open it again, and carry on.
+3. Play one game on a desktop.
+
+**What to judge:** Does it feel good to play? Can you read the cards? Is 6 units a side right? Do games run too long at
+30 life?
+
+**Done when** a whole game can be played at 360 pixels wide without zooming, scrolling or a mis-tap, and an automated
+test plays one through the real interface.
+
+**Not yet** a clever opponent, or art.
+
+## 3. Full card rules
+
+**Build**
+- The other keywords: Ambush, Bombard, Overrun, Armor, Dug In, Concealed, Last Stand, Suppressed
+- The remaining actions, end-of-turn effects, always-on effects and conditions, for the cards in this milestone
+- All 28 common cards, and Churchill's and Rommel's 10 each (48 cards)
+- Card content read from data, with the content checker
+- Icons and tap-to-explain for every keyword
+- Both starter decks
+
+**You test**
+1. Play both starter decks against the computer.
+2. Open the test bench (`#bench` in the address), put any cards on the board, and try the odd cases from "Fine print".
+3. Read ten cards at random. Each does exactly what it says.
+
+**What to judge:** Do Churchill and Rommel feel different? Is any card confusing?
+
+**Done when** each of the 48 cards has a test, every fine print rule has a test, and 10,000 random games with these decks
+finish cleanly.
+
+## 4. A real opponent
+
+**Build**
+- The turn-planning computer player, with Easy, Normal and Hard
+- Weights per leader; runs in a web worker
+- `npm run balance`: thousands of games across all processor cores, reporting win rates, going first, game length and
+  how each card performs
+- First tuning of life, card costs and the Reserve Crate
+
+**You test**
+1. Play each difficulty. Easy should lose to a beginner, and Hard should beat you some of the time.
+2. Watch for silly moves. Use "Copy this game" on the result screen and paste it into `TODO.md`.
+3. Read the balance report with me and agree the changes.
+
+**Done when** Normal beats the milestone 2 player at least 80% of the time, Hard beats Normal at least 60% of the time,
+no move takes more than 1 second on your phone, and Churchill against Rommel is between 45/55 and 55/45.
+
+## 5. Deck builder and install
+
+**Build**
+- Leader screen with biography and Directive
+- Deck builder: filter by cost, type and text; card counts; cost curve; clear reasons when a deck is not legal
+- Several saved decks per leader; deck codes to copy and paste
+- PWA: icons, install, full offline play, "new version ready" on the main menu
+
+**You test**
+1. Build a deck on your phone in under five minutes and win with it.
+2. Send its code to another device and load it there.
+3. Install the game, switch on airplane mode, and play a whole game.
+
+**Done when** an illegal deck can never start a game, and an installed copy updates itself without losing decks or a
+battle in progress.
+
+## 6. Online play (MVP)
+
+**Build**
+- The server from `ARCHITECTURE.md` sections 5 and 6: rooms, invite links, turn timer, reconnecting, saved matches,
+  rematch, quick match
+- Online session in the browser with the same battle screen, plus connection and opponent status
+- Dockerfile, GitHub Action to publish the image, hosting notes for Caddy
+
+**You test**
+1. Add the service to your compose file and Caddyfile, and open its address.
+2. Play a full game: phone on mobile data against a computer on Wi-Fi.
+3. Lock the phone for 30 seconds during a turn, then carry on.
+4. Restart the container during a game. The game carries on.
+5. Let the timer run out twice. That player loses.
+
+**Done when** all five work, and automated tests show that nothing sent to a player reveals hidden cards, altered or
+repeated messages change nothing, and 50 games can run at once on your server.
+
+**This is the MVP:** two complete leaders, a real opponent, deck building, and online play.
+
+## 7. All six leaders
+
+**Build**
+- Roosevelt, Zhukov, Yamamoto and Mannerheim: Directives and 10 cards each
+- The last actions they need: `changeCost` for units in hand, `raiseMaxSupply`, changes to a Directive
+- Starter decks and computer weights for each
+- Balance across all 15 pairings and 6 mirror matches
+
+Leaders are added one at a time, in that order, and each is playable as soon as it is done.
+
+**You test**
+1. Play each new leader's starter deck twice: once as them, once against them.
+2. Tell me in a sentence what each leader is about. If it does not match the "Style" column in `DESIGN.md`, we change
+   the cards.
+
+**Done when** 1,000 games per pairing meet every target in `DESIGN.md` section 8.
+
+## 8. WW2 campaign
+
+**Build**
+- Campaign map, short scenes, and a history note after each battle
+- Battle rules as data: starting units, changed Supply or life, other ways to win
+- Five battles for each leader, 30 in all, starting with Churchill
+- Progress saved on the device; copy it to another as a code
+
+**You test**
+1. Play Churchill's five battles. We agree the format before the other 25 are written.
+2. Then try the first and last battle of each other leader.
+
+**Done when** every battle can be won, Normal difficulty wins against a starter deck 30% to 60% of the time in test runs,
+and every history note has a source.
+
+## 9. Polish and release
+
+**Build**
+- A playable tutorial of about five minutes
+- Card art in one style, leader portraits, table design per leader
+- Sound, music, volume and mute; phone vibration where supported
+- Fixed phrases online, instead of chat
+- Accessibility pass, including reduced motion and screen readers
+- Source check on every name, biography and note
+
+**You test**
+1. Hand it to someone who has never seen it. They finish a game without your help.
+2. Try it on the oldest phone you can find.
+
+**Done when** a new player can start alone, the first load is under 2 MB before art, and no card or note is unchecked.
+
+---
+
+## Later
+
+Not planned in detail, in rough order of value:
+
+- Turn-a-day online games with notifications, as in Accord
+- More cards per leader (10 to 15), then leaders from the bench
+- Watching a friend's game, and replays
+- Draft mode: build a deck from random picks, then play it
+- The Cold War Story, and games between eras
+
+## When decisions become expensive to change
+
+The numbers refer to `DESIGN.md` section 2.
+
+| Decide before | Decisions |
+| --- | --- |
+| Milestone 1 | 1 to 4 (names, because they end up in the code), 8 (Guard) |
+| Milestone 3 | 5 and 6 only if you want to replace Churchill or Rommel |
+| Milestone 6 | 11 (live or turn-a-day) |
+| Milestone 7 | 5 and 6 (the other four leaders) |
+| Any time | 7, 9, 10 (rule numbers in a data file), 12 |
