@@ -1,16 +1,15 @@
 /** Whole random games with the real cards, looking for anything the rule tests did not think of. */
 import { describe, expect, it } from 'vitest';
-import { content, testDeck } from '../src/content';
+import { content } from '../src/content';
 import { describeEvents } from '../src/game/log';
 import { apply, createGame, eventsFor, leaderTarget, legalCommands, otherSeat, validate, viewFor, type Command, type GameState, type PlayerSetup, type PlayerView, type Seat, type Step } from '../src/engine';
 import { gameChecker } from '../src/runner/check';
+import { playersFor, starter } from '../src/runner/decks';
 import { runGame, type GameOptions } from '../src/runner/runGame';
 
-const players: [PlayerSetup, PlayerSetup] = [
-  { leader: 'churchill', deck: testDeck },
-  { leader: 'rommel', deck: testDeck },
-];
-const play = (seed: number, onStep?: GameOptions['onStep']) => runGame({ seed, players, content, onStep });
+const players: [PlayerSetup, PlayerSetup] = [starter('churchill'), starter('rommel')];
+/** One game, with starter decks or any legal decks depending on the seed. */
+const play = (seed: number, onStep?: GameOptions['onStep']) => runGame({ seed, players: playersFor(seed), content, onStep });
 const seeds = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 function freeze<T>(value: T): T {
@@ -23,7 +22,7 @@ function freeze<T>(value: T): T {
 
 describe('random games', () => {
   it('break no rule, and all end', () => {
-    for (const seed of seeds(300)) expect(play(seed, gameChecker(players, content)).result, `seed ${seed}`).not.toBeNull();
+    for (const seed of seeds(300)) expect(play(seed, gameChecker(playersFor(seed), content)).result, `seed ${seed}`).not.toBeNull();
   });
 
   it('would be caught if they did', () => {
@@ -118,15 +117,21 @@ describe('hidden information', () => {
   });
 
   it('never reaches a player through events', () => {
+    let returned = 0;
     for (const seed of seeds(60)) {
       play(seed, ({ events }) => {
         for (const seat of [0, 1] as const) {
           for (const e of eventsFor(events, seat)) {
             if (e.type === 'cardDrawn' || e.type === 'cardGiven') expect(e.card === null).toBe(e.seat !== seat);
+            if (e.type === 'returned' && !e.full) {
+              expect(e.held === null).toBe(e.seat !== seat);
+              returned++;
+            }
           }
         }
       });
     }
+    expect(returned, 'the games had units go back to a hand').toBeGreaterThan(0);
   });
 
   it('gives a deployed unit an id that does not match the card it came from', () => {

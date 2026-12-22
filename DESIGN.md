@@ -257,7 +257,8 @@ is in the enemy's hand, only how many cards it holds.
   it, to go ahead.
 - **Before you commit**, every lit target shows the result: damage each way, and which units would be destroyed.
 - **A card about to hurt your own unit** asks for a second tap.
-- **Long-press anything** to read it in full, including keyword meanings.
+- **Long-press anything**, or tap its text in the middle strip, to read it in full, including keyword meanings.
+- **Where chance decides**, the strip says so and nothing is guessed.
 - What you can afford or use glows. End Turn glows when nothing useful is left to do.
 - Nothing depends on hovering. Desktop adds hover previews and keys as a bonus.
 
@@ -270,8 +271,7 @@ device's text size.
 
 Wartime poster style: flat shapes, few colours, bold type. Each leader has a colour and an emblem. Until milestones 9
 and 10, cards and units use a simple silhouette for their unit type, so art never holds up play testing. Strength is
-green and Toughness is red. Any photograph used needs its
-licence checked one by one.
+green and Toughness is red. Any photograph used needs its licence checked one by one.
 
 ## 8. What "balanced" means
 

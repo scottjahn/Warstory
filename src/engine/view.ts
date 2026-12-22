@@ -10,6 +10,7 @@ function publicSide(player: PlayerState) {
     maxSupply: player.maxSupply,
     directiveUsed: player.directiveUsed,
     attrition: player.attrition,
+    lostUnitOn: player.lostUnitOn,
     swapped: player.swapped,
     deckCount: player.deck.length,
     handCount: player.hand.length,
@@ -38,6 +39,7 @@ export function eventsFor(events: GameEvent[], seat: Seat): GameEvent[] {
   return events.map((event) => {
     if ((event.type === 'cardDrawn' || event.type === 'cardGiven') && event.seat !== seat) return { ...event, card: null };
     if (event.type === 'cardPlayed' && event.seat !== seat) return { ...event, id: null };
+    if (event.type === 'returned' && event.seat !== seat) return { ...event, held: null };
     return event;
   });
 }

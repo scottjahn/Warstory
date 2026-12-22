@@ -1,54 +1,54 @@
 # Warstory: WW2 card list
 
-Status: agreed as a first draft, 21 December 2026. 88 cards: 28 common, and 10 for each of the six leaders. The numbers follow the pricing
-guide at the end but have not been played. The game reads
-`src/content/cards.json`, which holds the **M1** cards so far; the rest join in milestone 3. Change a card in both places.
+Status: agreed as a first draft, 21 December 2026. 88 cards: 28 common, and 10 for each of the six
+leaders. The numbers follow the pricing guide at the end. The game reads `src/content/cards.json`, which holds the common
+cards and Churchill's and Rommel's so far; the other leaders join in milestone 7. Change a card in both places; a test
+compares them.
 
 **S/T** is Strength/Toughness. Keywords are explained in [`DESIGN.md`](DESIGN.md#keywords). A **★** marks an Elite card
 (one per deck). Everything else allows two copies.
 
 ## Common cards
 
-Any WW2 leader can use these. **M1** marks the 15 simplest cards; two copies of each make the 30-card deck used to test
-the first milestones.
+Any WW2 leader can use these.
 
 ### Units
 
-| Card | Cost | Type | S/T | Keywords | Text | Set |
-| --- | --- | --- | --- | --- | --- | --- |
-| Rifle Squad | 1 | Infantry | 1/2 | | | M1 |
-| Combat Engineers | 1 | Infantry | 1/1 | | Deploy: Deal 1 damage to a unit. | M1 |
-| Motorcycle Scout | 1 | Infantry | 1/1 | Blitz | | M1 |
-| Veteran Infantry | 2 | Infantry | 2/3 | | | M1 |
-| Machine-Gun Nest | 2 | Infantry | 1/3 | Guard | | M1 |
-| Field Medic | 2 | Infantry | 1/3 | | Deploy: Restore 2 life to a friendly unit or your leader. | M1 |
-| Quartermaster | 2 | Infantry | 1/1 | | Deploy: Draw a card. | M1 |
-| Fighter Patrol | 2 | Air | 2/1 | Blitz | | M1 |
-| Light Tank | 3 | Tank | 3/2 | Blitz | | M1 |
-| Field Gun | 3 | Artillery | 3/2 | Bombard | | |
-| Mortar Team | 3 | Artillery | 2/3 | | Deploy: Suppress an enemy unit. | |
-| Entrenched Infantry | 3 | Infantry | 2/2 | Guard, Dug In | | |
-| Medium Tank | 4 | Tank | 4/3 | Armor 1 | | |
-| Anti-Tank Gun | 4 | Artillery | 3/3 | | Deploy: Deal 3 damage to an enemy Tank. | |
-| Field Officer | 4 | Infantry | 3/4 | | Deploy: Your other units get +1 Strength this turn. | |
-| Destroyer | 4 | Naval | 3/5 | Guard | | M1 |
-| Medium Bomber | 5 | Air | 4/4 | | Deploy: Deal 2 damage to an enemy unit. | M1 |
-| Heavy Tank | 6 | Tank | 6/5 | Armor 1 | | |
-| Cruiser | 6 | Naval | 5/6 | Bombard | | |
-| Battleship | 8 | Naval | 7/8 | Bombard | | |
+| Card | Cost | Type | S/T | Keywords | Text |
+| --- | --- | --- | --- | --- | --- |
+| Rifle Squad | 1 | Infantry | 1/2 | | |
+| Combat Engineers | 1 | Infantry | 1/1 | | Deploy: Deal 1 damage to a unit. |
+| Motorcycle Scout | 1 | Infantry | 1/1 | Blitz | |
+| Veteran Infantry | 2 | Infantry | 2/3 | | |
+| Machine-Gun Nest | 2 | Infantry | 1/3 | Guard | |
+| Field Medic | 2 | Infantry | 1/3 | | Deploy: Restore 2 life to a friendly unit or your leader. |
+| Quartermaster | 2 | Infantry | 1/1 | | Deploy: Draw a card. |
+| Fighter Patrol | 2 | Air | 2/1 | Blitz | |
+| Light Tank | 3 | Tank | 3/2 | Blitz | |
+| Field Gun | 3 | Artillery | 3/2 | Bombard | |
+| Mortar Team | 3 | Artillery | 2/3 | | Deploy: Suppress an enemy unit. |
+| Entrenched Infantry | 3 | Infantry | 2/2 | Guard, Dug In | |
+| Medium Tank | 4 | Tank | 4/3 | Armor 1 | |
+| Anti-Tank Gun | 4 | Artillery | 3/3 | | Deploy: Deal 3 damage to an enemy Tank. |
+| Field Officer | 4 | Infantry | 3/4 | | Deploy: Your other units get +1 Strength this turn. |
+| Destroyer | 4 | Naval | 3/5 | Guard | |
+| Medium Bomber | 5 | Air | 4/4 | | Deploy: Deal 2 damage to an enemy unit. |
+| Heavy Tank | 6 | Tank | 6/5 | Armor 1 | |
+| Cruiser | 6 | Naval | 5/6 | Bombard | |
+| Battleship | 8 | Naval | 7/8 | Bombard | |
 
 ### Operations
 
-| Card | Cost | Text | Set |
-| --- | --- | --- | --- |
-| Field Repairs | 1 | Restore 5 life to a friendly unit or your leader. | M1 |
-| Forced March | 1 | A friendly unit gets +4 Strength this turn. | |
-| Fortify | 2 | Give a friendly unit +1/+3 and Guard. | |
-| Smoke Screen | 2 | Suppress up to two enemy units. | |
-| Air Strike | 3 | Deal 4 damage to a unit. | M1 |
-| Requisition | 3 | Draw 2 cards. | M1 |
-| Artillery Barrage | 4 | Deal 2 damage to all enemy units. | M1 |
-| Direct Hit | 5 | Destroy an enemy unit. | |
+| Card | Cost | Text |
+| --- | --- | --- |
+| Field Repairs | 1 | Restore 5 life to a friendly unit or your leader. |
+| Forced March | 1 | A friendly unit gets +4 Strength this turn. |
+| Fortify | 2 | Give a friendly unit +1/+3 and Guard. |
+| Smoke Screen | 2 | Suppress two random enemy units. |
+| Air Strike | 3 | Deal 4 damage to a unit. |
+| Requisition | 3 | Draw 2 cards. |
+| Artillery Barrage | 4 | Deal 2 damage to all enemy units. |
+| Direct Hit | 5 | Destroy an enemy unit. |
 
 ## Churchill: United Kingdom
 

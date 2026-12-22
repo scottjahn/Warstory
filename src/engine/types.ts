@@ -5,28 +5,58 @@ export type Seat = 0 | 1;
 /* ---------- Content: what cards and leaders are ---------- */
 
 export type UnitType = 'infantry' | 'tank' | 'artillery' | 'air' | 'naval';
-export type Keyword = 'blitz' | 'guard';
+export type Keyword = 'blitz' | 'guard' | 'ambush' | 'bombard' | 'overrun' | 'armor1' | 'armor2' | 'dugIn' | 'concealed';
 
 /** Which things an effect may reach, seen from the player using it. */
 export type TargetGroup = 'unit' | 'friendlyUnit' | 'enemyUnit' | 'friendlyUnitOrLeader';
 
-/** `target` is the one thing the player chose; `all` reaches everything in a group. */
-export type Reach = 'target' | { all: TargetGroup };
+/**
+ * `target` is the one thing the player chose and `self` the unit whose ability this is. `all` reaches everything in a
+ * group, `others` everything but the unit itself, and `random` up to `count` of the group, picked by chance.
+ */
+export type Reach = 'target' | 'self' | 'yourLeader' | { all: TargetGroup } | { others: TargetGroup } | { random: TargetGroup; count: number };
 
 export type Duration = 'forGood' | 'thisTurn';
 
-export type Effect =
+/** Something that must be true for an effect or an always-on effect to work, seen from the player it belongs to. */
+export type Condition =
+  /** An enemy unit was destroyed this turn. */
+  | 'enemyLostUnit'
+  /** The player has a unit of this type in play. */
+  | { have: UnitType };
+
+export type Effect = { if?: Condition } & (
   | { do: 'damage'; amount: number; to: Reach }
+  /** Destroys outright, whatever Armor or Dug In say. */
+  | { do: 'destroy'; to: Reach }
   | { do: 'restore'; amount: number; to: Reach }
   | { do: 'buff'; strength?: number; toughness?: number; to: Reach; lasts: Duration }
   | { do: 'giveKeyword'; keyword: Keyword; to: Reach; lasts: Duration }
+  | { do: 'suppress'; to: Reach }
+  /** Lets a unit that has attacked this turn attack again. */
+  | { do: 'readyAgain'; to: Reach }
+  /** Back to its owner's hand as a fresh card, costing this much less. */
+  | { do: 'returnToHand'; to: Reach; discount: number }
+  /** Puts new units at the right end of the row, as far as there is room. */
+  | { do: 'deploy'; card: string; amount: number }
   | { do: 'draw'; amount: number }
-  | { do: 'gainSupply'; amount: number };
+  | { do: 'gainSupply'; amount: number }
+);
 
 /** What a card or Directive does: at most one choice of target, then effects in order. */
 export interface Ability {
   target?: TargetGroup;
+  /** Narrows the choice to units of a type, or to units that have attacked this turn. */
+  only?: { type?: UnitType; hasAttacked?: true };
   effects: Effect[];
+}
+
+/** What a unit does all the time while it is in play. */
+export interface Aura {
+  to: 'self' | 'others';
+  strength?: number;
+  keywords?: Keyword[];
+  if?: Condition;
 }
 
 interface CardBase {
@@ -46,7 +76,13 @@ export interface UnitCard extends CardBase {
   strength: number;
   toughness: number;
   keywords: Keyword[];
+  /** When it is played from hand. */
   deploy?: Ability;
+  /** When it is destroyed. */
+  lastStand?: Ability;
+  /** At the end of each of its owner's turns. */
+  endOfTurn?: Ability;
+  aura?: Aura;
 }
 
 export interface OperationCard extends CardBase {
@@ -92,6 +128,8 @@ export interface HandCard {
   /** Known only to its owner. A unit gets a new, public id when it is deployed. */
   id: string;
   card: string;
+  /** How much less it costs than printed. Left out when it costs what it says. */
+  discount?: number;
 }
 
 export interface Buff {
@@ -112,6 +150,10 @@ export interface Unit {
   deployedOn: number;
   /** The last turn it attacked, or 0. */
   attackedOn: number;
+  /** The turn it may not attack in because it is Suppressed, or 0. */
+  suppressedOn: number;
+  /** Keywords it had and has used up: Dug In once hit, Concealed once it attacks. */
+  lost: Keyword[];
 }
 
 export interface PlayerState {
@@ -122,6 +164,8 @@ export interface PlayerState {
   directiveUsed: boolean;
   /** Damage dealt by the last draw from an empty deck. */
   attrition: number;
+  /** The last turn one of this player's units was destroyed, or 0. */
+  lostUnitOn: number;
   swapped: boolean;
   /** Card names in draw order; the next card is the last one. */
   deck: string[];
@@ -180,6 +224,17 @@ export type GameEvent =
   | { type: 'damaged'; target: TargetId; amount: number; cause: 'attack' | 'effect' | 'attrition' }
   | { type: 'restored'; target: TargetId; amount: number }
   | { type: 'buffed'; unit: string; strength: number; toughness: number; keywords: Keyword[]; lasts: Duration }
+  /** A unit with Ambush hits its attacker first. */
+  | { type: 'ambushed'; unit: string; target: TargetId }
+  /** Dug In is lost to a hit that does no damage, Concealed to attacking. */
+  | { type: 'keywordLost'; unit: string; keyword: Keyword }
+  /** `turn` is the one it cannot attack in. */
+  | { type: 'suppressed'; unit: string; turn: number }
+  | { type: 'readied'; unit: string }
+  /** `held` is the card in its owner's hand, or null when the viewer may not know its id or the hand was full. */
+  | { type: 'returned'; seat: Seat; unit: string; card: string; held: HandCard | null; full: boolean }
+  /** Chance decided which of several things an effect reaches. Nothing after this could have been foreseen. */
+  | { type: 'pickedAtRandom'; targets: TargetId[] }
   | { type: 'supplyGained'; seat: Seat; amount: number }
   | { type: 'unitDestroyed'; seat: Seat; unit: string; card: string }
   | { type: 'turnEnded'; seat: Seat }
@@ -199,6 +254,8 @@ export type RuleCode =
   | 'guarded'
   | 'justDeployed'
   | 'alreadyAttacked'
+  | 'suppressed'
+  | 'concealed'
   | 'noStrength'
   | 'directiveUsed'
   | 'badSwap';
@@ -218,6 +275,7 @@ interface PublicSide {
   maxSupply: number;
   directiveUsed: boolean;
   attrition: number;
+  lostUnitOn: number;
   swapped: boolean;
   deckCount: number;
   handCount: number;

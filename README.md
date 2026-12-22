@@ -3,8 +3,8 @@
 A card battle game between leaders from history, for phones and browsers. The first set covers the Second World War:
 Churchill, Roosevelt, Zhukov, Rommel, Yamamoto and Mannerheim.
 
-**Status:** you can play Churchill against Rommel in the browser, with 15 simple cards and a simple computer opponent.
-It installs on a phone or tablet and plays offline. The full card rules are next; see milestone 3.
+**Status:** you can play Churchill against Rommel in the browser with their full starter decks and every keyword, against
+a simple computer opponent. It installs on a phone or tablet and plays offline. A better opponent is next; see milestone 4.
 
 | Read | For |
 | --- | --- |

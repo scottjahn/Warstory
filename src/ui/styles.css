@@ -211,3 +211,99 @@ button small {
   font-size: 1.0625rem;
   line-height: 1.25;
 }
+
+/* The test bench */
+.bench {
+  justify-content: flex-start;
+}
+
+.bench h1 {
+  font-size: 2.75rem;
+}
+
+.bench h2 {
+  font-size: 1.5rem;
+}
+
+.bench h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.bench section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bench section button,
+.bench select,
+.bench input[type='number'] {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--ground-2);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.bench button[aria-pressed='true'] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.bench-cases,
+.bench-cards,
+.bench-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bench-cards h3 {
+  flex-basis: 100%;
+}
+
+.bench-numbers label {
+  display: flex;
+  flex-direction: column;
+  color: var(--muted);
+}
+
+.bench-case {
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--go);
+  border-radius: 4px;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.bench-check {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bench-check input {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.bench a {
+  padding: 0.6rem 0;
+  color: var(--go);
+}
+
+.bench-all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}

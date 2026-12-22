@@ -1,5 +1,6 @@
 import type { Card, Content, Leader, RuleNumbers } from '../engine';
 import cards from './cards.json';
+import decks from './decks.json';
 import leaders from './leaders.json';
 import rules from './rules.json';
 
@@ -16,7 +17,16 @@ export const content: Content = {
   leaders: byId(leaders as unknown as Leader[]),
 };
 
-/** Two of each common card: the deck used until real decks arrive in milestone 3. */
-export const testDeck: string[] = Object.values(content.cards)
-  .filter((card) => card.pool === 'common')
-  .flatMap((card) => [card.id, card.id]);
+export interface Deck {
+  name: string;
+  /** Card ids, one for each copy. */
+  cards: string[];
+}
+
+/** A ready deck for each leader, so nobody has to build one before playing. */
+export const starterDecks: Record<string, Deck> = Object.fromEntries(
+  Object.entries(decks as Record<string, { name: string; cards: Record<string, number> }>).map(([leader, { name, cards: counts }]) => [
+    leader,
+    { name, cards: Object.entries(counts).flatMap(([id, count]) => Array<string>(count).fill(id)) },
+  ]),
+);

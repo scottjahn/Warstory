@@ -5,9 +5,9 @@
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
-import { content, testDeck } from '../content';
-import type { PlayerSetup } from '../engine';
+import { content } from '../content';
 import { gameChecker } from './check';
+import { playersFor } from './decks';
 import { runGame } from './runGame';
 
 interface Tally {
@@ -19,14 +19,9 @@ interface Tally {
 }
 
 function playGames(from: number, games: number): Tally {
-  const leaders = Object.keys(content.leaders);
   const tally: Tally = { turns: [], first: 0, second: 0, draw: 0, attrition: 0 };
   for (let seed = from; seed < from + games; seed++) {
-    // Every pairing in turn, mirror matches included.
-    const players: [PlayerSetup, PlayerSetup] = [
-      { leader: leaders[seed % leaders.length], deck: testDeck },
-      { leader: leaders[Math.floor(seed / leaders.length) % leaders.length], deck: testDeck },
-    ];
+    const players = playersFor(seed);
     try {
       const final = runGame({ seed, players, content, onStep: gameChecker(players, content) });
       tally.turns.push(final.turn);

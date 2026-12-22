@@ -36,6 +36,7 @@ export function createGame(setup: { seed: number; players: [PlayerSetup, PlayerS
       maxSupply: 0,
       directiveUsed: false,
       attrition: 0,
+      lostUnitOn: 0,
       swapped: false,
       deck: shuffled,
       hand: [],

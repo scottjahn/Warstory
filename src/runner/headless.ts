@@ -3,9 +3,10 @@
  *   npm run headless -- --seed 1 --leaders churchill,rommel
  */
 import { parseArgs } from 'node:util';
-import { content, testDeck } from '../content';
+import { content } from '../content';
 import type { GameState } from '../engine';
 import { describeBoard, describeEvents, sideName } from '../game/log';
+import { starter } from './decks';
 import { runGame } from './runGame';
 
 const board = (state: GameState) => describeBoard(state, content).forEach((line) => console.log(`    ${line}`));
@@ -17,14 +18,13 @@ function main(): void {
   const [one, two, ...rest] = values.leaders.split(',');
   if (!two || rest.length > 0) throw new Error('--leaders takes two leaders, such as churchill,rommel');
 
+  for (const leader of [one, two]) if (!content.leaders[leader]) throw new Error(`There is no leader called "${leader}"`);
+
   console.log(`Warstory: ${one} against ${two}, seed ${seed}. Both players pick at random.\n`);
   const final = runGame({
     seed,
     content,
-    players: [
-      { leader: one, deck: testDeck },
-      { leader: two, deck: testDeck },
-    ],
+    players: [starter(one), starter(two)],
     onStep: ({ state, events }, before) => {
       const lines = (part: typeof events) => describeEvents(part, before, state, content).forEach((line) => console.log(`  ${line}`));
       // A new turn's heading goes above the card drawn for it, and the board as the turn begins goes below.

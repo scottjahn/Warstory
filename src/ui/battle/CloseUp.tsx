@@ -1,12 +1,13 @@
 import { content } from '../../content';
-import { KEYWORDS } from '../../content/keywords';
-import { unitCard, unitStats, type Card, type Unit } from '../../engine';
+import { TERMS, termsOn } from '../../content/keywords';
+import { isSuppressed, unitCard, unitStats, type Card, type Unit } from '../../engine';
+import { termIcon } from '../icons';
 import { FullCard } from './cards';
 import { Dialog } from './Dialog';
 
-export type Look = { card: Card; unit?: Unit } | { leader: string };
+export type Look = { card: Card; cost?: number } | { card: Card; unit: Unit; row: Unit[]; turn: number } | { leader: string };
 
-/** Everything about one card, unit or leader, including what its keywords mean. */
+/** Everything about one card, unit or leader, including what its special words mean. */
 export function CloseUp({ look, onClose }: { look: Look; onClose: () => void }) {
   if ('leader' in look) {
     const { name, nation, directive } = content.leaders[look.leader];
@@ -22,21 +23,25 @@ export function CloseUp({ look, onClose }: { look: Look; onClose: () => void }) 
       </Dialog>
     );
   }
-  const { card, unit } = look;
-  const now = unit && unitStats(unit, content);
-  const printed = unit ? unitCard(unit, content) : null;
-  const keywords = now?.keywords ?? (card.kind === 'unit' ? card.keywords : []);
+  const { card } = look;
+  const inPlay = 'unit' in look ? look : null;
+  const now = inPlay && unitStats(inPlay.unit, inPlay.row, content);
+  const printed = inPlay && unitCard(inPlay.unit, content);
   const changed = now && printed && (now.strength !== printed.strength || now.toughness !== printed.toughness);
+  const terms = [...new Set([...(inPlay && isSuppressed(inPlay.unit, inPlay.turn) ? [TERMS.suppressed] : []), ...termsOn(card, now?.keywords)])];
   return (
     <Dialog label={card.name} className="close-up" onClose={onClose}>
-      <FullCard card={card} />
+      <FullCard card={card} cost={'cost' in look ? look.cost : undefined} />
       <div>
         {changed && <p>{`Now ${now.strength} Strength and ${now.toughness} of ${now.maxToughness} Toughness.`}</p>}
         <dl>
-          {keywords.map((k) => (
-            <div key={k}>
-              <dt>{KEYWORDS[k].name}</dt>
-              <dd>{KEYWORDS[k].text}</dd>
+          {terms.map((term) => (
+            <div key={term.name}>
+              <dt>
+                {termIcon(term)}
+                {term.name}
+              </dt>
+              <dd>{term.text}</dd>
             </div>
           ))}
         </dl>

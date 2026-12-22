@@ -57,7 +57,7 @@ like, so it can move up to any point after milestone 3.
 - Keywords **Blitz** and **Guard**; **Deploy** effects
 - Actions `damage`, `restore`, `draw`, `buff`, `giveKeyword`, `gainSupply`
 - Churchill's and Rommel's Directives
-- The 15 cards marked **M1** in `CARDS.md`, two of each, as both players' deck
+- The 15 simplest cards, two of each, as both players' deck
 - `viewFor` and `eventsFor`, so secrecy is there from the start
 - A headless runner, with a player that picks random legal actions
 
@@ -113,13 +113,18 @@ test plays one through the real interface.
 - Card content read from data, with the content checker
 - Icons and tap-to-explain for every keyword
 - Both starter decks
+- The test bench: ready-made odd cases, any board you like, and every card on one page
 
 **You test**
 1. Play both starter decks against the computer.
-2. Open the test bench (`#bench` in the address), put any cards on the board, and try the odd cases from "Fine print".
+2. Open the test bench (the link at the bottom of the main menu), put any cards on the board, and try the odd cases from "Fine print".
 3. Read ten cards at random. Each does exactly what it says.
 
 **What to judge:** Do Churchill and Rommel feel different? Is any card confusing?
+
+**Measured so far:** when the simple computer player plays itself with the starter decks, a game lasts about 11 to 12
+turns each, down from 19. The target is 7 to 10. Churchill wins about 60% of these games and going first wins about 54%.
+Milestone 4 tunes both, once there is a computer player good enough to judge by.
 
 **Done when** each of the 48 cards has a test, every fine print rule has a test, and 10,000 random games with these decks
 finish cleanly.

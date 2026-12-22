@@ -17,6 +17,10 @@ next. Scott's notes from testing go in `TODO.md`.
 - **Every change to a unit or leader makes an event.** Animations, the log and online play depend on it.
 - **Cards are data.** A card is JSON in `src/content/cards.json`, built from the effects in `types.ts`. A new kind of
   effect needs a rule test; a new card needs a test that it does what its text says. Keep `CARDS.md` in step.
+- **A new fine-print rule in `DESIGN.md`** needs a test in `tests/keywords.test.ts`, and a case in `BENCH_CASES` if it is easy
+  to get wrong.
+- **A save from an older version must still load.** Fill in new state fields in `saves.ts`; a battle may be waiting on a
+  tablet that updates itself.
 - **Rule tests use `tests/fixture.ts`,** so balance changes to real cards never break them.
 - **`src/runner/check.ts` works out the rules for itself** instead of asking the engine. Extend it with each new rule.
 - **Following a step's events from the old view must give the new view.** `applyEvent` in `src/game/playback.ts` does
@@ -39,12 +43,14 @@ next. Scott's notes from testing go in `TODO.md`.
 
 - `src/engine/`: `types.ts` all shapes, `legal.ts` what is allowed, `play.ts` what happens, `view.ts` what each player
   sees, `preview.ts` what a command would do, `game.ts` the way in
-- `src/content/`: leaders, cards, keywords and rule numbers
+- `src/content/`: leaders, cards, starter decks, keywords and rule numbers; `check.ts` finds mistakes in them
 - `src/ai/`: computer players
 - `src/game/`: client logic with no React. `battle.ts` one battle as the screen sees it, `playback.ts` events into
-  animation frames, `saves.ts` the battle kept in the browser, `log.ts` the battle log
+  animation frames, `saves.ts` the battle kept in the browser, `log.ts` the battle log,
+  `bench.ts` the test bench and its odd cases
 - `src/runner/`: headless games
-- `src/ui/`: React screens; `battle/` is the battle screen, `install.ts` installing and updating
+- `src/ui/`: React screens; `battle/` is the battle screen, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
+  and updating
 - `pwa/`: the service worker and the build step that lists the files for it. Check changes with `npm run build` and
   `npm run preview`; the dev server does not use it
 - Raise `version` in `package.json` with each milestone; the main menu shows it

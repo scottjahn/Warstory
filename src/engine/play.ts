@@ -1,8 +1,8 @@
 /** What happens in a game. Functions here change the state they are given; `game.ts` hands them a copy. */
 import { shuffle } from './rng';
-import { targetsIn } from './legal';
-import type { Ability, Content, Effect, EndReason, GameEvent, GameState, Reach, Seat, TargetId, Unit } from './types';
-import { leaderTarget, otherSeat, unitStats } from './units';
+import { everythingIn } from './legal';
+import type { Ability, Condition, Content, Effect, EndReason, GameEvent, GameState, HandCard, Keyword, Reach, Seat, TargetId, Unit } from './types';
+import { costOf, freshUnit, leaderTarget, otherSeat, unitCard, unitStats, type UnitStats } from './units';
 import { viewFor } from './view';
 
 /** A game being changed, and what has happened so far. */
@@ -20,34 +20,72 @@ export function finish(play: Play, winner: Seat | 'draw', reason: EndReason): vo
   play.events.push({ type: 'gameOver', result: play.state.result });
 }
 
-/** Removes every destroyed unit together, then ends the game if a leader has fallen. */
+/** Unit ids count up, so they tell which of two units arrived first. */
+const arrival = (a: Unit, b: Unit): number => a.deployedOn - b.deployedOn || Number(a.id.slice(1)) - Number(b.id.slice(1));
+
+/**
+ * Removes every destroyed unit together, ends the game if a leader has fallen, then carries out the Last Stands: the
+ * active player's first, in the order the units were deployed. A Last Stand that destroys more units settles those first.
+ */
 export function settle(play: Play): void {
   const { state, events, content } = play;
   if (state.phase === 'over') return;
+  const lastStands: { seat: Seat; unit: Unit; ability: Ability }[] = [];
   for (const seat of [state.active, otherSeat(state.active)]) {
     const player = state.players[seat];
-    const destroyed = player.units.filter((u) => unitStats(u, content).toughness <= 0);
+    const destroyed = player.units.filter((u) => unitStats(u, player.units, content).toughness <= 0);
     if (destroyed.length === 0) continue;
     player.units = player.units.filter((u) => !destroyed.includes(u));
+    player.lostUnitOn = state.turn;
     for (const unit of destroyed) events.push({ type: 'unitDestroyed', seat, unit: unit.id, card: unit.card });
+    for (const unit of destroyed.sort(arrival)) {
+      const ability = unitCard(unit, content).lastStand;
+      if (ability) lastStands.push({ seat, unit, ability });
+    }
   }
   const fallen = SEATS.filter((seat) => state.players[seat].life <= 0);
   if (fallen.length === 2) finish(play, 'draw', 'life');
   else if (fallen.length === 1) finish(play, otherSeat(fallen[0]), 'life');
+  for (const { seat, unit, ability } of lastStands) runAbility(play, seat, ability, undefined, unit.id);
 }
+
+const ownerOf = (state: GameState, id: TargetId): Seat | undefined => SEATS.find((seat) => state.players[seat].units.some((u) => u.id === id));
 
 function findUnit(state: GameState, id: TargetId): Unit | undefined {
   return state.players[0].units.find((u) => u.id === id) ?? state.players[1].units.find((u) => u.id === id);
 }
 
+function statsOf(play: Play, id: TargetId): UnitStats {
+  const row = play.state.players[ownerOf(play.state, id)!].units;
+  return unitStats(row.find((u) => u.id === id)!, row, play.content);
+}
+
 const leaderSeat = (id: TargetId): Seat | undefined => SEATS.find((seat) => leaderTarget(seat) === id);
 
-function damage(play: Play, target: TargetId, amount: number, cause: 'attack' | 'effect' | 'attrition'): void {
-  if (amount <= 0) return;
+function loseKeyword(play: Play, id: TargetId, keyword: Keyword): void {
+  findUnit(play.state, id)!.lost.push(keyword);
+  play.events.push({ type: 'keywordLost', unit: id, keyword });
+}
+
+/** Deals one hit and returns how much of it landed. */
+function damage(play: Play, target: TargetId, amount: number, cause: 'attack' | 'effect' | 'attrition'): number {
+  if (amount <= 0) return 0;
   const seat = leaderSeat(target);
-  if (seat !== undefined) play.state.players[seat].life -= amount;
-  else findUnit(play.state, target)!.damage += amount;
-  play.events.push({ type: 'damaged', target, amount, cause });
+  let landed = amount;
+  if (seat !== undefined) {
+    play.state.players[seat].life -= amount;
+  } else {
+    const { keywords } = statsOf(play, target);
+    if (keywords.includes('dugIn')) {
+      loseKeyword(play, target, 'dugIn');
+      return 0;
+    }
+    const armor = keywords.includes('armor2') ? 2 : keywords.includes('armor1') ? 1 : 0;
+    landed = Math.max(1, amount - armor);
+    findUnit(play.state, target)!.damage += landed;
+  }
+  play.events.push({ type: 'damaged', target, amount: landed, cause });
+  return landed;
 }
 
 function restore(play: Play, target: TargetId, amount: number): void {
@@ -87,50 +125,119 @@ export function draw(play: Play, seat: Seat): void {
   }
 }
 
-function reached(play: Play, seat: Seat, to: Reach, target: TargetId | undefined): TargetId[] {
-  if (to !== 'target') return targetsIn(to.all, viewFor(play.state, seat));
-  // An earlier effect of the same card may have destroyed the target.
-  if (target === undefined || (leaderSeat(target) === undefined && !findUnit(play.state, target))) return [];
-  return [target];
+/** Everything an effect reaches. `self` is the unit whose ability it is, if it is a unit's. */
+function reached(play: Play, seat: Seat, to: Reach, target: TargetId | undefined, self: TargetId | undefined): TargetId[] {
+  const { state } = play;
+  if (to === 'yourLeader') return [leaderTarget(seat)];
+  if (to === 'target' || to === 'self') {
+    const id = to === 'target' ? target : self;
+    // An earlier effect of the same card may have destroyed it.
+    return id !== undefined && (leaderSeat(id) !== undefined || findUnit(state, id)) ? [id] : [];
+  }
+  const view = viewFor(state, seat);
+  if ('all' in to) return everythingIn(to.all, view);
+  if ('others' in to) return everythingIn(to.others, view).filter((id) => id !== self);
+  const group = everythingIn(to.random, view);
+  if (group.length <= to.count) return group;
+  const mixed = [...group];
+  shuffle(state.rng, mixed);
+  const targets = group.filter((id) => mixed.indexOf(id) < to.count);
+  play.events.push({ type: 'pickedAtRandom', targets });
+  return targets;
 }
 
-function runEffect(play: Play, seat: Seat, effect: Effect, target: TargetId | undefined): void {
+function holds(condition: Condition, state: GameState, seat: Seat, content: Content): boolean {
+  if (condition === 'enemyLostUnit') return state.players[otherSeat(seat)].lostUnitOn === state.turn;
+  return state.players[seat].units.some((u) => unitCard(u, content).type === condition.have);
+}
+
+/** Sends a unit back to its owner's hand as a fresh card, or discards it if that hand is full. */
+function returnToHand(play: Play, id: TargetId, discount: number): void {
+  const { state, content } = play;
+  const seat = ownerOf(state, id)!;
+  const player = state.players[seat];
+  const { card } = findUnit(state, id)!;
+  player.units = player.units.filter((u) => u.id !== id);
+  const full = player.hand.length >= content.rules.handLimit;
+  const held: HandCard | null = full ? null : { id: `c${player.nextCard++}`, card, ...(discount > 0 ? { discount } : {}) };
+  if (held) player.hand.push(held);
+  play.events.push({ type: 'returned', seat, unit: id, card, held, full });
+}
+
+function deployExtra(play: Play, seat: Seat, card: string): void {
+  const { state, events, content } = play;
+  const { units } = state.players[seat];
+  if (units.length >= content.rules.boardLimit) return;
+  const unit = freshUnit(`u${state.nextUnit++}`, card, state.turn);
+  units.push(unit);
+  events.push({ type: 'unitDeployed', seat, unit: unit.id, card, slot: units.length - 1 });
+}
+
+function runEffect(play: Play, seat: Seat, effect: Effect, target: TargetId | undefined, self: TargetId | undefined): void {
+  const { state, events, content } = play;
+  if (effect.if && !holds(effect.if, state, seat, content)) return;
+  const ids = 'to' in effect ? reached(play, seat, effect.to, target, self) : [];
   switch (effect.do) {
     case 'damage':
-      for (const id of reached(play, seat, effect.to, target)) damage(play, id, effect.amount, 'effect');
+      for (const id of ids) damage(play, id, effect.amount, 'effect');
+      return;
+    case 'destroy':
+      // Settling comes straight after and sends it away, which is when the event is made.
+      for (const id of ids) findUnit(state, id)!.damage = Math.max(findUnit(state, id)!.damage, statsOf(play, id).maxToughness);
       return;
     case 'restore':
-      for (const id of reached(play, seat, effect.to, target)) restore(play, id, effect.amount);
+      for (const id of ids) restore(play, id, effect.amount);
       return;
     case 'buff':
     case 'giveKeyword':
-      for (const id of reached(play, seat, effect.to, target)) {
-        const unit = findUnit(play.state, id);
+      for (const id of ids) {
+        const unit = findUnit(state, id);
         if (!unit) continue;
         const buff =
           effect.do === 'buff'
             ? { strength: effect.strength ?? 0, toughness: effect.toughness ?? 0, keywords: [], lasts: effect.lasts }
             : { strength: 0, toughness: 0, keywords: [effect.keyword], lasts: effect.lasts };
         unit.buffs.push(buff);
-        play.events.push({ type: 'buffed', unit: id, ...buff, keywords: [...buff.keywords] });
+        // Being given a keyword again brings back one that was used up.
+        unit.lost = unit.lost.filter((k) => !(buff.keywords as Keyword[]).includes(k));
+        events.push({ type: 'buffed', unit: id, ...buff, keywords: [...buff.keywords] });
       }
       return;
+    case 'suppress':
+      for (const id of ids) {
+        const unit = findUnit(state, id)!;
+        unit.suppressedOn = state.turn + (ownerOf(state, id) === state.active ? 2 : 1);
+        events.push({ type: 'suppressed', unit: id, turn: unit.suppressedOn });
+      }
+      return;
+    case 'readyAgain':
+      for (const id of ids) {
+        findUnit(state, id)!.attackedOn = 0;
+        events.push({ type: 'readied', unit: id });
+      }
+      return;
+    case 'returnToHand':
+      for (const id of ids) returnToHand(play, id, effect.discount);
+      return;
+    case 'deploy':
+      for (let i = 0; i < effect.amount; i++) deployExtra(play, seat, effect.card);
+      return;
     case 'draw':
-      for (let i = 0; i < effect.amount && play.state.phase !== 'over'; i++) draw(play, seat);
+      for (let i = 0; i < effect.amount && state.phase !== 'over'; i++) draw(play, seat);
       return;
     case 'gainSupply':
-      play.state.players[seat].supply += effect.amount;
-      play.events.push({ type: 'supplyGained', seat, amount: effect.amount });
+      state.players[seat].supply += effect.amount;
+      events.push({ type: 'supplyGained', seat, amount: effect.amount });
       return;
   }
 }
 
-/** Runs an ability's effects in order, clearing away destroyed units after each. */
-function runAbility(play: Play, seat: Seat, ability: Ability, target: TargetId | undefined): void {
+/** Runs an ability's effects in order, settling after each. Does nothing once the game is over. */
+function runAbility(play: Play, seat: Seat, ability: Ability, target: TargetId | undefined, self?: TargetId): void {
   for (const effect of ability.effects) {
-    runEffect(play, seat, effect, target);
-    settle(play);
     if (play.state.phase === 'over') return;
+    runEffect(play, seat, effect, target, self);
+    settle(play);
   }
 }
 
@@ -138,34 +245,48 @@ export function playCard(play: Play, seat: Seat, id: string, target: TargetId | 
   const { state, events, content } = play;
   const player = state.players[seat];
   const index = player.hand.findIndex((c) => c.id === id);
-  const card = content.cards[player.hand[index].card];
-  player.hand.splice(index, 1);
-  player.supply -= card.cost;
-  events.push({ type: 'cardPlayed', seat, id, card: card.id, cost: card.cost, target: target ?? null });
+  const [held] = player.hand.splice(index, 1);
+  const card = content.cards[held.card];
+  const cost = costOf(held, content);
+  player.supply -= cost;
+  events.push({ type: 'cardPlayed', seat, id, card: card.id, cost, target: target ?? null });
 
   if (card.kind === 'operation') {
     runAbility(play, seat, card.play, target);
     return;
   }
   const at = slot ?? player.units.length;
-  const unit: Unit = { id: `u${state.nextUnit++}`, card: card.id, damage: 0, buffs: [], deployedOn: state.turn, attackedOn: 0 };
+  const unit = freshUnit(`u${state.nextUnit++}`, card.id, state.turn);
   player.units.splice(at, 0, unit);
   events.push({ type: 'unitDeployed', seat, unit: unit.id, card: card.id, slot: at });
-  if (card.deploy) runAbility(play, seat, card.deploy, target);
+  if (card.deploy) runAbility(play, seat, card.deploy, target, unit.id);
 }
 
 export function attack(play: Play, seat: Seat, id: string, target: TargetId): void {
-  const { state, events, content } = play;
-  const attacker = findUnit(state, id)!;
-  attacker.attackedOn = state.turn;
+  const { state, events } = play;
+  findUnit(state, id)!.attackedOn = state.turn;
   events.push({ type: 'attacked', seat, unit: id, target });
+  const attacker = statsOf(play, id);
+  if (attacker.keywords.includes('concealed')) loseKeyword(play, id, 'concealed');
 
-  // Both hits are worked out before either lands: combat is simultaneous. A leader does not hit back.
-  const defender = findUnit(state, target);
-  const dealt = unitStats(attacker, content).strength;
-  const returned = defender ? unitStats(defender, content).strength : 0;
-  damage(play, target, dealt, 'attack');
-  damage(play, id, returned, 'attack');
+  if (leaderSeat(target) !== undefined) {
+    // A leader does not hit back.
+    damage(play, target, attacker.strength, 'attack');
+    settle(play);
+    return;
+  }
+  // Both hits are worked out before either lands: combat is simultaneous, unless the defender has Ambush.
+  const defender = statsOf(play, target);
+  const returned = attacker.keywords.includes('bombard') ? 0 : defender.strength;
+  const ambush = returned > 0 && defender.keywords.includes('ambush');
+  if (ambush) {
+    events.push({ type: 'ambushed', unit: target, target: id });
+    damage(play, id, returned, 'attack');
+    if (statsOf(play, id).toughness <= 0) return settle(play);
+  }
+  const extra = damage(play, target, attacker.strength, 'attack') - defender.toughness;
+  if (!ambush) damage(play, id, returned, 'attack');
+  if (attacker.keywords.includes('overrun')) damage(play, leaderTarget(otherSeat(seat)), extra, 'attack');
   settle(play);
 }
 
@@ -191,7 +312,13 @@ export function startTurn(play: Play, seat: Seat): void {
 }
 
 export function endTurn(play: Play, seat: Seat): void {
-  const { state, events } = play;
+  const { state, events, content } = play;
+  for (const { id } of [...state.players[seat].units]) {
+    const unit = state.players[seat].units.find((u) => u.id === id);
+    const ability = unit && unitCard(unit, content).endOfTurn;
+    if (ability) runAbility(play, seat, ability, undefined, id);
+  }
+  if (state.result) return;
   for (const player of state.players) {
     for (const unit of player.units) unit.buffs = unit.buffs.filter((b) => b.lasts !== 'thisTurn');
   }

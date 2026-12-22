@@ -2,13 +2,13 @@
  * What a player may do. Everything here works from a PlayerView, so whether a command is legal can never depend on
  * something that player cannot see.
  */
-import type { Ability, Card, Command, Content, PlayerView, RuleCode, RuleError, TargetGroup, TargetId, Unit } from './types';
-import { hasKeyword, leaderTarget, otherSeat, unitStats } from './units';
+import type { Ability, Command, Content, HandCard, PlayerView, RuleCode, RuleError, TargetGroup, TargetId, Unit } from './types';
+import { costOf, hasKeyword, leaderTarget, otherSeat, unitCard, unitStats } from './units';
 
 const refuse = (code: RuleCode, message: string): RuleError => ({ code, message });
 
-/** Everything in a group, seen by the player whose view this is. */
-export function targetsIn(group: TargetGroup, view: PlayerView): TargetId[] {
+/** Everything in a group, seen by the player whose view this is. Concealed units count: this is what "all" reaches. */
+export function everythingIn(group: TargetGroup, view: PlayerView): TargetId[] {
   const own = view.you.units.map((u) => u.id);
   const enemy = view.opponent.units.map((u) => u.id);
   switch (group) {
@@ -23,37 +23,58 @@ export function targetsIn(group: TargetGroup, view: PlayerView): TargetId[] {
   }
 }
 
-/** What an enemy attack could be aimed at: units with Guard if there are any, otherwise everything. */
+/** The enemy units a player may attack or choose. Guard does nothing on a unit that is Concealed. */
+const seenEnemies = (view: PlayerView, content: Content): Unit[] => view.opponent.units.filter((u) => !hasKeyword(u, 'concealed', view.opponent.units, content));
+
+/** What the player may choose for an ability that asks for a target. */
+export function choicesFor(ability: Ability, view: PlayerView, content: Content): TargetId[] {
+  if (!ability.target) return [];
+  const { type, hasAttacked } = ability.only ?? {};
+  const units = [...view.you.units, ...seenEnemies(view, content)];
+  return everythingIn(ability.target, view).filter((id) => {
+    if (id === leaderTarget(view.seat)) return true;
+    const unit = units.find((u) => u.id === id);
+    return unit !== undefined && (!type || unitCard(unit, content).type === type) && (!hasAttacked || unit.attackedOn === view.turn);
+  });
+}
+
+/** What an attack could be aimed at: units with Guard if there are any, otherwise everything in sight. */
 export function attackTargets(view: PlayerView, content: Content): TargetId[] {
-  const guards = view.opponent.units.filter((u) => hasKeyword(u, 'guard', content));
+  const seen = seenEnemies(view, content);
+  const guards = seen.filter((u) => hasKeyword(u, 'guard', view.opponent.units, content));
   if (guards.length > 0) return guards.map((u) => u.id);
-  return [...view.opponent.units.map((u) => u.id), leaderTarget(otherSeat(view.seat))];
+  return [...seen.map((u) => u.id), leaderTarget(otherSeat(view.seat))];
 }
 
 /** Why one of the player's units cannot attack now, or null if it can. */
 export function attackBar(unit: Unit, view: PlayerView, content: Content): RuleError | null {
   if (unit.attackedOn === view.turn) return refuse('alreadyAttacked', 'This unit has already attacked this turn.');
-  if (unit.deployedOn === view.turn && !hasKeyword(unit, 'blitz', content))
-    return refuse('justDeployed', 'This unit has just arrived. It can attack next turn.');
-  if (unitStats(unit, content).strength === 0) return refuse('noStrength', 'A unit with no Strength cannot attack.');
+  if (unit.suppressedOn === view.turn) return refuse('suppressed', 'This unit is Suppressed and cannot attack this turn.');
+  const { strength, keywords } = unitStats(unit, view.you.units, content);
+  if (unit.deployedOn === view.turn && !keywords.includes('blitz')) return refuse('justDeployed', 'This unit has just arrived. It can attack next turn.');
+  if (strength === 0) return refuse('noStrength', 'A unit with no Strength cannot attack.');
   return null;
 }
 
-/** Why a card or the Directive cannot be paid for or has nothing to act on, or null. */
-function useBar(card: Card, view: PlayerView, content: Content): RuleError | null {
-  if (card.cost > view.you.supply) return refuse('notEnoughSupply', `This costs ${card.cost} Supply and you have ${view.you.supply}.`);
+/** Why a card in hand cannot be paid for or has nothing to act on, or null. */
+function useBar(held: HandCard, view: PlayerView, content: Content): RuleError | null {
+  const card = content.cards[held.card];
+  const cost = costOf(held, content);
+  if (cost > view.you.supply) return refuse('notEnoughSupply', `This costs ${cost} Supply and you have ${view.you.supply}.`);
   if (card.kind === 'unit') {
     if (view.you.units.length >= content.rules.boardLimit) return refuse('boardFull', `You already have ${content.rules.boardLimit} units in play.`);
-  } else if (card.play.target && targetsIn(card.play.target, view).length === 0) {
+  } else if (card.play.target && choicesFor(card.play, view, content).length === 0) {
     return refuse('needsTarget', 'There is nothing to use this on.');
   }
   return null;
 }
 
-function checkTarget(ability: Ability | undefined, target: TargetId | undefined, optional: boolean, view: PlayerView): RuleError | null {
+function checkTarget(ability: Ability | undefined, target: TargetId | undefined, optional: boolean, view: PlayerView, content: Content): RuleError | null {
   if (!ability?.target) return target === undefined ? null : refuse('badTarget', 'This does not take a target.');
   if (target === undefined) return optional ? null : refuse('needsTarget', 'Choose a target.');
-  return targetsIn(ability.target, view).includes(target) ? null : refuse('badTarget', 'This cannot be used on that.');
+  if (choicesFor(ability, view, content).includes(target)) return null;
+  const hidden = view.opponent.units.some((u) => u.id === target) && everythingIn(ability.target, view).includes(target) && !seenEnemies(view, content).some((u) => u.id === target);
+  return hidden ? refuse('concealed', 'A Concealed unit cannot be chosen until it attacks.') : refuse('badTarget', 'This cannot be used on that.');
 }
 
 /** Why a command is refused, or null if it is legal. */
@@ -76,14 +97,14 @@ export function validate(view: PlayerView, command: Command, content: Content): 
       const held = view.you.hand.find((c) => c.id === command.card);
       if (!held) return refuse('noSuchCard', 'That card is not in your hand.');
       const card = content.cards[held.card];
-      const bar = useBar(card, view, content);
+      const bar = useBar(held, view, content);
       if (bar) return bar;
       if (command.slot !== undefined) {
         const slots = card.kind === 'unit' ? view.you.units.length : -1;
         if (!Number.isInteger(command.slot) || command.slot < 0 || command.slot > slots) return refuse('badSlot', 'A unit cannot go there.');
       }
       // A unit may arrive without using its Deploy effect; an operation is nothing but its effect.
-      return card.kind === 'unit' ? checkTarget(card.deploy, command.target, true, view) : checkTarget(card.play, command.target, false, view);
+      return card.kind === 'unit' ? checkTarget(card.deploy, command.target, true, view, content) : checkTarget(card.play, command.target, false, view, content);
     }
     case 'attack': {
       const unit = view.you.units.find((u) => u.id === command.unit);
@@ -91,15 +112,16 @@ export function validate(view: PlayerView, command: Command, content: Content): 
       const bar = attackBar(unit, view, content);
       if (bar) return bar;
       if (attackTargets(view, content).includes(command.target)) return null;
-      const exists = command.target === leaderTarget(otherSeat(view.seat)) || view.opponent.units.some((u) => u.id === command.target);
-      return exists ? refuse('guarded', 'A unit with Guard must be attacked first.') : refuse('badTarget', 'That cannot be attacked.');
+      const enemy = view.opponent.units.find((u) => u.id === command.target);
+      if (enemy && hasKeyword(enemy, 'concealed', view.opponent.units, content)) return refuse('concealed', 'A Concealed unit cannot be attacked until it attacks.');
+      return enemy || command.target === leaderTarget(otherSeat(view.seat)) ? refuse('guarded', 'A unit with Guard must be attacked first.') : refuse('badTarget', 'That cannot be attacked.');
     }
     case 'directive': {
       const { cost, ability } = content.leaders[view.you.leader].directive;
       if (view.you.directiveUsed) return refuse('directiveUsed', 'You have already used your Directive this turn.');
       if (cost > view.you.supply) return refuse('notEnoughSupply', `Your Directive costs ${cost} Supply and you have ${view.you.supply}.`);
-      if (ability.target && targetsIn(ability.target, view).length === 0) return refuse('needsTarget', 'There is nothing to use this on.');
-      return checkTarget(ability, command.target, false, view);
+      if (ability.target && choicesFor(ability, view, content).length === 0) return refuse('needsTarget', 'There is nothing to use this on.');
+      return checkTarget(ability, command.target, false, view, content);
     }
     case 'endTurn':
       return null;
@@ -123,10 +145,10 @@ export function legalCommands(view: PlayerView, content: Content): Command[] {
   const commands: Command[] = [];
   for (const held of view.you.hand) {
     const card = content.cards[held.card];
-    if (useBar(card, view, content)) continue;
+    if (useBar(held, view, content)) continue;
     const ability = card.kind === 'unit' ? card.deploy : card.play;
     if (card.kind === 'unit' || !ability?.target) commands.push({ type: 'play', card: held.id });
-    if (ability?.target) for (const target of targetsIn(ability.target, view)) commands.push({ type: 'play', card: held.id, target });
+    if (ability?.target) for (const target of choicesFor(ability, view, content)) commands.push({ type: 'play', card: held.id, target });
   }
 
   const targets = attackTargets(view, content);
@@ -138,7 +160,7 @@ export function legalCommands(view: PlayerView, content: Content): Command[] {
   const { cost, ability } = content.leaders[view.you.leader].directive;
   if (!view.you.directiveUsed && cost <= view.you.supply) {
     if (!ability.target) commands.push({ type: 'directive' });
-    else for (const target of targetsIn(ability.target, view)) commands.push({ type: 'directive', target });
+    else for (const target of choicesFor(ability, view, content)) commands.push({ type: 'directive', target });
   }
 
   commands.push({ type: 'endTurn' });

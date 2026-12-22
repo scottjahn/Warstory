@@ -2,7 +2,7 @@
  * Turns what happened in one step into a short run of frames to show one after another. The screen never works out for
  * itself what an event did: each frame carries the whole view as it stands at that moment.
  */
-import { UNKNOWN, type GameEvent, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
+import { freshUnit, UNKNOWN, type GameEvent, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
 
 /** The view after one event. Applying every event of a step in order gives exactly the view at the end of it. */
 export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
@@ -32,7 +32,7 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
         ...(mine(event.seat) ? { hand: view.you.hand.filter((c) => c.id !== event.id) } : {}),
       }));
     case 'unitDeployed': {
-      const unit: Unit = { id: event.unit, card: event.card, damage: 0, buffs: [], deployedOn: view.turn, attackedOn: 0 };
+      const unit = freshUnit(event.unit, event.card, view.turn);
       return change(event.seat, (side) => ({ units: [...side.units.slice(0, event.slot), unit, ...side.units.slice(event.slot)] }));
     }
     case 'attacked':
@@ -47,14 +47,26 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
     }
     case 'buffed': {
       const { strength, toughness, keywords, lasts } = event;
-      return changeUnit(event.unit, (u) => ({ buffs: [...u.buffs, { strength, toughness, keywords, lasts }] }));
+      return changeUnit(event.unit, (u) => ({ buffs: [...u.buffs, { strength, toughness, keywords, lasts }], lost: u.lost.filter((k) => !keywords.includes(k)) }));
     }
+    case 'keywordLost':
+      return changeUnit(event.unit, (u) => ({ lost: [...u.lost, event.keyword] }));
+    case 'suppressed':
+      return changeUnit(event.unit, () => ({ suppressedOn: event.turn }));
+    case 'readied':
+      return changeUnit(event.unit, () => ({ attackedOn: 0 }));
+    case 'returned':
+      return change(event.seat, (side) => ({
+        units: side.units.filter((u) => u.id !== event.unit),
+        ...(event.full ? {} : { handCount: side.handCount + 1 }),
+        ...(mine(event.seat) && event.held ? { hand: [...view.you.hand, event.held] } : {}),
+      }));
     case 'supplyGained':
       return change(event.seat, (side) => ({ supply: side.supply + event.amount }));
     case 'directiveUsed':
       return change(event.seat, (side) => ({ directiveUsed: true, supply: side.supply - event.cost }));
     case 'unitDestroyed':
-      return change(event.seat, (side) => ({ units: side.units.filter((u) => u.id !== event.unit) }));
+      return change(event.seat, (side) => ({ units: side.units.filter((u) => u.id !== event.unit), lostUnitOn: view.turn }));
     case 'turnEnded': {
       const units = (list: Unit[]) => list.map((u) => ({ ...u, buffs: u.buffs.filter((b) => b.lasts !== 'thisTurn') }));
       return { ...view, you: { ...view.you, units: units(view.you.units) }, opponent: { ...view.opponent, units: units(view.opponent.units) } };
@@ -67,6 +79,8 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
       return { ...view, phase: 'over', result: event.result };
     case 'gameStarted':
     case 'cardsSwapped':
+    case 'ambushed':
+    case 'pickedAtRandom':
       return view;
   }
 }
@@ -79,14 +93,22 @@ export interface Frame {
   ms: number;
 }
 
-/** Events shown together because they happen at the same moment: both hits of a fight, or several units falling. */
-const TOGETHER: GameEvent['type'][] = ['damaged', 'restored', 'buffed', 'unitDestroyed', 'cardDrawn'];
+/** What an event looks like. Dug In stopping a hit is one of the ways a hit can look. */
+type Look = GameEvent['type'] | 'hit';
+const lookOf = (event: GameEvent): Look => (event.type === 'damaged' || (event.type === 'keywordLost' && event.keyword === 'dugIn') ? 'hit' : event.type);
 
-const LENGTH: Partial<Record<GameEvent['type'], number>> = {
+/** Events shown together because they happen at the same moment: both hits of a fight, or several units falling. */
+const TOGETHER: Look[] = ['hit', 'restored', 'buffed', 'suppressed', 'unitDestroyed', 'cardDrawn'];
+
+const LENGTH: Partial<Record<Look, number>> = {
   attacked: 260,
-  damaged: 520,
+  ambushed: 260,
+  hit: 520,
   restored: 520,
   buffed: 420,
+  suppressed: 420,
+  readied: 420,
+  returned: 320,
   unitDestroyed: 320,
   unitDeployed: 320,
   directiveUsed: 380,
@@ -103,15 +125,18 @@ export function framesFor(before: PlayerView, after: PlayerView, events: GameEve
   let view = before.phase === 'swap' ? after : before;
   const following = before.phase !== 'swap';
   const frames: Frame[] = [];
+  // With Ambush the two hits of a fight come one after the other.
+  const apart = events.some((e) => e.type === 'ambushed');
   for (let i = 0; i < events.length; ) {
     const { type } = events[i];
+    const look = lookOf(events[i]);
     let end = i + 1;
-    if (TOGETHER.includes(type)) while (end < events.length && events[end].type === type) end++;
+    if (TOGETHER.includes(look) && !(apart && look === 'hit')) while (end < events.length && lookOf(events[end]) === look) end++;
     const group = events.slice(i, end);
     const next = following ? group.reduce(applyEvent, view) : view;
-    const ms = type === 'cardPlayed' ? (group[0] as { seat: Seat }).seat === before.seat ? 0 : THEIR_CARD : (LENGTH[type] ?? 0);
-    // A destroyed unit stays on screen while it is shown falling, and goes in the next frame.
-    if (ms > 0) frames.push({ view: type === 'unitDestroyed' ? view : next, events: group, ms });
+    const ms = type === 'cardPlayed' ? (group[0] as { seat: Seat }).seat === before.seat ? 0 : THEIR_CARD : (LENGTH[look] ?? 0);
+    // A unit on its way out stays on screen while it is shown going, and is gone in the next frame.
+    if (ms > 0) frames.push({ view: type === 'unitDestroyed' || type === 'returned' ? view : next, events: group, ms });
     view = next;
     i = end;
   }

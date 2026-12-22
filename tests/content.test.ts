@@ -1,87 +1,139 @@
-/** The real cards and leaders: well formed, and each does what its text says. */
+/** The real cards, leaders and decks: well formed, as printed in CARDS.md, and each does what its text says. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { content, testDeck } from '../src/content';
-import { deckProblems, unitStats, type Ability } from '../src/engine';
-import { actWith, table, type Side } from './fixture';
+import { content, starterDecks } from '../src/content';
+import { contentProblems } from '../src/content/check';
+import { KEYWORDS, TERMS, termsOn } from '../src/content/keywords';
+import { legalCommands, unitStats, viewFor, type Card, type Content, type GameState, type OperationCard, type UnitCard } from '../src/engine';
+import { actWith, refusal, table, type Side } from './fixture';
 
 const cards = Object.values(content.cards);
 
-describe('card data', () => {
-  it('has a legal test deck of 15 cards, two of each', () => {
-    expect(new Set(testDeck).size).toBe(15);
-    for (const leader of Object.keys(content.leaders)) expect(deckProblems(testDeck, leader, content)).toEqual([]);
+describe('the content checker', () => {
+  it('finds nothing wrong with the real cards and decks', () => {
+    expect(contentProblems(content, starterDecks)).toEqual([]);
   });
 
-  it('uses only what the engine knows', () => {
-    const pools = ['common', 'token', ...Object.keys(content.leaders)];
-    const abilities: Ability[] = [
-      ...cards.flatMap((c) => (c.kind === 'operation' ? [c.play] : c.deploy ? [c.deploy] : [])),
-      ...Object.values(content.leaders).map((l) => l.directive.ability),
-    ];
-    const groups = ['unit', 'friendlyUnit', 'enemyUnit', 'friendlyUnitOrLeader'];
-    for (const card of cards) {
-      expect(pools, card.id).toContain(card.pool);
-      expect(Number.isInteger(card.cost) && card.cost >= 0 && card.cost <= content.rules.maxSupply, card.id).toBe(true);
-      if (card.kind !== 'unit') continue;
-      expect(['infantry', 'tank', 'artillery', 'air', 'naval'], card.id).toContain(card.type);
-      expect(card.strength >= 0 && card.toughness >= 1, card.id).toBe(true);
-      for (const keyword of card.keywords) expect(['blitz', 'guard'], card.id).toContain(keyword);
-    }
-    for (const { target, effects } of abilities) {
-      if (target) expect(groups).toContain(target);
-      expect(effects.length).toBeGreaterThan(0);
-      for (const effect of effects) {
-        expect(['damage', 'restore', 'buff', 'giveKeyword', 'draw', 'gainSupply']).toContain(effect.do);
-        if (!('to' in effect)) continue;
-        // An effect on "the target" needs the card to ask for one.
-        if (effect.to === 'target') expect(target).toBeDefined();
-        else expect(groups).toContain(effect.to.all);
-      }
-    }
+  /** The real content with one card changed. */
+  const spoiled = (id: string, change: (card: Card) => void): Content => {
+    const copy = structuredClone(content);
+    change(copy.cards[id]);
+    return copy;
+  };
+  const unit = (change: (card: UnitCard) => void) => (card: Card) => change(card as UnitCard);
+  const operation = (change: (card: OperationCard) => void) => (card: Card) => change(card as OperationCard);
+
+  it.each<[string, string, (card: Card) => void]>([
+    ['an unknown keyword', 'destroyer', unit((c) => c.keywords.push('flying' as never))],
+    ['an unknown type', 'destroyer', unit((c) => (c.type = 'cavalry' as never))],
+    ['an unknown pool', 'destroyer', (c) => (c.pool = 'caesar')],
+    ['a unit with no Toughness', 'destroyer', unit((c) => (c.toughness = 0))],
+    ['an unknown effect', 'air-strike', operation((c) => (c.play.effects[0].do = 'smash' as never))],
+    ['a number that is not the one in the text', 'air-strike', operation((c) => ((c.play.effects[0] as { amount: number }).amount = 5))],
+    ['a target nobody chooses', 'air-strike', operation((c) => delete c.play.target)],
+    ['a text without its effect', 'stuka', unit((c) => delete c.deploy)],
+    ['an effect without its text', 'destroyer', unit((c) => (c.deploy = { effects: [{ do: 'draw', amount: 1 }] }))],
+    ['a promise the card does not keep', 'devils-gardens', operation((c) => c.play.effects.pop())],
+    ['a bonus that lasts longer than the text says', 'forced-march', operation((c) => ((c.play.effects[0] as { lasts: string }).lasts = 'forGood'))],
+    ['a random pick the text does not mention', 'artillery-barrage', operation((c) => ((c.play.effects[0] as { to: unknown }).to = { random: 'enemyUnit', count: 1 }))],
+    ['an always-on effect that does not match', 'afrika-korps', unit((c) => (c.aura!.strength = 2))],
+    ['a unit made out of nothing', 'requisition', operation((c) => c.play.effects.push({ do: 'deploy', card: 'dragon', amount: 1 }))],
+  ])('finds %s', (_, id, change) => {
+    expect(contentProblems(spoiled(id, change)).join()).toContain(id);
   });
 
-  it('has text exactly when a card does something', () => {
-    for (const card of cards) {
-      expect(card.text !== '', card.id).toBe(card.kind === 'operation' || card.deploy !== undefined);
-      if (card.kind === 'unit' && card.deploy) expect(card.text).toMatch(/^Deploy: /);
-    }
-  });
-
-  it('gives the second player a card that exists', () => {
-    expect(content.cards[content.rules.secondPlayerCard!].pool).toBe('token');
+  it('finds an illegal deck', () => {
+    const [first, ...rest] = starterDecks.rommel.cards;
+    expect(contentProblems(content, { rommel: { name: 'Short', cards: rest } })).toEqual(['Short: A deck has 30 cards; this one has 29.']);
+    expect(contentProblems(content, { churchill: { name: 'Stolen', cards: [first, ...starterDecks.churchill.cards.slice(1)] } }).join()).toContain('cannot use');
   });
 });
 
-describe('each card', () => {
-  const play = (card: string, target?: string, mine: Side = {}, theirs: Side = {}) => {
-    const { state } = actWith(content, table({ ...mine, hand: [card] }, theirs, content), 0, { type: 'play', card: 'h1', target });
-    return { you: state.players[0], enemy: state.players[1], paid: 10 - state.players[0].supply };
-  };
+describe('CARDS.md', () => {
+  const text = readFileSync('CARDS.md', 'utf8');
+  /** Every row of every card table, by card name, with each cell under its column's heading. */
+  const printed = new Map<string, Record<string, string>>();
+  let heading: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const cells = line.startsWith('|') ? line.split('|').slice(1, -1).map((c) => c.trim()) : [];
+    if (cells[0] === 'Card') heading = cells;
+    else if (cells.length === 0) heading = [];
+    else if (heading.length > 0 && !cells[0].startsWith('---')) printed.set(cells[0].replace('★ ', ''), { ...Object.fromEntries(heading.map((h, i) => [h, cells[i]])), elite: String(cells[0].startsWith('★')) });
+  }
 
-  it.each([
-    ['rifle-squad', 1, 1, 2, []],
-    ['combat-engineers', 1, 1, 1, []],
-    ['motorcycle-scout', 1, 1, 1, ['blitz']],
-    ['veteran-infantry', 2, 2, 3, []],
-    ['machine-gun-nest', 2, 1, 3, ['guard']],
-    ['field-medic', 2, 1, 3, []],
-    ['quartermaster', 2, 1, 1, []],
-    ['fighter-patrol', 2, 2, 1, ['blitz']],
-    ['light-tank', 3, 3, 2, ['blitz']],
-    ['destroyer', 4, 3, 5, ['guard']],
-    ['medium-bomber', 5, 4, 4, []],
-  ])('%s arrives as printed in CARDS.md', (card, cost, strength, toughness, keywords) => {
-    const { you, paid } = play(card);
-    expect(paid).toBe(cost);
-    expect(unitStats(you.units[0], content)).toEqual({ strength, toughness, maxToughness: toughness, keywords });
+  it('lists 88 cards and the tokens', () => {
+    expect(printed.size).toBe(88 + 3);
+  });
+
+  it('says the same as the game about every card in it', () => {
+    for (const card of cards) {
+      const row = printed.get(card.name);
+      expect(row, card.name).toBeDefined();
+      const { Cost, Type = 'Operation', 'S/T': st = '', Keywords = '', Text, elite } = row!;
+      expect({
+        cost: card.cost,
+        type: card.kind === 'unit' ? card.type : 'operation',
+        stats: card.kind === 'unit' ? `${card.strength}/${card.toughness}` : '',
+        keywords: card.kind === 'unit' ? card.keywords.map((k) => KEYWORDS[k].name).join(', ') : '',
+        text: card.text,
+        elite: String(card.elite ?? false),
+      }, card.name).toEqual({ cost: Number(Cost), type: Type.toLowerCase(), stats: st, keywords: Keywords, text: Text, elite });
+    }
+  });
+
+  it('has the same starter decks', () => {
+    for (const [leader, deck] of Object.entries(starterDecks)) {
+      const line = text.replace(/\r?\n/g, ' ').match(new RegExp(`\\*\\*\\w+, "${deck.name}" \\(30\\):\\*\\* ([^*]+?)(?= \\*\\*| ##)`))?.[1] ?? '';
+      const listed = line.trim().split(/, */).map((part) => part.match(/^(\d) (.+)$/)!.slice(1));
+      const held = [...new Set(deck.cards)].map((id) => [String(deck.cards.filter((c) => c === id).length), content.cards[id].name]);
+      expect(listed.sort(), leader).toEqual(held.sort());
+    }
+  });
+});
+
+describe('explanations', () => {
+  it('cover every keyword on a card and every special word in its text', () => {
+    const names = (id: string) => termsOn(content.cards[id]).map((t) => t.name);
+    expect(names('hms-warspite')).toEqual(['Guard', 'Bombard', 'Deploy']);
+    expect(names('devils-gardens')).toEqual(['Suppressed']);
+    expect(names('panzergrenadiers')).toEqual(['Blitz']);
+    expect(names('mortar-team')).toEqual(['Deploy', 'Suppressed']);
+    expect(names('home-guard')).toEqual(['Guard']);
+  });
+
+  it('say the same as DESIGN.md', () => {
+    const design = readFileSync('DESIGN.md', 'utf8');
+    for (const { name, text } of [...Object.values(KEYWORDS), ...Object.values(TERMS)]) {
+      if (/^Armor/.test(name)) continue; // One row there covers both sizes of Armor.
+      const row = design.match(new RegExp(`\\| \\*\\*${name}:?\\*\\* \\| (.*) \\|`))?.[1] ?? '';
+      expect(row.replaceAll('"', '').toLowerCase(), name).toContain(text.replaceAll('"', '').toLowerCase());
+    }
+  });
+});
+
+/** Plays one card from hand, with 10 Supply. */
+function play(card: string, target?: string, mine: Side = {}, theirs: Side = {}) {
+  const { state } = actWith(content, table({ ...mine, hand: [card, ...(mine.hand ?? [])] }, theirs, content), 0, { type: 'play', card: 'h1', target });
+  return { state, you: state.players[0], enemy: state.players[1], paid: 10 - state.players[0].supply };
+}
+const statsOf = (state: GameState, seat: 0 | 1, i = 0) => unitStats(state.players[seat].units[i], state.players[seat].units, content);
+const attack = (state: GameState, unit: string, target: string) => actWith(content, state, 0, { type: 'attack', unit, target }).state;
+const big = 'battleship';
+
+describe('each unit', () => {
+  it.each(cards.filter((c) => c.kind === 'unit').map((c) => [c.name, c] as const))('%s arrives with the numbers it shows', (_, card) => {
+    const { state, paid } = play(card.id);
+    expect(paid).toBe(card.cost);
+    const { strength, toughness, keywords } = card;
+    expect(statsOf(state, 0)).toEqual({ strength, toughness, maxToughness: toughness, keywords });
   });
 
   it('Combat Engineers deal 1 damage to a unit', () => {
-    expect(play('combat-engineers', 'b1', {}, { units: ['destroyer'] }).enemy.units[0].damage).toBe(1);
+    expect(play('combat-engineers', 'b1', {}, { units: [big] }).enemy.units[0].damage).toBe(1);
   });
 
   it('Field Medic restores 2 life to a unit or the leader', () => {
-    const hurt = { life: 20, units: [{ card: 'destroyer', damage: 4 }] };
+    const hurt = { life: 20, units: [{ card: big, damage: 4 }] };
     expect(play('field-medic', 'a1', hurt).you.units[0].damage).toBe(2);
     expect(play('field-medic', 'leader0', hurt).you.life).toBe(22);
   });
@@ -90,31 +142,182 @@ describe('each card', () => {
     expect(play('quartermaster').you.hand).toHaveLength(1);
   });
 
-  it('Medium Bomber deals 2 damage to an enemy unit', () => {
-    expect(play('medium-bomber', 'b1', {}, { units: ['destroyer'] }).enemy.units[0].damage).toBe(2);
-    expect(() => play('medium-bomber', 'a1', { units: ['destroyer'] })).toThrow('refused');
+  it('Mortar Team suppresses an enemy unit', () => {
+    const { state } = play('mortar-team', 'b1', {}, { units: [big] });
+    const theirs = actWith(content, state, 0, { type: 'endTurn' }).state;
+    expect(refusal(theirs, 1, { type: 'attack', unit: 'b1', target: 'leader0' }, content)).toBe('suppressed');
+  });
+
+  it('Anti-Tank Gun deals 3 damage to an enemy Tank and nothing else', () => {
+    expect(play('anti-tank-gun', 'b1', {}, { units: ['panzer-iii'] }).enemy.units).toEqual([]);
+    expect(() => play('anti-tank-gun', 'b1', {}, { units: [big] })).toThrow('refused');
+    expect(() => play('anti-tank-gun', 'a1', { units: ['panzer-iii'] })).toThrow('refused');
+  });
+
+  it('Field Officer gives your other units +1 Strength this turn', () => {
+    const { state } = play('field-officer', undefined, { units: ['rifle-squad'] }, { units: ['rifle-squad'] });
+    expect([statsOf(state, 0, 0).strength, statsOf(state, 0, 1).strength, statsOf(state, 1).strength]).toEqual([2, 3, 1]);
+    expect(statsOf(actWith(content, state, 0, { type: 'endTurn' }).state, 0, 0).strength).toBe(1);
+  });
+
+  it.each(['medium-bomber', 'stuka'])('%s deals 2 damage to an enemy unit', (card) => {
+    expect(play(card, 'b1', {}, { units: [big] }).enemy.units[0].damage).toBe(2);
+    expect(() => play(card, 'a1', { units: [big] })).toThrow('refused');
+  });
+
+  it('Lancaster Bomber deals 1 damage to all enemy units', () => {
+    const { you, enemy } = play('lancaster-bomber', undefined, { units: [big] }, { units: [big, 'motorcycle-scout', big] });
+    expect(enemy.units.map((u) => u.damage)).toEqual([1, 1]);
+    expect([you.units[0].damage, enemy.life]).toEqual([0, 30]);
+  });
+
+  it('HMS Warspite restores 4 life to your leader', () => {
+    expect(play('hms-warspite', undefined, { life: 20 }).you.life).toBe(24);
+  });
+
+  it('Panzergrenadiers have Blitz while you have a Tank', () => {
+    const { state } = play('panzergrenadiers', undefined, { units: ['armored-car'] });
+    expect(statsOf(state, 0, 1).keywords).toEqual(['blitz']);
+    expect(attack(state, 'u1', 'leader1').players[1].life).toBe(28);
+  });
+
+  it('Afrika Korps gives your other units +1 Strength', () => {
+    const { state } = play('afrika-korps', undefined, { units: ['armored-car'] }, { units: ['armored-car'] });
+    expect([statsOf(state, 0, 0).strength, statsOf(state, 0, 1).strength, statsOf(state, 1).strength]).toEqual([2, 4, 1]);
+  });
+
+  // What the units with nothing but keywords do in a fight. The defender is a Battleship, 7/8 with Bombard.
+  it.each([
+    ['field-gun', 3, 0],
+    ['cruiser', 5, 0],
+    ['battleship', 7, 0],
+    ['lancaster-bomber', 4, 0],
+    ['88-mm-gun', 4, 0],
+    ['heavy-tank', 6, 'gone'],
+    ['desert-rats', 4, 'gone'],
+  ])('%s attacks a Battleship: it takes %i and the attacker %s', (card, dealt, back) => {
+    const after = attack(table({ units: [card] }, { units: [big] }, content), 'a1', 'b1');
+    expect([after.players[1].units[0].damage, after.players[0].units[0]?.damage ?? 'gone']).toEqual([dealt, back]);
+  });
+
+  it.each([
+    ['medium-tank', 3],
+    ['matilda-ii', 3],
+    ['heavy-tank', 3],
+    ['tiger-i', 2],
+    ['entrenched-infantry', 0],
+  ])('%s takes %i when an Air Strike hits it', (card, taken) => {
+    const damage = play('air-strike', 'b1', {}, { units: [card] }).enemy.units[0]?.damage ?? 'gone';
+    expect(damage).toBe(taken >= (content.cards[card] as UnitCard).toughness ? 'gone' : taken);
+  });
+
+  it.each(['spitfire-squadron', '88-mm-gun'])('%s hits first when attacked', (card) => {
+    const after = attack(table({ units: ['light-tank'] }, { units: [card] }, content), 'a1', 'b1');
+    expect([after.players[0].units.length, after.players[1].units[0].damage]).toEqual([0, 0]);
+  });
+
+  it.each([['desert-rats', 2], ['tiger-i', 4]])('%s sends %i through to the leader past a Rifle Squad', (card, beyond) => {
+    expect(attack(table({ units: [card] }, { units: ['rifle-squad'] }, content), 'a1', 'b1').players[1].life).toBe(30 - beyond);
+  });
+
+  it('Commandos cannot be chosen until they attack', () => {
+    expect(() => play('air-strike', 'b1', {}, { units: ['commandos', big] })).toThrow('Concealed');
+  });
+
+  it.each(['home-guard', 'machine-gun-nest', 'destroyer', 'entrenched-infantry', 'matilda-ii', 'hms-warspite'])('%s must be attacked first', (card) => {
+    expect(refusal(table({ units: ['rifle-squad'] }, { units: [card] }, content), 0, { type: 'attack', unit: 'a1', target: 'leader1' }, content)).toBe('guarded');
+  });
+
+  it.each(['motorcycle-scout', 'fighter-patrol', 'light-tank', 'spitfire-squadron', 'armored-car', 'panzer-iii'])('%s attacks at once', (card) => {
+    expect(attack(play(card).state, 'u1', 'leader1').players[1].life).toBe(30 - (content.cards[card] as UnitCard).strength);
+  });
+});
+
+describe('each operation', () => {
+  it('costs what it says', () => {
+    for (const card of cards) {
+      if (card.kind !== 'operation' || card.id === 'reserve-crate') continue;
+      const start = attack(table({ hand: [card.id], units: [big, big], life: 20 }, { units: ['heavy-tank', big] }, content), 'a1', 'b2');
+      const command = legalCommands(viewFor(start, 0), content).find((c) => c.type === 'play')!;
+      expect(actWith(content, start, 0, command).state.players[0].supply, card.name).toBe(10 - card.cost);
+    }
   });
 
   it('Field Repairs restores 5 life to a unit or the leader', () => {
-    const { you, paid } = play('field-repairs', 'leader0', { life: 20 });
-    expect([you.life, paid]).toEqual([25, 1]);
-    expect(play('field-repairs', 'a1', { units: [{ card: 'destroyer', damage: 4 }] }).you.units[0].damage).toBe(0);
+    expect(play('field-repairs', 'leader0', { life: 20 }).you.life).toBe(25);
+    expect(play('field-repairs', 'a1', { units: [{ card: big, damage: 7 }] }).you.units[0].damage).toBe(2);
+  });
+
+  it('Forced March gives a friendly unit +4 Strength this turn', () => {
+    const { state } = play('forced-march', 'a1', { units: ['rifle-squad'] });
+    expect(attack(state, 'a1', 'leader1').players[1].life).toBe(25);
+    expect(statsOf(actWith(content, state, 0, { type: 'endTurn' }).state, 0).strength).toBe(1);
+  });
+
+  it('Fortify gives a friendly unit +1/+3 and Guard for good', () => {
+    const { state } = play('fortify', 'a1', { units: ['rifle-squad'] });
+    expect(statsOf(actWith(content, state, 0, { type: 'endTurn' }).state, 0)).toEqual({ strength: 2, toughness: 5, maxToughness: 5, keywords: ['guard'] });
+  });
+
+  it('Smoke Screen suppresses two random enemy units', () => {
+    const { enemy } = play('smoke-screen', undefined, {}, { units: [big, 'commandos', big] });
+    expect(enemy.units.filter((u) => u.suppressedOn === 10)).toHaveLength(2);
   });
 
   it('Air Strike deals 4 damage to a unit', () => {
-    const { enemy, paid } = play('air-strike', 'b1', {}, { units: ['destroyer'] });
-    expect([enemy.units[0].damage, paid]).toEqual([4, 3]);
+    expect(play('air-strike', 'b1', {}, { units: [big] }).enemy.units[0].damage).toBe(4);
+    expect(play('air-strike', 'a1', { units: [big] }).you.units[0].damage).toBe(4);
   });
 
   it('Requisition draws 2 cards', () => {
-    const { you, paid } = play('requisition');
-    expect([you.hand.length, paid]).toEqual([2, 3]);
+    expect(play('requisition').you.hand).toHaveLength(2);
   });
 
   it('Artillery Barrage deals 2 damage to all enemy units', () => {
-    const { you, enemy, paid } = play('artillery-barrage', undefined, { units: ['destroyer'] }, { units: ['destroyer', 'rifle-squad', 'destroyer'] });
+    const { you, enemy } = play('artillery-barrage', undefined, { units: [big] }, { units: [big, 'rifle-squad', big] });
     expect(enemy.units.map((u) => u.damage)).toEqual([2, 2]);
-    expect([you.units[0].damage, enemy.life, paid]).toEqual([0, 30, 4]);
+    expect([you.units[0].damage, enemy.life]).toEqual([0, 30]);
+  });
+
+  it('Direct Hit destroys an enemy unit, whatever protects it', () => {
+    expect(play('direct-hit', 'b1', {}, { units: ['entrenched-infantry'] }).enemy.units).toEqual([]);
+    expect(play('direct-hit', 'b1', {}, { units: [big] }).enemy.units).toEqual([]);
+  });
+
+  it('Operation Dynamo returns a friendly unit, and it costs 2 less', () => {
+    const { state, you } = play('operation-dynamo', 'a1', { units: [{ card: 'desert-rats', damage: 3 }] });
+    expect(you.units).toEqual([]);
+    const { players } = actWith(content, state, 0, { type: 'play', card: you.hand[0].id }).state;
+    expect([players[0].units[0].damage, players[0].supply]).toEqual([0, 10 - 2 - 2]);
+  });
+
+  it('Their Finest Hour gives your units +0/+2 and Guard', () => {
+    const { state } = play('their-finest-hour', undefined, { units: ['rifle-squad', 'commandos'] }, { units: ['rifle-squad'] });
+    expect(statsOf(state, 0, 0)).toEqual({ strength: 1, toughness: 4, maxToughness: 4, keywords: ['guard'] });
+    expect(statsOf(state, 0, 1)).toEqual({ strength: 2, toughness: 5, maxToughness: 5, keywords: ['concealed', 'guard'] });
+    expect(statsOf(state, 1).keywords).toEqual([]);
+  });
+
+  it('Bletchley Park draws 3 cards and restores 4 life to your leader', () => {
+    const { you } = play('bletchley-park', undefined, { life: 20 });
+    expect([you.hand.length, you.life]).toEqual([3, 24]);
+  });
+
+  it('Captured Fuel draws a card, or 2 if an enemy unit was destroyed this turn', () => {
+    expect(play('captured-fuel').you.hand).toHaveLength(1);
+    const { state } = play('air-strike', 'b1', { hand: ['captured-fuel'] }, { units: ['rifle-squad'] });
+    expect(actWith(content, state, 0, { type: 'play', card: 'h2' }).state.players[0].hand).toHaveLength(2);
+  });
+
+  it("Devil's Gardens deals 2 damage to an enemy unit and suppresses it", () => {
+    expect(play('devils-gardens', 'b1', {}, { units: [big] }).enemy.units[0]).toMatchObject({ damage: 2, suppressedOn: 10 });
+    expect(play('devils-gardens', 'b1', {}, { units: ['rifle-squad'] }).enemy.units).toEqual([]);
+  });
+
+  it('Relentless Advance lets a friendly unit that has attacked attack again', () => {
+    const once = attack(table({ hand: ['relentless-advance'], units: ['light-tank'] }, {}, content), 'a1', 'leader1');
+    const { state } = actWith(content, once, 0, { type: 'play', card: 'h1', target: 'a1' });
+    expect(attack(state, 'a1', 'leader1').players[1].life).toBe(24);
   });
 
   it('Reserve Crate gains 1 Supply', () => {
@@ -127,7 +330,7 @@ describe('each Directive', () => {
     let { state } = actWith(content, table({ units: ['rifle-squad'] }, {}, content), 0, { type: 'directive', target: 'a1' });
     expect(state.players[0].supply).toBe(8);
     state = actWith(content, state, 0, { type: 'endTurn' }).state;
-    expect(unitStats(state.players[0].units[0], content)).toEqual({ strength: 1, toughness: 3, maxToughness: 3, keywords: ['guard'] });
+    expect(statsOf(state, 0)).toEqual({ strength: 1, toughness: 3, maxToughness: 3, keywords: ['guard'] });
   });
 
   it('Flanking Strike gives a friendly unit +1 Strength and Blitz this turn', () => {
@@ -135,6 +338,6 @@ describe('each Directive', () => {
     const { state } = actWith(content, start, 1, { type: 'play', card: 'h1' }, { type: 'directive', target: 'u1' }, { type: 'attack', unit: 'u1', target: 'leader0' });
     expect(state.players[0].life).toBe(28);
     const later = actWith(content, state, 1, { type: 'endTurn' }).state;
-    expect(unitStats(later.players[1].units[0], content)).toMatchObject({ strength: 1, keywords: [] });
+    expect(statsOf(later, 1)).toMatchObject({ strength: 1, keywords: [] });
   });
 });

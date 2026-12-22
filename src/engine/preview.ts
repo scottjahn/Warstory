@@ -30,13 +30,19 @@ export interface Change {
   damage: number;
   restored: number;
   destroyed: boolean;
+  /** Dug In takes a hit for it. */
+  blocked: boolean;
+  suppressed: boolean;
 }
 
+/** Everything about the command that is certain. Where chance decides, the outcome stops there. */
 export interface Outcome {
   /** What happens to each unit and leader the command touches. */
   changes: Record<TargetId, Change>;
   /** The command wins the game at once. */
   wins: boolean;
+  /** More happens than is shown here, and chance decides what. */
+  random: boolean;
 }
 
 /** What a command would do, or null if it is not legal. */
@@ -44,11 +50,15 @@ export function preview(view: PlayerView, command: Command, content: Content): O
   const step = apply(imagine(view), view.seat, command, content);
   if ('error' in step) return null;
   const changes: Record<TargetId, Change> = {};
-  const change = (id: TargetId) => (changes[id] ??= { damage: 0, restored: 0, destroyed: false });
-  for (const event of step.events) {
+  const change = (id: TargetId) => (changes[id] ??= { damage: 0, restored: 0, destroyed: false, blocked: false, suppressed: false });
+  const chance = step.events.findIndex((e) => e.type === 'pickedAtRandom');
+  const certain = chance < 0 ? step.events : step.events.slice(0, chance);
+  for (const event of certain) {
     if (event.type === 'damaged') change(event.target).damage += event.amount;
     if (event.type === 'restored') change(event.target).restored += event.amount;
     if (event.type === 'unitDestroyed') change(event.unit).destroyed = true;
+    if (event.type === 'keywordLost' && event.keyword === 'dugIn') change(event.unit).blocked = true;
+    if (event.type === 'suppressed') change(event.unit).suppressed = true;
   }
-  return { changes, wins: step.state.result?.winner === view.seat };
+  return { changes, wins: certain.some((e) => e.type === 'gameOver' && e.result.winner === view.seat), random: chance >= 0 };
 }

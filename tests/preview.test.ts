@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { imagine, preview, viewFor } from '../src/engine';
+import { imagine, preview, viewFor, type Change } from '../src/engine';
 import { fixture, table } from './fixture';
 
 const see = (...sides: Parameters<typeof table>) => viewFor(table(...sides), 0);
 
+const change = (what: Partial<Change>): Change => ({ damage: 0, restored: 0, destroyed: false, blocked: false, suppressed: false, ...what });
+
 describe('a preview', () => {
   it('shows the damage each way, and who falls', () => {
     const outcome = preview(see({ units: ['grunt'] }, { units: ['giant'] }), { type: 'attack', unit: 'a1', target: 'b1' }, fixture);
-    expect(outcome).toEqual({ changes: { b1: { damage: 2, restored: 0, destroyed: false }, a1: { damage: 6, restored: 0, destroyed: true } }, wins: false });
+    expect(outcome).toEqual({ changes: { b1: change({ damage: 2 }), a1: change({ damage: 6, destroyed: true }) }, wins: false, random: false });
   });
 
   it('shows a winning blow', () => {
@@ -16,7 +18,21 @@ describe('a preview', () => {
 
   it('covers operations, and every unit they touch', () => {
     const outcome = preview(see({ hand: ['sweep'] }, { units: ['grunt', 'raider'] }), { type: 'play', card: 'h1' }, fixture);
-    expect(outcome?.changes).toEqual({ b1: { damage: 2, restored: 0, destroyed: false }, b2: { damage: 2, restored: 0, destroyed: true } });
+    expect(outcome?.changes).toEqual({ b1: change({ damage: 2 }), b2: change({ damage: 2, destroyed: true }) });
+  });
+
+  it('shows Dug In stopping a hit, Suppress, and a unit destroyed outright', () => {
+    const play = { type: 'play', card: 'h1' } as const;
+    expect(preview(see({ hand: ['strike'] }, { units: ['digger'] }), { ...play, target: 'b1' }, fixture)?.changes).toEqual({ b1: change({ blocked: true }) });
+    expect(preview(see({ hand: ['pin'] }, { units: ['grunt'] }), { ...play, target: 'b1' }, fixture)?.changes).toEqual({ b1: change({ suppressed: true }) });
+    expect(preview(see({ hand: ['demolish'] }, { units: ['grunt'] }), { ...play, target: 'b1' }, fixture)?.changes).toEqual({ b1: change({ destroyed: true }) });
+  });
+
+  it('never guesses what chance will pick', () => {
+    const play = { type: 'play', card: 'h1' } as const;
+    expect(preview(see({ hand: ['pin-two'] }, { units: ['grunt', 'grunt', 'grunt'] }), play, fixture)).toEqual({ changes: {}, wins: false, random: true });
+    // With only two to pick from there is nothing left to chance.
+    expect(preview(see({ hand: ['pin-two'] }, { units: ['grunt', 'grunt'] }), play, fixture)).toMatchObject({ changes: { b1: { suppressed: true }, b2: { suppressed: true } }, random: false });
   });
 
   it('is null for a command that is not legal', () => {
@@ -24,7 +40,7 @@ describe('a preview', () => {
   });
 
   it('works when it would draw a card nobody has seen', () => {
-    expect(preview(see({ hand: ['study'] }), { type: 'play', card: 'h1' }, fixture)).toEqual({ changes: {}, wins: false });
+    expect(preview(see({ hand: ['study'] }), { type: 'play', card: 'h1' }, fixture)).toEqual({ changes: {}, wins: false, random: false });
   });
 
   it('imagines a game that looks the same to the player', () => {

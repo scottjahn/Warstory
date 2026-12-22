@@ -24,7 +24,7 @@ describe('attacking a unit', () => {
   it('leaves damage in place on later turns', () => {
     let { state } = act(table({ units: ['grunt'] }, { units: ['wall'] }), 0, attack('a1', 'b1'), { type: 'endTurn' });
     state = act(state, 1, { type: 'endTurn' }).state;
-    expect(unitStats(state.players[1].units[0], fixture)).toMatchObject({ toughness: 2, maxToughness: 4 });
+    expect(unitStats(state.players[1].units[0], state.players[1].units, fixture)).toMatchObject({ toughness: 2, maxToughness: 4 });
     expect(act(state, 0, attack('a1', 'b1')).state.players[1].units).toEqual([]);
   });
 });

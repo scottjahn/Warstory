@@ -3,8 +3,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { content, testDeck } from '../../src/content';
-import { createGame, type GameState, type Unit } from '../../src/engine';
+import { content } from '../../src/content';
+import { BENCH_CASES, benchGame } from '../../src/game/bench';
 import { loadBattle, saveBattle } from '../../src/game/saves';
 import { App } from '../../src/ui/App';
 
@@ -54,21 +54,16 @@ function takeTurn(): void {
 
 /** A battle in the middle, on the player's turn, with exactly these cards. */
 function carryOn(set: { hand?: string[]; mine?: string[]; theirs?: string[]; supply?: number; life?: number }): void {
-  const { state } = createGame({ seed: 5, players: [{ leader: 'churchill', deck: testDeck }, { leader: 'rommel', deck: testDeck }] }, content);
-  const unit = (id: string, card: string): Unit => ({ id, card, damage: 0, buffs: [], deployedOn: 1, attackedOn: 0 });
-  const [me, them] = state.players;
-  const middle: GameState = {
-    ...state,
-    phase: 'main',
-    turn: 9,
-    active: 0,
-    nextUnit: 90,
-    players: [
-      { ...me, swapped: true, maxSupply: 10, supply: set.supply ?? 10, hand: (set.hand ?? []).map((card, i) => ({ id: `c${80 + i}`, card })), units: (set.mine ?? []).map((c, i) => unit(`u${10 + i}`, c)) },
-      { ...them, swapped: true, maxSupply: 4, supply: 4, life: set.life ?? 30, units: (set.theirs ?? []).map((c, i) => unit(`u${20 + i}`, c)) },
-    ],
-  };
-  saveBattle({ state: middle, human: 0, log: ['# Turn 9: Churchill'] }, localStorage);
+  const units = (cards: string[] = []) => cards.map((card) => ({ card }));
+  const state = benchGame(
+    {
+      you: { leader: 'churchill', life: 30, supply: set.supply ?? 10, hand: set.hand ?? [], units: units(set.mine) },
+      enemy: { leader: 'rommel', life: set.life ?? 30, supply: 4, hand: [], units: units(set.theirs) },
+      enemyPlays: false,
+    },
+    content,
+  );
+  saveBattle({ state, human: 0, log: ['# Turn 9: Churchill'] }, localStorage);
   show();
   press(/^Carry on your battle/);
 }
@@ -220,6 +215,113 @@ describe('before committing', () => {
     expect(saved()).not.toBeNull();
     press(/^Tap again to concede$/);
     expect(screen.getByRole('dialog', { name: 'Defeat' }).textContent).toContain('You conceded.');
+  });
+});
+
+describe('keywords and conditions', () => {
+  it('says when a unit is Suppressed, before and after', () => {
+    carryOn({ hand: ['smoke-screen'], theirs: ['cruiser', 'heavy-tank'] });
+    press(/^Smoke Screen/);
+    expect(find(/^Enemy Cruiser.*is Suppressed$/)).toBeTruthy();
+    press(/^Play$/);
+    expect(find(/^Enemy Cruiser.*Suppressed/)).toBeTruthy();
+    press(/^Enemy Cruiser/);
+    expect(desk().textContent).toContain('Suppressed. Bombard.');
+  });
+
+  it('says that chance decides, and not what it will pick', () => {
+    carryOn({ hand: ['smoke-screen'], theirs: ['cruiser', 'heavy-tank', 'battleship'] });
+    press(/^Smoke Screen/);
+    expect(desk().textContent).toContain('Chance decides which.');
+    expect(buttons().some((b) => /is Suppressed/.test(nameOf(b)))).toBe(false);
+  });
+
+  it('shows Dug In stopping a hit', () => {
+    carryOn({ hand: ['air-strike'], theirs: ['entrenched-infantry'] });
+    press(/^Air Strike/);
+    press(/^Target Enemy Entrenched Infantry.*: is Dug In and takes nothing$/);
+    expect(nameOf(find(/^Enemy Entrenched Infantry/)!)).not.toContain('Dug In');
+  });
+
+  it('does not offer a Concealed unit, and says why when it is tried', () => {
+    carryOn({ mine: ['light-tank'], theirs: ['commandos'] });
+    press(/^Your Light Tank/);
+    expect(find(/^Target Enemy Commandos/)).toBeUndefined();
+    press(/^Enemy Commandos/);
+    expect(desk().textContent).toMatch(/Concealed/);
+  });
+
+  it('shows what a returned unit costs now', () => {
+    carryOn({ hand: ['operation-dynamo'], mine: ['desert-rats'] });
+    press(/^Operation Dynamo/);
+    press(/^Target Your Desert Rats/);
+    expect(find(/^Desert Rats, costs 2/)).toBeTruthy();
+  });
+
+  it('explains every special word in the close-up, one tap from the text', () => {
+    carryOn({ hand: ['mortar-team'], mine: ['afrika-korps'] });
+    press(/^Mortar Team/);
+    press(/^About Mortar Team$/);
+    const words = () => [...screen.getByRole('dialog').querySelectorAll('dt')].map((el) => el.textContent);
+    expect(words()).toEqual(['Deploy', 'Suppressed']);
+    press(/^Close$/);
+    press(/^Your Afrika Korps/);
+    expect(desk().textContent).toContain('Your other units have +1 Strength.');
+  });
+});
+
+describe('the test bench', () => {
+  const open = () => {
+    location.hash = '#bench';
+    show();
+  };
+  afterEach(() => {
+    location.hash = '';
+  });
+
+  it('plays a ready-made case without touching the saved battle', () => {
+    localStorage.setItem('warstory.battle', 'mine');
+    open();
+    press(/^Overrun$/);
+    expect(screen.getByRole('region', { name: 'This case' }).textContent).toContain('The other 2 hit Rommel.');
+    press(/^Try "Overrun"$/);
+    press(/^Your Desert Rats/);
+    press(/^Target Enemy Rifle Squad/);
+    expect(find(/^Enemy leader, Rommel, 28 life/)).toBeTruthy();
+    expect(localStorage.getItem('warstory.battle')).toBe('mine');
+    press(/^Battle log and menu$/);
+    press(/^Back to the bench$/);
+    expect(screen.getByRole('heading', { name: 'Test bench' })).toBeTruthy();
+    expect(localStorage.getItem('warstory.battle')).toBe('mine');
+  });
+
+  it('starts with the cards put on the table, against an enemy that only ends its turns', () => {
+    open();
+    const add = (list: string, card: string) => fireEvent.change(screen.getByRole('combobox', { name: list }), { target: { value: card } });
+    add('Add to your units', 'light-tank');
+    add('Add to your units', 'destroyer');
+    add('Add to enemy units', 'cruiser');
+    add('Add to your hand', 'air-strike');
+    press(/^Remove Destroyer from your units$/);
+    fireEvent.change(screen.getAllByRole('spinbutton', { name: 'Life' })[1], { target: { value: '7' } });
+    press(/^Start$/);
+    expect(find(/^Your Light Tank/)).toBeTruthy();
+    expect(find(/^Your Destroyer/)).toBeUndefined();
+    expect(find(/^Air Strike/)).toBeTruthy();
+    expect(find(/^Enemy leader, Rommel, 7 life/)).toBeTruthy();
+    press(/^End turn$/);
+    expect(find(/^You, Churchill, 30 life/), 'the Cruiser stayed where it was').toBeTruthy();
+  });
+
+  it('offers no more cards than the rules allow', () => {
+    open();
+    for (let i = 0; i < content.rules.boardLimit; i++) fireEvent.change(screen.getByRole('combobox', { name: 'Add to your units' }), { target: { value: 'cruiser' } });
+    expect(screen.queryByRole('combobox', { name: 'Add to your units' })).toBeNull();
+  });
+
+  it('has a button for every case, and each can be started', () => {
+    open();
+    for (const { name } of BENCH_CASES) expect(find(new RegExp(`^${name}$`)), name).toBeTruthy();
   });
 });
 

@@ -1,37 +1,52 @@
 /** How cards and units look. Nothing here knows the rules; it shows the numbers the engine gives. */
 import { content } from '../../content';
 import { KEYWORDS } from '../../content/keywords';
-import { unitCard, unitStats, type Card, type GameEvent, type Outcome, type TargetId, type Unit } from '../../engine';
+import { isSuppressed, unitCard, unitStats, type Card, type GameEvent, type Keyword, type Outcome, type TargetId, type Unit } from '../../engine';
 import { ICONS, KEYWORD_ICONS, TYPE_ICONS } from '../icons';
 
 const TYPE_NAMES = { infantry: 'Infantry', tank: 'Tank', artillery: 'Artillery', air: 'Air', naval: 'Naval' };
 
 /** Where the long words in card names may break on a narrow card. Browsers do not hyphenate capitalised words. */
-const BREAKS = ['Ma-chine', 'Motor-cycle', 'Engi-neers', 'Quarter-master', 'Artil-lery', 'Requi-sition', 'Infan-try', 'De-stroyer', 'Vet-eran'];
+const BREAKS = ['Ma-chine', 'Motor-cycle', 'Engi-neers', 'Quar-ter-master', 'Artil-lery', 'Requi-sition', 'Infan-try', 'De-stroyer', 'Vet-eran', 'Panzer-grena-diers', 'Entren-ched', 'Battle-ship', 'Com-mandos', 'Relent-less', 'Ad-vance', 'Re-serve', 'Arm-ored', 'Gar-dens', 'War-spite', 'Bletch-ley', 'Lan-caster', 'Squad-ron', 'Oper-ation', 'Cap-tured', 'Bar-rage'];
 
 /** A card's name on a small card. A word moves to the next line whole, and only breaks when it is wider than the card. */
 const BreakableName = ({ name }: { name: string }) => (
   <span className="name">
-    {BREAKS.reduce((text, word) => text.replace(word.replace('-', ''), word.replace('-', '\u00ad')), name)
+    {BREAKS.reduce((text, word) => text.replace(word.replaceAll('-', ''), word.replaceAll('-', '\u00ad')), name)
       .split(' ')
       .flatMap((word, i) => [i > 0 ? ' ' : '', <span key={i}>{word}</span>])}
   </span>
 );
 
-export const typeName = (card: Card): string => (card.kind === 'unit' ? TYPE_NAMES[card.type] : 'Operation');
+export const typeName = (card: Card): string => `${card.elite ? 'Elite ' : ''}${card.kind === 'unit' ? TYPE_NAMES[card.type] : 'Operation'}`;
 const typeIcon = (card: Card) => TYPE_ICONS[card.kind === 'unit' ? card.type : 'operation'];
 
+const named = (keywords: Keyword[]): string[] => keywords.map((k) => `${KEYWORDS[k].name}.`);
+
 /** What a card does, keywords first, in one line. */
-export function cardText(card: Card): string {
-  const keywords = card.kind === 'unit' ? card.keywords.map((k) => `${KEYWORDS[k].name}.`) : [];
-  return [...keywords, card.text].filter(Boolean).join(' ');
+export const cardText = (card: Card): string => [...named(card.kind === 'unit' ? card.keywords : []), card.text].filter(Boolean).join(' ');
+
+/** The same with room to spare: a keyword with nothing else beside it is explained at once. */
+export function cardSummary(card: Card): string {
+  const alone = card.kind === 'unit' && card.text === '' && card.keywords.length === 1 ? KEYWORDS[card.keywords[0]] : null;
+  return alone ? `${alone.name}: ${alone.text}` : cardText(card);
+}
+
+/** What a unit in play does now. Its Deploy effect is over, so that is left out. */
+export function unitSummary(unit: Unit, row: Unit[], turn: number): string {
+  const card = unitCard(unit, content);
+  const { keywords } = unitStats(unit, row, content);
+  const ongoing = card.lastStand || card.endOfTurn || card.aura ? card.text : '';
+  const suppressed = isSuppressed(unit, turn);
+  if (keywords.length === 1 && !ongoing && !suppressed) return `${KEYWORDS[keywords[0]].name}: ${KEYWORDS[keywords[0]].text}`;
+  return [...(suppressed ? ['Suppressed.'] : []), ...named(keywords), ongoing].filter(Boolean).join(' ') || 'No special rules.';
 }
 
 /** A card with room for its text: opening cards and close-ups. */
-export function FullCard({ card }: { card: Card }) {
+export function FullCard({ card, cost = card.cost }: { card: Card; cost?: number }) {
   return (
     <span className="full-card">
-      <span className="cost">{card.cost}</span>
+      <span className={`cost${cost < card.cost ? ' cheaper' : ''}`}>{cost}</span>
       <span className="art">{typeIcon(card)}</span>
       <span className="name">{card.name}</span>
       <span className="type">{typeName(card)}</span>
@@ -49,25 +64,27 @@ export function FullCard({ card }: { card: Card }) {
 interface HandCardProps {
   id: string;
   card: Card;
+  /** What it costs now. */
+  cost: number;
   playable: boolean;
   selected: boolean;
   isNew: boolean;
   onTap: () => void;
 }
 
-export function HandCard({ id, card, playable, selected, isNew, onTap }: HandCardProps) {
+export function HandCard({ id, card, cost, playable, selected, isNew, onTap }: HandCardProps) {
   const stats = card.kind === 'unit' ? `, ${card.strength} Strength, ${card.toughness} Toughness` : '';
   return (
     <button
       type="button"
       className={['hand-card', playable && 'usable', selected && 'selected', isNew && 'new'].filter(Boolean).join(' ')}
-      aria-label={`${card.name}, costs ${card.cost}${stats}${playable ? ', can be played' : ''}`}
+      aria-label={`${card.name}, costs ${cost}${stats}${playable ? ', can be played' : ''}`}
       aria-pressed={selected}
       data-source={`card:${id}`}
       data-look={`card:${id}`}
       onClick={onTap}
     >
-      <span className="cost">{card.cost}</span>
+      <span className={`cost${cost < card.cost ? ' cheaper' : ''}`}>{cost}</span>
       <span className="art">{typeIcon(card)}</span>
       <BreakableName name={card.name} />
       {card.kind === 'unit' && (
@@ -84,6 +101,7 @@ export function HandCard({ id, card, playable, selected, isNew, onTap }: HandCar
 export function Hits({ id, events, frame }: { id: TargetId; events: GameEvent[]; frame: number }) {
   return events.map((e, i) => {
     if (e.type === 'damaged' && e.target === id) return <span key={`${frame}-${i}`} className="hit hurt">{`−${e.amount}`}</span>;
+    if (e.type === 'keywordLost' && e.keyword === 'dugIn' && e.unit === id) return <span key={`${frame}-${i}`} className="hit blocked">{KEYWORD_ICONS.dugIn}0</span>;
     if (e.type === 'restored' && e.target === id) return <span key={`${frame}-${i}`} className="hit healed">{`+${e.amount}`}</span>;
     return null;
   });
@@ -95,16 +113,18 @@ export function Forecast({ outcome, target, attacker }: { outcome: Outcome; targ
   const back = attacker ? outcome.changes[attacker] : undefined;
   return (
     <span className="forecast">
-      {there && there.damage > 0 && (
+      {there && (there.damage > 0 || there.blocked || there.destroyed || there.suppressed) && (
         <span className="dealt">
-          {`−${there.damage}`}
+          {there.blocked && KEYWORD_ICONS.dugIn}
+          {there.damage > 0 ? `−${there.damage}` : there.blocked && '0'}
           {(there.destroyed || outcome.wins) && ICONS.destroyed}
+          {there.suppressed && !there.destroyed && ICONS.suppressed}
         </span>
       )}
       {there && there.restored > 0 && <span className="gained">{`+${there.restored}`}</span>}
       {back && (
         <span className="returned">
-          {`you −${back.damage}`}
+          {`you ${back.damage > 0 ? '−' : ''}${back.damage}`}
           {back.destroyed && ICONS.destroyed}
         </span>
       )}
@@ -116,7 +136,9 @@ function forecastText(outcome: Outcome, target: TargetId, attacker: string | nul
   const there = outcome.changes[target];
   const back = attacker ? outcome.changes[attacker] : undefined;
   return [
-    there?.damage ? `takes ${there.damage}${there.destroyed ? ' and is destroyed' : ''}` : '',
+    there?.damage ? `takes ${there.damage}${there.destroyed ? ' and is destroyed' : ''}` : there?.destroyed ? 'is destroyed' : '',
+    there?.blocked && !there.damage ? 'is Dug In and takes nothing' : '',
+    there?.suppressed && !there.destroyed ? 'is Suppressed' : '',
     there?.restored ? `is restored by ${there.restored}` : '',
     back ? `your unit takes ${back.damage}${back.destroyed ? ' and is destroyed' : ''}` : '',
     outcome.wins ? 'wins the game' : '',
@@ -131,6 +153,9 @@ export function targetLabel(name: string, aimed: boolean, outcome: Outcome | und
 
 interface UnitTileProps {
   unit: Unit;
+  /** Every unit on its side, itself included. */
+  row: Unit[];
+  turn: number;
   mine: boolean;
   /** Can attack now. */
   usable: boolean;
@@ -147,14 +172,16 @@ interface UnitTileProps {
   onTap: () => void;
 }
 
-export function UnitTile({ unit, mine, usable, selected, aimed, outcome, attacker, marked, events, frame, onTap }: UnitTileProps) {
+export function UnitTile({ unit, row, turn, mine, usable, selected, aimed, outcome, attacker, marked, events, frame, onTap }: UnitTileProps) {
   const card = unitCard(unit, content);
-  const { strength, toughness, maxToughness, keywords } = unitStats(unit, content);
+  const { strength, toughness, maxToughness, keywords } = unitStats(unit, row, content);
+  const suppressed = isSuppressed(unit, turn);
   const happening = events.flatMap((e) => {
     if (e.type === 'unitDestroyed' && e.unit === unit.id) return ['falling'];
     if (e.type === 'unitDeployed' && e.unit === unit.id) return ['arriving'];
-    if (e.type === 'buffed' && e.unit === unit.id) return ['buffed'];
-    if (e.type === 'damaged' && e.target === unit.id) return ['shaken'];
+    if (e.type === 'returned' && e.unit === unit.id) return ['leaving'];
+    if ((e.type === 'buffed' || e.type === 'readied' || e.type === 'ambushed') && e.unit === unit.id) return ['buffed'];
+    if ((e.type === 'damaged' && e.target === unit.id) || ((e.type === 'suppressed' || e.type === 'keywordLost') && e.unit === unit.id)) return ['shaken'];
     return [];
   });
   const label = [
@@ -162,9 +189,10 @@ export function UnitTile({ unit, mine, usable, selected, aimed, outcome, attacke
     `${strength} Strength`,
     `${toughness}${toughness < maxToughness ? ` of ${maxToughness}` : ''} Toughness`,
     ...keywords.map((k) => KEYWORDS[k].name),
+    ...(suppressed ? ['Suppressed'] : []),
     ...(usable ? ['ready to attack'] : []),
   ].join(', ');
-  const classes = ['unit', mine ? 'mine' : 'theirs', usable && 'usable', selected && 'selected', aimed && 'aim', marked && 'marked', keywords.includes('guard') && 'guard', ...happening];
+  const classes = ['unit', mine ? 'mine' : 'theirs', usable && 'usable', selected && 'selected', aimed && 'aim', marked && 'marked', keywords.includes('guard') && 'guard', keywords.includes('concealed') && 'concealed', suppressed && 'suppressed', ...happening];
   return (
     <button
       type="button"
@@ -177,7 +205,11 @@ export function UnitTile({ unit, mine, usable, selected, aimed, outcome, attacke
       {...(mine ? { 'data-source': `unit:${unit.id}` } : {})}
       onClick={onTap}
     >
-      <span className="keywords">{keywords.map((k) => <i key={k}>{KEYWORD_ICONS[k]}</i>)}</span>
+      <span className="keywords">
+        {keywords.map((k) => <i key={k}>{KEYWORD_ICONS[k]}</i>)}
+        {(card.lastStand || card.endOfTurn || card.aura) && <i>{ICONS.special}</i>}
+      </span>
+      {suppressed && <span className="pinned">{ICONS.suppressed}</span>}
       <span className="art">{typeIcon(card)}</span>
       <BreakableName name={card.name} />
       <span className={`strength${strength > card.strength ? ' raised' : ''}`}>{strength}</span>

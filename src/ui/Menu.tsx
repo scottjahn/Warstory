@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { version } from '../../package.json';
-import { content } from '../content';
+import { content, starterDecks } from '../content';
 import type { SavedBattle } from '../game/saves';
 import { NATION_MARKS } from './icons';
 import { install, takeUpdate, useInstall } from './install';
@@ -66,6 +66,8 @@ export function Menu({ saved, onContinue, onStart }: Props) {
         {pick('You lead', you, chooseYou)}
         <p className="directive-text">
           <b>{directive.name}</b> {directive.text}
+          <br />
+          <b>Deck</b> {starterDecks[you].name}
         </p>
         {pick('Against', opponent, setOpponent)}
         <button type="submit" className={saved ? '' : 'primary'}>
@@ -75,6 +77,7 @@ export function Menu({ saved, onContinue, onStart }: Props) {
       </form>
       <footer>
         <span>{`Version ${version}`}</span>
+        <a href="#bench">Test bench</a>
         {device.install && (
           <button type="button" onClick={install}>
             Install on this device

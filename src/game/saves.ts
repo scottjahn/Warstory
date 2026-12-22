@@ -37,6 +37,17 @@ export function clearBattle(storage: Storage | null): void {
   }
 }
 
+/** Version 0.2 knew fewer rules. A battle saved by it goes on with nothing Suppressed and no keyword lost. */
+function fillIn(state: GameState): void {
+  for (const player of state.players) {
+    player.lostUnitOn ??= 0;
+    for (const unit of player.units) {
+      unit.suppressedOn ??= 0;
+      unit.lost ??= [];
+    }
+  }
+}
+
 /** The saved battle, or null if there is none or this version of the game cannot carry it on. */
 export function loadBattle(content: Content, storage: Storage | null): SavedBattle | null {
   try {
@@ -45,6 +56,7 @@ export function loadBattle(content: Content, storage: Storage | null): SavedBatt
     const saved = JSON.parse(text) as SavedBattle;
     const { state, human, log } = saved;
     if (state.rules !== content.rules.version || state.phase === 'over' || !Array.isArray(log) || (human !== 0 && human !== 1)) return null;
+    fillIn(state);
     // A card or leader that no longer exists makes the game impossible to carry on.
     for (const player of state.players) {
       if (![...player.deck, ...player.hand.map((c) => c.card)].every((id) => content.cards[id])) return null;

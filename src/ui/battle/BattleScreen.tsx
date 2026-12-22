@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { content } from '../../content';
-import { KEYWORDS } from '../../content/keywords';
-import { attackBar, leaderTarget, legalCommands, otherSeat, preview, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
+import { attackBar, costOf, leaderTarget, legalCommands, otherSeat, preview, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
 import type { Battle } from '../../game/battle';
 import { ICONS, NATION_MARKS } from '../icons';
-import { cardText, Forecast, HandCard, Hits, targetLabel, typeName, UnitTile } from './cards';
+import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
 import { CloseUp, type Look } from './CloseUp';
 import { Dialog } from './Dialog';
 import { LogLines, LogSheet } from './Log';
@@ -43,9 +42,11 @@ interface Props {
   battle: Battle;
   onLeave: () => void;
   onAgain: () => void;
+  /** Where leaving goes, for a battle that is not saved. */
+  exit?: string;
 }
 
-export function BattleScreen({ battle, onLeave, onAgain }: Props) {
+export function BattleScreen({ battle, onLeave, onAgain, exit }: Props) {
   const { view, events, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
   const [selection, setSelection] = useState<Selection>(null);
   /** One of the player's own units, about to be hit by their own card if they tap it again. */
@@ -114,8 +115,11 @@ export function BattleScreen({ battle, onLeave, onAgain }: Props) {
     const [kind, id] = what.split(':');
     const unit = [...you.units, ...opponent.units].find((u) => u.id === id);
     if (kind === 'leader') setLook({ leader: id });
-    else if (unit) setLook({ card: unitCard(unit, content), unit });
-    else if (kind === 'card') setLook({ card: content.cards[you.hand.find((c) => c.id === id)!.card] });
+    else if (unit) setLook({ card: unitCard(unit, content), unit, row: you.units.includes(unit) ? you.units : opponent.units, turn: view.turn });
+    else {
+      const held = you.hand.find((c) => c.id === id);
+      if (held) setLook({ card: content.cards[held.card], cost: costOf(held, content) });
+    }
   }
 
   const { drag, handlers } = useGestures({
@@ -135,6 +139,8 @@ export function BattleScreen({ battle, onLeave, onAgain }: Props) {
         <UnitTile
           key={unit.id}
           unit={unit}
+          row={units}
+          turn={view.turn}
           mine={mine}
           usable={mine && myTurn && !attackBar(unit, view, content)}
           selected={selection !== null && 'id' in selection && selection.id === unit.id}
@@ -224,7 +230,7 @@ export function BattleScreen({ battle, onLeave, onAgain }: Props) {
       {bar(false)}
       {row(opponent.units, false)}
       <section className="desk" aria-label="Orders">
-        <Desk view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} onPlay={() => plain && act(plain)} />
+        <Desk view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} random={expected?.random ?? false} onPlay={() => plain && act(plain)} onLook={lookAt} />
         {over ? (
           <button type="button" className="end-turn" onClick={() => setResultSeen(false)}>
             Show result
@@ -238,11 +244,12 @@ export function BattleScreen({ battle, onLeave, onAgain }: Props) {
       {row(you.units, true)}
       {bar(true)}
       <div className="hand" role="group" aria-label="Your hand">
-        {you.hand.map(({ id, card }) => (
+        {you.hand.map(({ id, card, ...rest }) => (
           <HandCard
             key={id}
             id={id}
             card={content.cards[card]}
+            cost={costOf({ id, card, ...rest }, content)}
             playable={commandsFor(`card:${id}`, commands).length > 0}
             selected={selection?.kind === 'card' && selection.id === id}
             isNew={drawn.includes(id)}
@@ -270,9 +277,10 @@ export function BattleScreen({ battle, onLeave, onAgain }: Props) {
             act({ type: 'concede' });
           }}
           onLeave={onLeave}
+          exit={exit}
         />
       )}
-      {over && !resultSeen && sheet === null && <ResultDialog view={view} onAgain={onAgain} onLeave={onLeave} onLook={() => setResultSeen(true)} />}
+      {over && !resultSeen && sheet === null && <ResultDialog view={view} onAgain={onAgain} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
     </div>
   );
 }
@@ -285,21 +293,40 @@ interface DeskProps {
   aims: number;
   plain: Command | undefined;
   friendlyFire: boolean;
+  /** Chance decides what the selected card reaches. */
+  random: boolean;
   onPlay: () => void;
+  onLook: (what: string) => void;
 }
 
 /** The strip between the two rows: what is happening, or what the player has picked up and can do with it. */
-function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, onPlay }: DeskProps) {
-  const note = (title: ReactNode, text: ReactNode, extra: { hint?: string; big?: boolean; action?: ReactNode } = {}) => (
-    <div className={`note${extra.big ? ' big' : ''}`}>
-      <div>
-        <h2>{title}</h2>
-        {text && <p>{text}</p>}
-        {extra.hint && <p className="hint">{extra.hint}</p>}
+function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, random, onPlay, onLook }: DeskProps) {
+  /** `about` makes the text a button that opens the close-up, where every special word is explained. */
+  const note = (title: ReactNode, text: ReactNode, extra: { hint?: string; big?: boolean; action?: ReactNode; about?: { name: string; what: string } } = {}) => {
+    const words = (
+      <>
+        <span className="title">
+          {title}
+          {extra.about && <i className="more" aria-hidden="true">?</i>}
+        </span>
+        {text && <span id="desk-text">{text}</span>}
+        {extra.hint && <span className="hint">{extra.hint}</span>}
+      </>
+    );
+    const { about } = extra;
+    return (
+      <div className={`note${extra.big ? ' big' : ''}`}>
+        {about ? (
+          <button type="button" className="words" aria-label={`About ${about.name}`} aria-describedby="desk-text" onClick={() => onLook(about.what)}>
+            {words}
+          </button>
+        ) : (
+          <div className="words">{words}</div>
+        )}
+        {extra.action}
       </div>
-      {extra.action}
-    </div>
-  );
+    );
+  };
   const cardTitle = (card: Card, now?: { strength: number; toughness: number }) => (
     <>
       {card.name} <small>{[typeName(card), card.kind === 'unit' ? `${(now ?? card).strength}/${(now ?? card).toughness}` : ''].filter(Boolean).join(' ')}</small>
@@ -330,8 +357,9 @@ function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, onPl
       const card = content.cards[held.card];
       const refused = myTurn && !plain && aims === 0 ? validate(view, { type: 'play', card: held.id }, content)?.message : undefined;
       const skipping = plain && aims > 0;
-      return note(cardTitle(card), cardText(card), {
-        hint: refused ?? (friendlyFire ? 'That is your own unit. Tap it again to go ahead.' : aims > 0 ? 'Choose a target.' : undefined),
+      return note(cardTitle(card), cardSummary(card), {
+        about: { name: card.name, what: `card:${held.id}` },
+        hint: refused ?? (friendlyFire ? 'That is your own unit. Tap it again to go ahead.' : aims > 0 ? 'Choose a target.' : random ? 'Chance decides which.' : undefined),
         action: plain && (
           <button type="button" className="primary play" onClick={onPlay}>
             {skipping ? 'No target' : 'Play'}
@@ -345,10 +373,9 @@ function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, onPl
     const unit = side.units.find((u) => u.id === selection.id);
     if (unit) {
       const card = unitCard(unit, content);
-      const stats = unitStats(unit, content);
-      const keywords = stats.keywords.map((k) => `${KEYWORDS[k].name}: ${KEYWORDS[k].text}`).join(' ');
+      const stats = unitStats(unit, side.units, content);
       const hint = selection.kind === 'enemy' ? undefined : aims > 0 ? 'Choose what to attack.' : myTurn ? attackBar(unit, view, content)?.message : undefined;
-      return note(cardTitle(card, stats), keywords || card.text || 'No special rules.', { hint });
+      return note(cardTitle(card, stats), unitSummary(unit, side.units, view.turn), { hint, about: { name: card.name, what: `unit:${unit.id}` } });
     }
   }
   if (selection?.kind === 'directive' || selection?.kind === 'leader') {
@@ -385,7 +412,7 @@ function DragLine({ drag, card, aiming }: { drag: { from: { x: number; y: number
   );
 }
 
-function ResultDialog({ view, onAgain, onLeave, onLook }: { view: PlayerView; onAgain: () => void; onLeave: () => void; onLook: () => void }) {
+function ResultDialog({ view, onAgain, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; onAgain: () => void; onLeave: () => void; exit?: string; onLook: () => void }) {
   const { winner, reason } = view.result!;
   const won = winner === view.seat;
   const [title, text] =
@@ -401,7 +428,7 @@ function ResultDialog({ view, onAgain, onLeave, onLook }: { view: PlayerView; on
       <p>{`${view.turn} turns between you.`}</p>
       <button type="button" className="primary" onClick={onAgain}>Play again</button>
       <button type="button" onClick={onLook}>Look at the board</button>
-      <button type="button" onClick={onLeave}>Main menu</button>
+      <button type="button" onClick={onLeave}>{exit}</button>
     </Dialog>
   );
 }

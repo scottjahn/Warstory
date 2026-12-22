@@ -98,9 +98,9 @@ describe('restoring', () => {
 describe('buffs', () => {
   it('for this turn end with the turn', () => {
     const { state } = act(table({ hand: ['brace'], units: ['grunt'] }), 0, play('a1'));
-    expect(unitStats(state.players[0].units[0], fixture)).toMatchObject({ strength: 3, toughness: 5, maxToughness: 5 });
+    expect(unitStats(state.players[0].units[0], state.players[0].units, fixture)).toMatchObject({ strength: 3, toughness: 5, maxToughness: 5 });
     const later = act(state, 0, { type: 'endTurn' }).state;
-    expect(unitStats(later.players[0].units[0], fixture)).toMatchObject({ strength: 2, toughness: 3, maxToughness: 3 });
+    expect(unitStats(later.players[0].units[0], later.players[0].units, fixture)).toMatchObject({ strength: 2, toughness: 3, maxToughness: 3 });
   });
 
   it('can leave a damaged unit destroyed when they end', () => {

@@ -1,5 +1,5 @@
 import { KEYWORDS } from '../content/keywords';
-import { leaderTarget, otherSeat, unitStats, type Content, type GameEvent, type GameState, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
+import { isSuppressed, leaderTarget, otherSeat, unitStats, type Content, type GameEvent, type GameState, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
 
 /** The part of a game the log needs. A GameState fits as it is; `sidesOf` makes one from a view. */
 export interface Sides {
@@ -19,9 +19,9 @@ export function sideName(state: Sides, seat: Seat, content: Content): string {
   return state.players[0].leader === state.players[1].leader ? `${name} ${seat + 1}` : name;
 }
 
-function describeUnit(unit: Unit, content: Content): string {
-  const { strength, toughness, keywords } = unitStats(unit, content);
-  return [`${content.cards[unit.card].name} ${strength}/${toughness}`, ...keywords.map((k) => KEYWORDS[k].name)].join(' ');
+function describeUnit(unit: Unit, row: Unit[], turn: number, content: Content): string {
+  const { strength, toughness, keywords } = unitStats(unit, row, content);
+  return [`${content.cards[unit.card].name} ${strength}/${toughness}`, ...keywords.map((k) => KEYWORDS[k].name), ...(isSuppressed(unit, turn) ? ['Suppressed'] : [])].join(' ');
 }
 
 /**
@@ -78,6 +78,18 @@ export function describeEvents(events: GameEvent[], before: Sides, after: Sides,
         ].join(' and ');
         return [`  ${target(e.unit)} gets ${gains}${e.lasts === 'thisTurn' ? ' this turn' : ''}.`];
       }
+      case 'ambushed':
+        return [`  ${target(e.unit)} strikes first.`];
+      case 'keywordLost':
+        return [e.keyword === 'dugIn' ? `  ${target(e.unit)} is Dug In and takes no damage.` : `  ${target(e.unit)} is no longer ${KEYWORDS[e.keyword].name}.`];
+      case 'suppressed':
+        return [`  ${target(e.unit)} is Suppressed.`];
+      case 'readied':
+        return [`  ${target(e.unit)} can attack again.`];
+      case 'returned':
+        return [`  ${target(e.unit)} returns to ${e.full ? 'a full hand and is discarded' : 'hand'}.`];
+      case 'pickedAtRandom':
+        return [`  Chance picks ${e.targets.map(target).join(' and ')}.`];
       case 'supplyGained':
         return [`  ${side(e.seat)} gains ${e.amount} Supply.`];
       case 'unitDestroyed':
@@ -96,7 +108,7 @@ export function describeBoard(state: GameState, content: Content): string[] {
   const width = Math.max(...SEATS.map((seat) => sideName(state, seat, content).length));
   return SEATS.map((seat) => {
     const p = state.players[seat];
-    const units = p.units.map((u) => describeUnit(u, content)).join(', ') || 'no units';
+    const units = p.units.map((u) => describeUnit(u, p.units, state.turn, content)).join(', ') || 'no units';
     return `${sideName(state, seat, content).padEnd(width)}  life ${String(p.life).padStart(2)}  hand ${p.hand.length}  deck ${String(p.deck.length).padStart(2)}  | ${units}`;
   });
 }

@@ -92,7 +92,7 @@ eventsFor(events, seat): GameEvent[]        // the same, for what just happened
    Animations, the battle log and online play all run on them.
 6. **The screens do no rules maths.** They show what `view`, `legalCommands` and `preview` return.
 7. **A preview never knows more than the player.** It runs the command on a game made up from the view, in which every
-   hidden card is unknown.
+   hidden card is unknown. Where chance decides, it stops and says so.
 
 ### Cards are data
 
@@ -100,15 +100,20 @@ A card is a row of JSON, and its effect is built from a short list of actions. E
 
 ```json
 {
-  "id": "stuka", "name": "Stuka", "leader": "rommel", "cost": 4,
+  "id": "stuka", "name": "Stuka", "pool": "rommel", "cost": 4,
   "kind": "unit", "type": "air", "strength": 3, "toughness": 3, "keywords": [],
   "text": "Deploy: Deal 2 damage to an enemy unit.",
   "deploy": { "target": "enemyUnit", "effects": [{ "do": "damage", "amount": 2, "to": "target" }] }
 }
 ```
 
-`target` is what the player chooses, once per card. Each effect then acts on `"target"` or on everything in a group, such
-as `{ "all": "enemyUnit" }`.
+`target` is what the player chooses, once per card, and `only` narrows it: `{ "type": "tank" }` or `{ "hasAttacked": true }`.
+Each effect then says whom it reaches: `"target"`, `"self"`, `"yourLeader"`, everything in a group (`{ "all": "enemyUnit" }`),
+the others (`{ "others": "friendlyUnit" }`) or some at random (`{ "random": "enemyUnit", "count": 2 }`). An effect with `if`
+happens only when that is true.
+
+An always-on effect (`aura`) is worked out from the row each time a unit's numbers are asked for. Nothing has to be added
+or taken away when units come and go.
 
 | Part | Options needed for the first 88 cards |
 | --- | --- |
@@ -119,7 +124,7 @@ as `{ "all": "enemyUnit" }`.
 | **If** | you have a type in play; an enemy unit was destroyed this turn; the target is a type |
 
 New cards made from these parts need no code. A new part needs a test. The content checker rejects unknown keywords,
-missing cards, illegal starter decks and card text that has no matching effect.
+missing cards, illegal starter decks, card text that has no matching effect, and effects the text does not mention.
 
 ### Hidden information
 

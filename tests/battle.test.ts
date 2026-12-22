@@ -1,17 +1,15 @@
 /** The battle session: playback, the computer's turns, saving and carrying on. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { simpleCommand } from '../src/ai/simplePlayer';
-import { content, testDeck } from '../src/content';
-import { eventsFor, legalCommands, viewFor, type PlayerSetup, type Seat } from '../src/engine';
+import { content } from '../src/content';
+import { eventsFor, freshUnit, legalCommands, viewFor, type PlayerSetup, type Seat } from '../src/engine';
 import { newBattle, openBattle, type Battle, type BattleOptions } from '../src/game/battle';
 import { applyEvent, framesFor } from '../src/game/playback';
-import { loadBattle, saveBattle, type Storage } from '../src/game/saves';
+import { loadBattle, saveBattle, type SavedBattle, type Storage } from '../src/game/saves';
+import { playersFor, starter } from '../src/runner/decks';
 import { runGame } from '../src/runner/runGame';
 
-const players: [PlayerSetup, PlayerSetup] = [
-  { leader: 'churchill', deck: testDeck },
-  { leader: 'rommel', deck: testDeck },
-];
+const players: [PlayerSetup, PlayerSetup] = [starter('churchill'), starter('rommel')];
 
 function memory(): Storage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -32,10 +30,10 @@ function playOn(battle: Battle, limit = 2000): void {
 
 describe('events', () => {
   it('tell the whole story: following them gives exactly the view at the end of each step', () => {
-    for (let seed = 1; seed <= 80; seed++) {
+    for (let seed = 1; seed <= 120; seed++) {
       runGame({
         seed,
-        players,
+        players: playersFor(seed),
         content,
         onStep: ({ state, events }, before) => {
           if (before.phase === 'swap') return;
@@ -47,7 +45,7 @@ describe('events', () => {
 
   it('show both hits of a fight together, then the units falling, then gone', () => {
     const base = runGame({ seed: 1, players, content });
-    const unit = (id: string, card: string) => ({ id, card, damage: 0, buffs: [], deployedOn: 1, attackedOn: 0 });
+    const unit = (id: string, card: string) => freshUnit(id, card, 1);
     const view = viewFor({ ...base, phase: 'main', result: null, players: [{ ...base.players[0], units: [unit('u1', 'light-tank')] }, { ...base.players[1], units: [unit('u2', 'veteran-infantry')] }] }, 0);
     const frames = framesFor(view, view, [
       { type: 'attacked', seat: 0, unit: 'u1', target: 'u2' },
@@ -167,12 +165,31 @@ describe('saving', () => {
     expect(storage.data.size).toBe(0);
   });
 
+  it('carries on a battle saved by version 0.2', () => {
+    const storage = memory();
+    playOn(start(9, { storage }), 25);
+    const now = JSON.parse(storage.data.get('warstory.battle')!) as SavedBattle;
+    expect(now.state.players.some((p) => p.units.length > 0)).toBe(true);
+    const old = structuredClone(now) as { state: { players: { lostUnitOn?: number; units: { suppressedOn?: number; lost?: unknown }[] }[] } };
+    for (const player of old.state.players) {
+      delete player.lostUnitOn;
+      for (const unit of player.units) {
+        delete unit.suppressedOn;
+        delete unit.lost;
+      }
+    }
+    storage.data.set('warstory.battle', JSON.stringify(old));
+    for (const player of now.state.players) Object.assign(player, { lostUnitOn: 0, units: player.units.map((u) => ({ ...u, suppressedOn: 0, lost: [] })) });
+    expect(loadBattle(content, storage)).toEqual(now);
+    playOn(openBattle(loadBattle(content, storage)!, options({ storage })));
+  });
+
   it('ignores a save it cannot use', () => {
     const storage = memory();
     start(9, { storage }).dispatch({ type: 'swap', cards: [] });
     const good = storage.data.get('warstory.battle')!;
     expect(loadBattle(content, storage)).not.toBeNull();
-    for (const bad of ['', 'nonsense', '{}', good.replace('"rules":1', '"rules":0'), good.replace('rifle-squad', 'gone'), good.replace('"leader":"rommel"', '"leader":"gone"')]) {
+    for (const bad of ['', 'nonsense', '{}', good.replace('"rules":1', '"rules":0'), good.replace('home-guard', 'gone'), good.replace('"leader":"rommel"', '"leader":"gone"')]) {
       storage.data.set('warstory.battle', bad);
       expect(loadBattle(content, storage), bad.slice(0, 20)).toBeNull();
     }

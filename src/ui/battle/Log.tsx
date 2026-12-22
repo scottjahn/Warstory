@@ -23,9 +23,11 @@ interface LogSheetProps {
   onClose: () => void;
   onConcede: () => void;
   onLeave: () => void;
+  /** Where leaving goes, for a battle that is not saved. */
+  exit?: string;
 }
 
-export function LogSheet({ log, over, onClose, onConcede, onLeave }: LogSheetProps) {
+export function LogSheet({ log, over, onClose, onConcede, onLeave, exit }: LogSheetProps) {
   const [sure, setSure] = useState(false);
   return (
     <Dialog label="Battle log" className="log-sheet" onClose={onClose}>
@@ -33,7 +35,7 @@ export function LogSheet({ log, over, onClose, onConcede, onLeave }: LogSheetPro
       <LogLines log={log} />
       <footer>
         <button type="button" className="primary" onClick={onClose}>Back to battle</button>
-        <button type="button" onClick={onLeave}>{over ? 'Main menu' : 'Save and leave'}</button>
+        <button type="button" onClick={onLeave}>{exit ?? (over ? 'Main menu' : 'Save and leave')}</button>
         {!over && (
           <button type="button" className="danger" onClick={() => (sure ? onConcede() : setSure(true))}>
             {sure ? 'Tap again to concede' : 'Concede'}

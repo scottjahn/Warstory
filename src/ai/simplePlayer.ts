@@ -1,11 +1,12 @@
-import { apply, imagine, legalCommands, nextInt, unitStats, UNKNOWN, viewFor, type Command, type Content, type PlayerView, type RngState, type Unit } from '../engine';
+import { apply, imagine, isSuppressed, legalCommands, nextInt, unitStats, UNKNOWN, viewFor, type Command, type Content, type PlayerView, type RngState, type Unit } from '../engine';
 
 const HAND_CARD = 1.5;
 
 /** What a unit is worth in the long run, so anything it has for this turn only does not count. */
-function unitWorth(unit: Unit, content: Content): number {
-  const { strength, toughness, maxToughness, keywords } = unitStats({ ...unit, buffs: unit.buffs.filter((b) => b.lasts === 'forGood') }, content);
-  return strength * 1.2 + (toughness + maxToughness) / 2 + keywords.length * 0.5;
+function unitWorth(unit: Unit, row: Unit[], turn: number, content: Content): number {
+  const { strength, toughness, maxToughness, keywords } = unitStats({ ...unit, buffs: unit.buffs.filter((b) => b.lasts === 'forGood') }, row, content);
+  // Missing its next attack costs a unit about half of what its Strength is worth.
+  return strength * (isSuppressed(unit, turn) ? 0.6 : 1.2) + (toughness + maxToughness) / 2 + keywords.length * 0.5;
 }
 
 /** The first points of life lost matter least and the last ones most. */
@@ -14,7 +15,7 @@ const lifeWorth = (life: number): number => 4 * Math.sqrt(Math.max(0, life));
 /** How good a position looks to the player whose view it is. */
 function judge(view: PlayerView, content: Content): number {
   if (view.result) return view.result.winner === view.seat ? 1e6 : view.result.winner === 'draw' ? -1e5 : -1e6;
-  const units = (list: Unit[]) => list.reduce((sum, u) => sum + unitWorth(u, content), 0);
+  const units = (list: Unit[]) => list.reduce((sum, u) => sum + unitWorth(u, list, view.turn, content), 0);
   return units(view.you.units) - units(view.opponent.units) + lifeWorth(view.you.life) - lifeWorth(view.opponent.life) + view.you.handCount * HAND_CARD;
 }
 
