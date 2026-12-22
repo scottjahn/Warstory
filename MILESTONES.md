@@ -31,7 +31,7 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 
 ## 0. Project setup
 
-*Built 21 December 2026. Waiting for GitHub Pages to be switched on.*
+*Built 21 December 2026. The page is live.*
 
 **Build**
 - Vite, React, TypeScript and Vitest, laid out as in `ARCHITECTURE.md`
@@ -70,6 +70,8 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 
 ## 2. First playable
 
+*Built 21 December 2026. Waiting for your test.*
+
 **Build**
 - The battle screen from `DESIGN.md` section 7, portrait first, then tablet and desktop
 - Tap and drag to play and attack, lit-up targets, the result shown before you commit
@@ -84,7 +86,10 @@ Milestones 7 and 8 can swap if you would rather have the campaign sooner.
 3. Play one game on a desktop.
 
 **What to judge:** Does it feel good to play? Can you read the cards? Is 6 units a side right? Do games run too long at
-30 life?
+30 life? Is the computer's turn shown too fast or too slowly?
+
+**Measured so far:** when the simple computer player plays itself, a game lasts about 19 turns each, roughly double the
+target of 7 to 10. These 15 cards include no big units, so milestone 3 should shorten that by itself.
 
 **Done when** a whole game can be played at 360 pixels wide without zooming, scrolling or a mis-tap, and an automated
 test plays one through the real interface.

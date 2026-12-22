@@ -141,7 +141,7 @@ export function playCard(play: Play, seat: Seat, id: string, target: TargetId | 
   const card = content.cards[player.hand[index].card];
   player.hand.splice(index, 1);
   player.supply -= card.cost;
-  events.push({ type: 'cardPlayed', seat, card: card.id, cost: card.cost, target: target ?? null });
+  events.push({ type: 'cardPlayed', seat, id, card: card.id, cost: card.cost, target: target ?? null });
 
   if (card.kind === 'operation') {
     runAbility(play, seat, card.play, target);
@@ -174,7 +174,7 @@ export function useDirective(play: Play, seat: Seat, target: TargetId | undefine
   const { cost, ability } = play.content.leaders[player.leader].directive;
   player.supply -= cost;
   player.directiveUsed = true;
-  play.events.push({ type: 'directiveUsed', seat, target: target ?? null });
+  play.events.push({ type: 'directiveUsed', seat, cost, target: target ?? null });
   runAbility(play, seat, ability, target);
 }
 

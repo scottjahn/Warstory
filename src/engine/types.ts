@@ -172,9 +172,10 @@ export type GameEvent =
   | { type: 'cardDrawn'; seat: Seat; card: HandCard | null }
   | { type: 'cardGiven'; seat: Seat; card: HandCard | null }
   | { type: 'cardDiscarded'; seat: Seat; card: string }
-  | { type: 'cardPlayed'; seat: Seat; card: string; cost: number; target: TargetId | null }
+  /** `id` is the card's id in hand, or null when the viewer may not know it. */
+  | { type: 'cardPlayed'; seat: Seat; id: string | null; card: string; cost: number; target: TargetId | null }
   | { type: 'unitDeployed'; seat: Seat; unit: string; card: string; slot: number }
-  | { type: 'directiveUsed'; seat: Seat; target: TargetId | null }
+  | { type: 'directiveUsed'; seat: Seat; cost: number; target: TargetId | null }
   | { type: 'attacked'; seat: Seat; unit: string; target: TargetId }
   | { type: 'damaged'; target: TargetId; amount: number; cause: 'attack' | 'effect' | 'attrition' }
   | { type: 'restored'; target: TargetId; amount: number }

@@ -19,6 +19,12 @@ next. Scott's notes from testing go in `TODO.md`.
   effect needs a rule test; a new card needs a test that it does what its text says. Keep `CARDS.md` in step.
 - **Rule tests use `tests/fixture.ts`,** so balance changes to real cards never break them.
 - **`src/runner/check.ts` works out the rules for itself** instead of asking the engine. Extend it with each new rule.
+- **Following a step's events from the old view must give the new view.** `applyEvent` in `src/game/playback.ts` does
+  this for the animations, so a new event needs a case there. `tests/battle.test.ts` checks it.
+- **The screens do no rules maths.** They ask `legalCommands`, `validate`, `preview` and `unitStats`.
+- **The battle screen never scrolls and must fit 360 x 560** with 6 units a side and 8 cards in hand, each at least 44
+  pixels from the next. Check that size, a phone on its side, a tablet and a desktop after changing it.
+- **Interface tests find things by accessible name,** so every button needs one that says what it does right now.
 - **Units are cleared away in `settle`,** after a whole effect or attack, never in the middle of one.
 - **Never put a real host name in the repository;** it is public.
 
@@ -32,9 +38,10 @@ next. Scott's notes from testing go in `TODO.md`.
 ## Layout
 
 - `src/engine/`: `types.ts` all shapes, `legal.ts` what is allowed, `play.ts` what happens, `view.ts` what each player
-  sees, `game.ts` the way in
-- `src/content/`: leaders, cards and rule numbers
+  sees, `preview.ts` what a command would do, `game.ts` the way in
+- `src/content/`: leaders, cards, keywords and rule numbers
 - `src/ai/`: computer players
-- `src/game/`: client logic with no React; so far the battle log
+- `src/game/`: client logic with no React. `battle.ts` one battle as the screen sees it, `playback.ts` events into
+  animation frames, `saves.ts` the battle kept in the browser, `log.ts` the battle log
 - `src/runner/`: headless games
-- `src/ui/`: React screens
+- `src/ui/`: React screens; `battle/` is the battle screen

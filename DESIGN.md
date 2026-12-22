@@ -231,21 +231,20 @@ Designed for 360 × 560, which is a small phone with the browser's bars showing.
 panel with the battle log.
 
 ```
-+--------------------------------------+
-| [Rommel]  life 24    hand 5  deck 18 |  Enemy leader: tap to attack
-|           Supply 6/6     [Directive] |
-+--------------------------------------+
-|  [3/2] [4/3] [2/3]                   |  Enemy units, up to 6
-|--------------------------------------|
-|  Turn 6 · 1:12  [log]    [ END TURN ]|
-|--------------------------------------|
-|  [1/3] [2/5] [4/4] [3/2]             |  Your units, up to 6
-+--------------------------------------+
-| [Churchill]  life 19         deck 17 |
-|  Supply ●●●●○○ 4/6       [Directive] |
-+--------------------------------------+
-|    /card/ card / card / card \card\  |  Your hand, up to 8
-+--------------------------------------+
++---------------------------------------+
+| [Rommel, life 24]  6/6  h5  d18  [=]  |  Enemy leader, Supply, hand, deck, menu with the log
++---------------------------------------+
+| [3/2] [4/3] [2/3]                     |  Enemy units, up to 6
++---------------------------------------+
+| What you picked up,  [PLAY]  [END   ] |  Also shows the card the enemy is playing
+| and what it does             [ TURN ] |
++---------------------------------------+
+| [1/3] [2/5] [4/4] [3/2]               |  Your units, up to 6
++---------------------------------------+
+| [Churchill, life 19] 4/6 d17 [Direct] |  You: Supply, deck, Directive
++---------------------------------------+
+| [card] [card] [card] [card] [card]    |  Your hand, up to 8, side by side
++---------------------------------------+
 ```
 
 You always see your hand, both boards, and for both players: life, Supply, deck size and hand size. You never see what
@@ -253,9 +252,11 @@ is in the enemy's hand, only how many cards it holds.
 
 ### Touch
 
-- **Tap a card** to enlarge it. **Drag it up**, or tap Play, to play it.
-- **Tap one of your units** and its legal targets light up. **Tap a target**, or drag to it, to attack.
-- **Before you commit**, the target shows the result: damage each way, and which units would be destroyed.
+- **Tap a card** to read it in the middle strip. **Drag it to the board**, or tap Play, to play it.
+- **Tap one of your units** or a card that needs a target, and the legal targets light up. **Tap a target**, or drag to
+  it, to go ahead.
+- **Before you commit**, every lit target shows the result: damage each way, and which units would be destroyed.
+- **A card about to hurt your own unit** asks for a second tap.
 - **Long-press anything** to read it in full, including keyword meanings.
 - What you can afford or use glows. End Turn glows when nothing useful is left to do.
 - Nothing depends on hovering. Desktop adds hover previews and keys as a bonus.

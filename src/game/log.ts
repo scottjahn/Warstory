@@ -1,27 +1,34 @@
-import { leaderTarget, otherSeat, unitStats, type Content, type GameEvent, type GameState, type Keyword, type Seat, type TargetId, type Unit } from '../engine';
+import { KEYWORDS } from '../content/keywords';
+import { leaderTarget, otherSeat, unitStats, type Content, type GameEvent, type GameState, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
 
-const KEYWORDS: Record<Keyword, string> = { blitz: 'Blitz', guard: 'Guard' };
+/** The part of a game the log needs. A GameState fits as it is; `sidesOf` makes one from a view. */
+export interface Sides {
+  players: [{ leader: string; units: Unit[] }, { leader: string; units: Unit[] }];
+}
+
+export const sidesOf = (view: PlayerView): Sides => ({ players: view.seat === 0 ? [view.you, view.opponent] : [view.opponent, view.you] });
+
 const SEATS: Seat[] = [0, 1];
 
 const count = (n: number, thing: string): string => `${n} ${thing}${n === 1 ? '' : 's'}`;
 const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
 
 /** A leader's last name, with the player's number when both sides have the same leader. */
-export function sideName(state: GameState, seat: Seat, content: Content): string {
+export function sideName(state: Sides, seat: Seat, content: Content): string {
   const name = content.leaders[state.players[seat].leader].name.split(' ').at(-1)!;
   return state.players[0].leader === state.players[1].leader ? `${name} ${seat + 1}` : name;
 }
 
 function describeUnit(unit: Unit, content: Content): string {
   const { strength, toughness, keywords } = unitStats(unit, content);
-  return [`${content.cards[unit.card].name} ${strength}/${toughness}`, ...keywords.map((k) => KEYWORDS[k])].join(' ');
+  return [`${content.cards[unit.card].name} ${strength}/${toughness}`, ...keywords.map((k) => KEYWORDS[k].name)].join(' ');
 }
 
 /**
  * Turns one step's events into sentences. `before` and `after` are the game on either side of the step, which is where
  * the names of units come from: some have only just arrived and some have already been destroyed.
  */
-export function describeEvents(events: GameEvent[], before: GameState, after: GameState, content: Content): string[] {
+export function describeEvents(events: GameEvent[], before: Sides, after: Sides, content: Content): string[] {
   const side = (seat: Seat) => sideName(after, seat, content);
   const units = new Map<string, { card: string; seat: Seat }>();
   for (const seat of SEATS) for (const u of [...before.players[seat].units, ...after.players[seat].units]) units.set(u.id, { card: u.card, seat });
@@ -67,7 +74,7 @@ export function describeEvents(events: GameEvent[], before: GameState, after: Ga
       case 'buffed': {
         const gains = [
           ...(e.strength || e.toughness ? [`${signed(e.strength)}/${signed(e.toughness)}`] : []),
-          ...e.keywords.map((k) => KEYWORDS[k]),
+          ...e.keywords.map((k) => KEYWORDS[k].name),
         ].join(' and ');
         return [`  ${target(e.unit)} gets ${gains}${e.lasts === 'thisTurn' ? ' this turn' : ''}.`];
       }

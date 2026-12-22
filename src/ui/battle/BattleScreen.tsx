@@ -1,0 +1,407 @@
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { content } from '../../content';
+import { KEYWORDS } from '../../content/keywords';
+import { attackBar, leaderTarget, legalCommands, otherSeat, preview, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
+import type { Battle } from '../../game/battle';
+import { ICONS, NATION_MARKS } from '../icons';
+import { cardText, Forecast, HandCard, Hits, targetLabel, typeName, UnitTile } from './cards';
+import { CloseUp, type Look } from './CloseUp';
+import { Dialog } from './Dialog';
+import { LogLines, LogSheet } from './Log';
+import { Opening } from './Opening';
+import { useGestures, type Drop, type Source } from './useGestures';
+
+/** What the player has picked up or is reading about. */
+type Selection = { kind: 'card' | 'unit' | 'enemy'; id: string } | { kind: 'directive' } | { kind: 'leader'; mine: boolean } | null;
+
+const toSource = (s: Selection): Source | null => (s?.kind === 'card' || s?.kind === 'unit' ? `${s.kind}:${s.id}` : s?.kind === 'directive' ? 'directive' : null);
+function fromSource(source: Source): Selection {
+  const [kind, id] = source.split(':');
+  return kind === 'directive' ? { kind } : { kind: kind as 'card' | 'unit', id };
+}
+
+/** The commands that use one card, unit or the Directive. */
+const commandsFor = (source: Source | null, commands: Command[]): Command[] =>
+  commands.filter((c) => (c.type === 'play' ? source === `card:${c.card}` : c.type === 'attack' ? source === `unit:${c.unit}` : c.type === 'directive' && source === 'directive'));
+
+const lastName = (leader: string): string => content.leaders[leader].name.split(' ').at(-1)!;
+
+/** Moves an attacking unit to its target and back. */
+function lunge(root: HTMLElement | null, events: GameEvent[]): void {
+  const attack = events.find((e) => e.type === 'attacked');
+  if (!root || attack?.type !== 'attacked' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const unit = root.querySelector<HTMLElement>(`[data-id="${attack.unit}"]`);
+  const target = root.querySelector<HTMLElement>(`[data-target="${attack.target}"]`);
+  if (!unit?.animate || !target) return;
+  const [a, b] = [unit.getBoundingClientRect(), target.getBoundingClientRect()];
+  const x = (b.left + b.width / 2 - a.left - a.width / 2) * 0.75;
+  const y = (b.top + b.height / 2 - a.top - a.height / 2) * 0.75;
+  unit.animate([{ transform: 'none', zIndex: 5 }, { transform: `translate(${x}px, ${y}px) scale(1.08)`, zIndex: 5, offset: 0.5, easing: 'ease-out' }, { transform: 'none', zIndex: 5 }], { duration: 520, easing: 'ease-in' });
+}
+
+interface Props {
+  battle: Battle;
+  onLeave: () => void;
+  onAgain: () => void;
+}
+
+export function BattleScreen({ battle, onLeave, onAgain }: Props) {
+  const { view, events, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
+  const [selection, setSelection] = useState<Selection>(null);
+  /** One of the player's own units, about to be hit by their own card if they tap it again. */
+  const [friendlyFire, setFriendlyFire] = useState<TargetId | null>(null);
+  const [look, setLook] = useState<Look | null>(null);
+  const [sheet, setSheet] = useState<'log' | null>(null);
+  const [resultSeen, setResultSeen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const { you, opponent } = view;
+
+  // Everything stays lit while the player's own action is being shown. Touching the screen hurries that along, and the
+  // battle checks every command again anyway.
+  const myTurn = view.phase === 'main' && view.active === view.seat;
+  const commands = useMemo(() => (myTurn ? legalCommands(view, content) : []), [view, myTurn]);
+  const source = toSource(selection);
+  const chosen = useMemo(() => commandsFor(source, commands), [source, commands]);
+  /** Each thing the selection can be used on, with the command that does it and what would come of it. */
+  const aims = useMemo(() => {
+    const map = new Map<TargetId, { command: Command; outcome: Outcome }>();
+    for (const command of chosen) if ('target' in command && command.target) map.set(command.target, { command, outcome: preview(view, command, content)! });
+    return map;
+  }, [chosen, view]);
+  const plain = chosen.find((c) => !('target' in c && c.target));
+  /** With no target to choose, what playing the card would do to everything it reaches. */
+  const expected = useMemo(() => (plain && aims.size === 0 ? preview(view, plain, content) : null), [plain, aims, view]);
+  const outcomeFor = (id: TargetId): Outcome | undefined => aims.get(id)?.outcome ?? (expected?.changes[id] ? expected : undefined);
+  const attacker = selection?.kind === 'unit' ? selection.id : null;
+
+  useEffect(() => lunge(root.current, events), [frame, events]);
+
+  function select(next: Selection): void {
+    setSelection(next);
+    setFriendlyFire(null);
+  }
+
+  function act(command: Command): void {
+    select(null);
+    battle.dispatch(command);
+  }
+
+  /** Carries out an aimed command, but asks for a second tap before a player's card hurts their own unit. */
+  function aimAt(target: TargetId, command: Command): void {
+    const ownUnit = command.type !== 'attack' && you.units.some((u) => u.id === target);
+    const hurts = ownUnit && (preview(view, command, content)?.changes[target]?.damage ?? 0) > 0;
+    if (hurts && friendlyFire !== target) setFriendlyFire(target);
+    else act(command);
+  }
+
+  function tap(target: TargetId | null, otherwise: Selection): void {
+    const aim = target && aims.get(target);
+    if (aim) aimAt(target, aim.command);
+    else select(JSON.stringify(otherwise) === JSON.stringify(selection) ? null : otherwise);
+  }
+
+  function drop({ source: dropped, target, onBoard, slot }: Drop): void {
+    const mine = commandsFor(dropped, commands);
+    const aimed = target && mine.find((c) => 'target' in c && c.target === target);
+    if (aimed) return aimAt(target, aimed);
+    // Let go over the board: play it, unless it still has a target to choose.
+    const [only] = mine;
+    if (!onBoard || mine.length !== 1 || only.type !== 'play') return;
+    act(content.cards[you.hand.find((c) => c.id === only.card)!.card].kind === 'unit' ? { ...only, slot } : only);
+  }
+
+  function lookAt(what: string): void {
+    const [kind, id] = what.split(':');
+    const unit = [...you.units, ...opponent.units].find((u) => u.id === id);
+    if (kind === 'leader') setLook({ leader: id });
+    else if (unit) setLook({ card: unitCard(unit, content), unit });
+    else if (kind === 'card') setLook({ card: content.cards[you.hand.find((c) => c.id === id)!.card] });
+  }
+
+  const { drag, handlers } = useGestures({
+    canDrag: (s) => commandsFor(s, commands).length > 0,
+    onPick: (s) => select(fromSource(s)),
+    onDrop: drop,
+    onLook: lookAt,
+  });
+
+  const targeted = events.find((e) => e.type === 'cardPlayed' || e.type === 'directiveUsed');
+  const marked = targeted && 'target' in targeted && targeted.seat !== view.seat ? targeted.target : null;
+  const drawn = events.flatMap((e) => (e.type === 'cardDrawn' && e.card ? [e.card.id] : []));
+
+  const row = (units: Unit[], mine: boolean) => (
+    <div className={`row ${mine ? 'mine' : 'theirs'}${mine && plain?.type === 'play' ? ' open' : ''}`} aria-label={mine ? 'Your units' : 'Enemy units'} role="group" onClick={(e) => e.target === e.currentTarget && (mine && plain?.type === 'play' && aims.size === 0 ? act(plain) : select(null))}>
+      {units.map((unit) => (
+        <UnitTile
+          key={unit.id}
+          unit={unit}
+          mine={mine}
+          usable={mine && myTurn && !attackBar(unit, view, content)}
+          selected={selection !== null && 'id' in selection && selection.id === unit.id}
+          aimed={aims.has(unit.id)}
+          outcome={outcomeFor(unit.id)}
+          attacker={attacker}
+          marked={marked === unit.id}
+          events={events}
+          frame={frame}
+          onTap={() => tap(unit.id, { kind: mine ? 'unit' : 'enemy', id: unit.id })}
+        />
+      ))}
+    </div>
+  );
+
+  const bar = (mine: boolean) => {
+    const side = mine ? you : opponent;
+    const seat = mine ? view.seat : otherSeat(view.seat);
+    const id = leaderTarget(seat);
+    const aimed = aims.has(id);
+    const outcome = outcomeFor(id);
+    const { directive } = content.leaders[side.leader];
+    const canUse = mine && commands.some((c) => c.type === 'directive');
+    const hurt = events.some((e) => e.type === 'damaged' && e.target === id);
+    const using = events.some((e) => e.type === 'directiveUsed' && e.seat === seat);
+    return (
+      <div className={`bar ${mine ? 'mine' : 'theirs'}`}>
+        <button
+          type="button"
+          className={['leader', aimed && 'aim', marked === id && 'marked', hurt && 'shaken'].filter(Boolean).join(' ')}
+          aria-label={targetLabel(`${mine ? 'You' : 'Enemy leader'}, ${lastName(side.leader)}, ${side.life} life`, aimed, outcome, id, attacker)}
+          data-target={id}
+          data-look={`leader:${side.leader}`}
+          onClick={() => tap(id, { kind: 'leader', mine })}
+        >
+          <span className="mark">{NATION_MARKS[side.leader]}</span>
+          <span className="who">{lastName(side.leader)}</span>
+          <span className="life">
+            {ICONS.life}
+            {side.life}
+          </span>
+          {outcome && <Forecast outcome={outcome} target={id} attacker={attacker} />}
+          <Hits id={id} events={events} frame={frame} />
+        </button>
+        <div className="counts">
+          <span className="supply" aria-label={`Supply ${side.supply} of ${side.maxSupply}`}>
+            {ICONS.supply}
+            <b>{side.supply}</b>/{side.maxSupply}
+          </span>
+          {!mine && <span aria-label={`${side.handCount} cards in hand`}>{ICONS.hand}{side.handCount}</span>}
+          <span aria-label={`${side.deckCount} cards in deck`}>{ICONS.deck}{side.deckCount}</span>
+        </div>
+        {mine ? (
+          <button
+            type="button"
+            className={['directive', canUse && 'usable', side.directiveUsed && 'used', selection?.kind === 'directive' && 'selected', using && 'using'].filter(Boolean).join(' ')}
+            aria-label={`Directive: ${directive.name}, costs ${directive.cost}${side.directiveUsed ? ', used this turn' : canUse ? ', can be used' : ''}`}
+            aria-pressed={selection?.kind === 'directive'}
+            data-source="directive"
+            data-look={`leader:${side.leader}`}
+            onClick={() => tap(null, { kind: 'directive' })}
+          >
+            <span className="cost">{directive.cost}</span>
+            <span>{directive.name}</span>
+          </button>
+        ) : (
+          <button type="button" className="menu" aria-label="Battle log and menu" onClick={() => setSheet('log')}>
+            {ICONS.menu}
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const over = view.phase === 'over' && events.length === 0;
+  const finished = ready && commands.length === 1;
+
+  return (
+    <div
+      ref={root}
+      className={`battle you-${you.leader} against-${opponent.leader}${drag ? ' dragging' : ''}`}
+      {...handlers}
+      onPointerDownCapture={() => battle.hurry()}
+      onKeyDown={(e) => e.key === 'Escape' && select(null)}
+    >
+      <h1 className="sr-only">{`${lastName(you.leader)} against ${lastName(opponent.leader)}`}</h1>
+      {bar(false)}
+      {row(opponent.units, false)}
+      <section className="desk" aria-label="Orders">
+        <Desk view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} onPlay={() => plain && act(plain)} />
+        {over ? (
+          <button type="button" className="end-turn" onClick={() => setResultSeen(false)}>
+            Show result
+          </button>
+        ) : (
+          <button type="button" className={`end-turn${finished ? ' usable' : ''}`} disabled={!myTurn} onClick={() => act({ type: 'endTurn' })}>
+            End turn
+          </button>
+        )}
+      </section>
+      {row(you.units, true)}
+      {bar(true)}
+      <div className="hand" role="group" aria-label="Your hand">
+        {you.hand.map(({ id, card }) => (
+          <HandCard
+            key={id}
+            id={id}
+            card={content.cards[card]}
+            playable={commandsFor(`card:${id}`, commands).length > 0}
+            selected={selection?.kind === 'card' && selection.id === id}
+            isNew={drawn.includes(id)}
+            onTap={() => tap(null, { kind: 'card', id })}
+          />
+        ))}
+      </div>
+      <aside className="log-panel">
+        <h2>Battle log</h2>
+        <LogLines log={log} />
+      </aside>
+
+      {drag && <DragLine drag={drag} card={drag.source.startsWith('card:') ? content.cards[you.hand.find((c) => `card:${c.id}` === drag.source)?.card ?? ''] : undefined} aiming={aims.size > 0} />}
+      <p className="sr-only" aria-live="polite">{log.at(-1)}</p>
+
+      {view.phase === 'swap' && !you.swapped && <Opening view={view} onSwap={(cards) => act({ type: 'swap', cards })} />}
+      {look && <CloseUp look={look} onClose={() => setLook(null)} />}
+      {sheet === 'log' && (
+        <LogSheet
+          log={log}
+          over={over}
+          onClose={() => setSheet(null)}
+          onConcede={() => {
+            setSheet(null);
+            act({ type: 'concede' });
+          }}
+          onLeave={onLeave}
+        />
+      )}
+      {over && !resultSeen && sheet === null && <ResultDialog view={view} onAgain={onAgain} onLeave={onLeave} onLook={() => setResultSeen(true)} />}
+    </div>
+  );
+}
+
+interface DeskProps {
+  view: PlayerView;
+  events: GameEvent[];
+  myTurn: boolean;
+  selection: Selection;
+  aims: number;
+  plain: Command | undefined;
+  friendlyFire: boolean;
+  onPlay: () => void;
+}
+
+/** The strip between the two rows: what is happening, or what the player has picked up and can do with it. */
+function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, onPlay }: DeskProps) {
+  const note = (title: ReactNode, text: ReactNode, extra: { hint?: string; big?: boolean; action?: ReactNode } = {}) => (
+    <div className={`note${extra.big ? ' big' : ''}`}>
+      <div>
+        <h2>{title}</h2>
+        {text && <p>{text}</p>}
+        {extra.hint && <p className="hint">{extra.hint}</p>}
+      </div>
+      {extra.action}
+    </div>
+  );
+  const cardTitle = (card: Card, now?: { strength: number; toughness: number }) => (
+    <>
+      {card.name} <small>{[typeName(card), card.kind === 'unit' ? `${(now ?? card).strength}/${(now ?? card).toughness}` : ''].filter(Boolean).join(' ')}</small>
+    </>
+  );
+  const enemy = lastName(view.opponent.leader);
+
+  const played = events.find((e) => e.type === 'cardPlayed');
+  if (played?.type === 'cardPlayed' && played.seat !== view.seat) {
+    const card = content.cards[played.card];
+    return note(cardTitle(card), cardText(card), { hint: `${enemy} plays this` });
+  }
+  const used = events.find((e) => e.type === 'directiveUsed');
+  if (used?.type === 'directiveUsed' && used.seat !== view.seat) {
+    const { directive } = content.leaders[view.opponent.leader];
+    return note(directive.name, directive.text, { hint: `${enemy} uses a Directive` });
+  }
+  const discarded = events.find((e) => e.type === 'cardDiscarded');
+  if (discarded?.type === 'cardDiscarded') {
+    const whose = discarded.seat === view.seat ? 'Your hand is full' : `${enemy}'s hand is full`;
+    return note(content.cards[discarded.card].name, `${whose}, so this card is discarded.`);
+  }
+  if (events.some((e) => e.type === 'turnStarted')) return note(view.active === view.seat ? 'Your turn' : `${enemy}'s turn`, null, { big: true });
+
+  if (selection?.kind === 'card') {
+    const held = view.you.hand.find((c) => c.id === selection.id);
+    if (held) {
+      const card = content.cards[held.card];
+      const refused = myTurn && !plain && aims === 0 ? validate(view, { type: 'play', card: held.id }, content)?.message : undefined;
+      const skipping = plain && aims > 0;
+      return note(cardTitle(card), cardText(card), {
+        hint: refused ?? (friendlyFire ? 'That is your own unit. Tap it again to go ahead.' : aims > 0 ? 'Choose a target.' : undefined),
+        action: plain && (
+          <button type="button" className="primary play" onClick={onPlay}>
+            {skipping ? 'No target' : 'Play'}
+          </button>
+        ),
+      });
+    }
+  }
+  if (selection?.kind === 'unit' || selection?.kind === 'enemy') {
+    const side = selection.kind === 'unit' ? view.you : view.opponent;
+    const unit = side.units.find((u) => u.id === selection.id);
+    if (unit) {
+      const card = unitCard(unit, content);
+      const stats = unitStats(unit, content);
+      const keywords = stats.keywords.map((k) => `${KEYWORDS[k].name}: ${KEYWORDS[k].text}`).join(' ');
+      const hint = selection.kind === 'enemy' ? undefined : aims > 0 ? 'Choose what to attack.' : myTurn ? attackBar(unit, view, content)?.message : undefined;
+      return note(cardTitle(card, stats), keywords || card.text || 'No special rules.', { hint });
+    }
+  }
+  if (selection?.kind === 'directive' || selection?.kind === 'leader') {
+    const mine = selection.kind === 'directive' || selection.mine;
+    const { directive } = content.leaders[(mine ? view.you : view.opponent).leader];
+    const refused = selection.kind === 'directive' && myTurn && aims === 0 && !plain ? validate(view, { type: 'directive' }, content)?.message : undefined;
+    return note(
+      <>
+        {directive.name} <small>{`Directive, ${directive.cost} Supply`}</small>
+      </>,
+      directive.text,
+      { hint: refused ?? (aims > 0 ? 'Choose a target.' : undefined), action: plain?.type === 'directive' && <button type="button" className="primary play" onClick={onPlay}>Use</button> },
+    );
+  }
+
+  if (view.phase === 'over') return note('The battle is over', null);
+  if (view.active !== view.seat) return note(`${enemy}'s turn`, null);
+  return note(<>Your turn <small>{`Turn ${view.turn}`}</small></>, 'Tap a card or a unit to see what it can do.');
+}
+
+function DragLine({ drag, card, aiming }: { drag: { from: { x: number; y: number }; x: number; y: number }; card: Card | undefined; aiming: boolean }) {
+  if (card && !aiming) {
+    return (
+      <span className="drag-card" style={{ left: drag.x, top: drag.y }}>
+        {card.name}
+      </span>
+    );
+  }
+  return (
+    <svg className="drag-line" aria-hidden="true">
+      <line x1={drag.from.x} y1={drag.from.y} x2={drag.x} y2={drag.y} />
+      <circle cx={drag.x} cy={drag.y} r="16" />
+    </svg>
+  );
+}
+
+function ResultDialog({ view, onAgain, onLeave, onLook }: { view: PlayerView; onAgain: () => void; onLeave: () => void; onLook: () => void }) {
+  const { winner, reason } = view.result!;
+  const won = winner === view.seat;
+  const [title, text] =
+    winner === 'draw'
+      ? ['A draw', 'Both leaders fell at the same moment.']
+      : won
+        ? ['Victory', `${lastName(view.opponent.leader)} ${reason === 'concede' ? 'conceded' : 'was eliminated'}.`]
+        : ['Defeat', reason === 'concede' ? 'You conceded.' : `${lastName(view.opponent.leader)} won with ${view.opponent.life} life left.`];
+  return (
+    <Dialog label={title} className={`result ${won ? 'won' : 'lost'}`}>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <p>{`${view.turn} turns between you.`}</p>
+      <button type="button" className="primary" onClick={onAgain}>Play again</button>
+      <button type="button" onClick={onLook}>Look at the board</button>
+      <button type="button" onClick={onLeave}>Main menu</button>
+    </Dialog>
+  );
+}

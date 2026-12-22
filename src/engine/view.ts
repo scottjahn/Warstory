@@ -33,10 +33,11 @@ export function viewFor(state: GameState, seat: Seat): PlayerView {
   };
 }
 
-/** The same events, without the names of cards the other player drew. */
+/** The same events, without the names of cards the other player drew or which card in their hand they played. */
 export function eventsFor(events: GameEvent[], seat: Seat): GameEvent[] {
   return events.map((event) => {
     if ((event.type === 'cardDrawn' || event.type === 'cardGiven') && event.seat !== seat) return { ...event, card: null };
+    if (event.type === 'cardPlayed' && event.seat !== seat) return { ...event, id: null };
     return event;
   });
 }

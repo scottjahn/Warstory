@@ -33,10 +33,10 @@ handle well. That also gives sharp text, screen-reader support and simple tests.
 | Folder | Contents | May import |
 | --- | --- | --- |
 | `src/engine/` | Rules, seeded random numbers, what each player may see | nothing outside itself |
-| `src/content/` | Leaders, cards, keywords, starter decks and rule numbers as JSON, with a checker | `engine` types |
+| `src/content/` | Leaders, cards, keywords, starter decks and rule numbers, with a checker | `engine` types |
 | `src/ai/` | Computer players | `engine` |
 | `src/game/` | Sessions (local and online), saved decks, autosave, the battle log. No React | `engine`, `content`, `ai` |
-| `src/ui/` | React screens and styles | `game` |
+| `src/ui/` | React screens and styles | `engine`, `content`, `ai`, `game` |
 | `src/server/` | Rooms, WebSocket, storage, page serving | `engine`, `content`, `game/online` message types |
 | `src/runner/` | Headless games and balance reports | `engine`, `content`, `ai`, `game` |
 | `server/` | Dockerfile and hosting notes | |
@@ -73,7 +73,7 @@ createGame({ seed, players }, content): { state, events }
 apply(state, seat, command, content): { state, events } | { error: RuleError }
 validate(view, command, content): RuleError | null   // why a button is disabled
 legalCommands(view, content): Command[]     // for the AI and for lighting up targets
-preview(view, command, content): Outcome    // what an attack would do, shown before you commit (milestone 2)
+preview(view, command, content): Outcome | null   // what it would do, shown before you commit; null if not allowed
 viewFor(state, seat): PlayerView            // everything this player may see, and nothing else
 eventsFor(events, seat): GameEvent[]        // the same, for what just happened
 ```
@@ -85,9 +85,12 @@ eventsFor(events, seat): GameEvent[]        // the same, for what just happened
 2. **State is plain JSON.** It can be saved, sent and compared as it is.
 3. **Commands are the only way to change a game**, for people, the computer and the server alike.
 4. **Legality is judged on the view**, never on the full state, so a refusal cannot give away anything hidden.
-5. **Events tell the story.** Every change produces an event (`unitDeployed`, `damageDealt`, `unitDestroyed`,
-   `cardDrawn`...). Animations, the battle log and online play all run on them.
+5. **Events tell the whole story.** Every change produces an event (`unitDeployed`, `damaged`, `unitDestroyed`,
+   `cardDrawn`...). Following a step's events from the old view gives exactly the new view, and a test checks this.
+   Animations, the battle log and online play all run on them.
 6. **The screens do no rules maths.** They show what `view`, `legalCommands` and `preview` return.
+7. **A preview never knows more than the player.** It runs the command on a game made up from the view, in which every
+   hidden card is unknown.
 
 ### Cards are data
 
@@ -128,10 +131,21 @@ The server must never send anything a player should not know, because anyone can
 - The computer player receives a `PlayerView` like anyone else, so it cannot cheat by accident.
 - Tests change hidden details and confirm the view stays identical.
 
+### From engine to screen
+
+`src/game/battle.ts` holds one battle and is all the screen talks to: `getSnapshot`, `subscribe`, `dispatch`. Online
+play will offer the same face.
+
+1. A command changes the game and saves it at once, so closing the browser at any moment loses nothing.
+2. `playback.ts` turns the events into **frames**: a view, what is happening in it, and how long to show it. Things that
+   happen together, such as both hits of an attack, share a frame.
+3. The screen draws one frame at a time. CSS animates whatever its events mention.
+4. The player can act again without waiting for their own animations. The opponent's moves are always shown in full.
+
 ## 4. Computer player
 
-- **Milestone 2:** a simple player that picks the best-looking single action, over and over. Good enough to test the
-  screens.
+- **Milestone 2:** a simple player that takes the best-looking action, over and over, looking one action past it. Good
+  enough to test the screens.
 - **Milestone 4:** searches sequences of actions within its own turn and scores the board that results: life, units,
   cards, threats, and whether it can win now.
 - To look ahead it fills in what it cannot see (its next cards, the opponent's hand) with a plausible guess, then plays

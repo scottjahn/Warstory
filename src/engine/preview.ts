@@ -1,0 +1,54 @@
+/** Trying a command out, using only what one player can see. */
+import { apply } from './game';
+import type { Command, Content, GameState, OwnSide, PlayerState, PlayerView, TargetId } from './types';
+
+/** Stands for a card the player cannot see. It has no entry in the content, so it can be drawn but not played. */
+export const UNKNOWN = '?';
+
+const unknown = (count: number): string[] => Array<string>(count).fill(UNKNOWN);
+
+/** A full game that looks just like `view`, with every hidden card unknown. */
+export function imagine(view: PlayerView): GameState {
+  const { hand, handCount: _, deckCount, ...you } = view.you;
+  const { handCount, deckCount: theirDeck, ...them } = view.opponent as OwnSide;
+  const own: PlayerState = { ...you, hand, deck: unknown(deckCount), nextCard: 1_000_000 };
+  const other: PlayerState = { ...them, hand: unknown(handCount).map((card, i) => ({ id: `?${i}`, card })), deck: unknown(theirDeck), nextCard: 1_000_000 };
+  return {
+    rules: view.rules,
+    rng: [1, 2, 3, 4],
+    phase: view.phase,
+    turn: view.turn,
+    first: view.first,
+    active: view.active,
+    players: view.seat === 0 ? [own, other] : [other, own],
+    nextUnit: 1_000_000,
+    result: view.result,
+  };
+}
+
+export interface Change {
+  damage: number;
+  restored: number;
+  destroyed: boolean;
+}
+
+export interface Outcome {
+  /** What happens to each unit and leader the command touches. */
+  changes: Record<TargetId, Change>;
+  /** The command wins the game at once. */
+  wins: boolean;
+}
+
+/** What a command would do, or null if it is not legal. */
+export function preview(view: PlayerView, command: Command, content: Content): Outcome | null {
+  const step = apply(imagine(view), view.seat, command, content);
+  if ('error' in step) return null;
+  const changes: Record<TargetId, Change> = {};
+  const change = (id: TargetId) => (changes[id] ??= { damage: 0, restored: 0, destroyed: false });
+  for (const event of step.events) {
+    if (event.type === 'damaged') change(event.target).damage += event.amount;
+    if (event.type === 'restored') change(event.target).restored += event.amount;
+    if (event.type === 'unitDestroyed') change(event.unit).destroyed = true;
+  }
+  return { changes, wins: step.state.result?.winner === view.seat };
+}
