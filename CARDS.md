@@ -116,7 +116,7 @@ enemy settle.
 | Devil's Gardens | 2 | Operation | | | Deal 2 damage to an enemy unit and Suppress it. |
 | Panzer III | 3 | Tank | 3/3 | Blitz | |
 | Relentless Advance | 3 | Operation | | | A friendly unit that has attacked this turn can attack again. |
-| 88 mm Gun | 4 | Artillery | 4/3 | Ambush, Bombard | |
+| 88 mm Gun | 4 | Artillery | 4/2 | Ambush, Bombard | |
 | Stuka | 4 | Air | 3/3 | | Deploy: Deal 2 damage to an enemy unit. |
 | Afrika Korps | 5 | Infantry | 4/4 | | Your other units have +1 Strength. |
 | ★ Tiger I | 7 | Tank | 6/5 | Armor 2, Overrun | |

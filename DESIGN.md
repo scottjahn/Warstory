@@ -40,7 +40,7 @@ Agreed on 21 December 2026. The alternatives stay listed in case play testing ch
 | 7 | Is Supply capped? | **Yes, at 10** | No cap, or a lower one for shorter games |
 | 8 | Can units shield their leader? | **Yes, with the Guard keyword.** This bends your "any target" rule | No Guard: pure racing, and defensive leaders lose their identity |
 | 9 | Most units in play per side | **6**, the most that stay thumb-sized across a phone | 5 or 7 |
-| 10 | Starting life | **30** | 25 or 20 for faster games |
+| 10 | Starting life | **25** (30 until version 0.4) | 20 for faster games |
 | 11 | Online play | **Live games** with a turn timer | Also turn-a-day games with notifications, as Accord has (on the later list) |
 | 12 | Can leaders from different eras fight? | **Yes**, once a second era exists | Keep eras apart |
 
@@ -49,7 +49,7 @@ Agreed on 21 December 2026. The alternatives stay listed in case play testing ch
 ### Setup
 
 - Each player brings a leader and a deck of exactly **30 cards**: at most 2 copies of a card, and 1 of an Elite card.
-- Leaders start at **30 life**, which is also the most they can have.
+- Leaders start at **25 life**, which is also the most they can have.
 - A coin flip decides who goes first. The first player draws 3 cards. The second draws 4 and also gets a **Reserve
   Crate** (costs 0: gain 1 Supply this turn only) to make up for going second.
 - Each player may swap any of their opening cards once.

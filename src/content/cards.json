@@ -91,7 +91,7 @@
   { "id": "relentless-advance", "name": "Relentless Advance", "pool": "rommel", "cost": 3, "kind": "operation",
     "text": "A friendly unit that has attacked this turn can attack again.",
     "play": { "target": "friendlyUnit", "only": { "hasAttacked": true }, "effects": [{ "do": "readyAgain", "to": "target" }] } },
-  { "id": "88-mm-gun", "name": "88 mm Gun", "pool": "rommel", "cost": 4, "kind": "unit", "type": "artillery", "strength": 4, "toughness": 3, "keywords": ["ambush", "bombard"], "text": "" },
+  { "id": "88-mm-gun", "name": "88 mm Gun", "pool": "rommel", "cost": 4, "kind": "unit", "type": "artillery", "strength": 4, "toughness": 2, "keywords": ["ambush", "bombard"], "text": "" },
   { "id": "stuka", "name": "Stuka", "pool": "rommel", "cost": 4, "kind": "unit", "type": "air", "strength": 3, "toughness": 3, "keywords": [],
     "text": "Deploy: Deal 2 damage to an enemy unit.",
     "deploy": { "target": "enemyUnit", "effects": [{ "do": "damage", "amount": 2, "to": "target" }] } },

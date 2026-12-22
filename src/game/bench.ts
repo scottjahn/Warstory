@@ -1,5 +1,5 @@
 /** The test bench: a battle that starts with whatever cards you like, to try out rules and odd cases. */
-import { starterDecks } from '../content';
+import { content as real, starterDecks } from '../content';
 import { createGame, freshUnit, type Command, type Content, type GameState, type PlayerView, type Seat, type Unit } from '../engine';
 
 export type BenchUnit = { card: string } & Partial<Pick<Unit, 'damage' | 'buffs'>>;
@@ -40,8 +40,8 @@ export function benchGame({ you, enemy }: BenchSetup, content: Content): GameSta
 export const passes = (view: PlayerView): Command => (view.phase === 'swap' ? { type: 'swap', cards: [] } : { type: 'endTurn' });
 
 export const emptyBench = (): BenchSetup => ({
-  you: { leader: 'churchill', life: 30, supply: 10, units: [], hand: [] },
-  enemy: { leader: 'rommel', life: 30, supply: 10, units: [], hand: [] },
+  you: { leader: 'churchill', life: real.rules.startingLife, supply: 10, units: [], hand: [] },
+  enemy: { leader: 'rommel', life: real.rules.startingLife, supply: 10, units: [], hand: [] },
   enemyPlays: false,
 });
 

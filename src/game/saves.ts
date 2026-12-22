@@ -1,6 +1,6 @@
 /** The battle in progress, kept on this device. Every access is guarded, so the game also runs without storage. */
 import { LEVELS, type Level } from '../ai/planner';
-import { viewFor, type Content, type GameState, type Seat } from '../engine';
+import { unitStats, viewFor, type Content, type GameState, type Seat } from '../engine';
 import { describeBoard } from './log';
 import type { GameRecord } from './record';
 
@@ -70,14 +70,18 @@ export function loadChoices(content: Content, storage: Storage | null): Choices 
   }
 }
 
-/** Version 0.2 knew fewer rules. A battle saved by it goes on with nothing Suppressed and no keyword lost. */
-function fillIn(state: GameState): void {
+/**
+ * Makes a battle from an older version fit this one. Version 0.2 knew fewer rules: its battles go on with nothing
+ * Suppressed and no keyword lost. A unit whose card has less Toughness now keeps at least 1.
+ */
+function bringUpToDate(state: GameState, content: Content): void {
   for (const player of state.players) {
     player.lostUnitOn ??= 0;
     for (const unit of player.units) {
       unit.suppressedOn ??= 0;
       unit.lost ??= [];
     }
+    for (const unit of player.units) unit.damage = Math.min(unit.damage, unitStats(unit, player.units, content).maxToughness - 1);
   }
 }
 
@@ -89,13 +93,13 @@ export function loadBattle(content: Content, storage: Storage | null): SavedBatt
     const saved = JSON.parse(text) as SavedBattle;
     const { state, human, log } = saved;
     if (state.rules !== content.rules.version || state.phase === 'over' || !Array.isArray(log) || (human !== 0 && human !== 1)) return null;
-    fillIn(state);
     // Version 0.3 had one computer player, a little weaker than Normal.
     if (!LEVELS.includes(saved.level)) saved.level = 'normal';
     // A card or leader that no longer exists makes the game impossible to carry on.
     for (const player of state.players) {
       if (![...player.deck, ...player.hand.map((c) => c.card)].every((id) => content.cards[id])) return null;
     }
+    bringUpToDate(state, content);
     describeBoard(state, content);
     viewFor(state, human);
     return saved;

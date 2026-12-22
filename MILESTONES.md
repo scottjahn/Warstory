@@ -147,10 +147,10 @@ finish cleanly.
 **Done when** Normal beats the milestone 2 player at least 80% of the time, Hard beats Normal at least 60% of the time,
 no move takes more than 1 second on your phone, and Churchill against Rommel is between 45/55 and 55/45.
 
-**Measured** (22 December 2026, details in `BALANCE.md`): Hard beats Normal 63%. Churchill against Rommel is 50/50. The
-slowest move took 0.7 seconds in a browser slowed down 6 times. **Not reached:** Normal beats the milestone 2 player 54%
-and not 80%. Even the strongest player tried got only about 70%, because the cards drawn decide the rest. The changes to
-starting life and the 88 mm Gun proposed in `BALANCE.md` wait for a decision.
+**Measured** (22 December 2026, details in `BALANCE.md`): Hard beats Normal 65%. Churchill against Rommel is 49/51. The
+slowest move took 0.7 seconds in a browser slowed down 6 times. **Not reached:** Normal beats the milestone 2 player 55%
+and not 80%. Even the strongest player tried got only about 70%, because the cards drawn decide the rest. Starting life came
+down from 30 to 25 and the 88 mm Gun from 4/3 to 4/2. Games are still a little long (12 turns each), and going first wins 54%.
 
 ## 5. Deck builder
 

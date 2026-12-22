@@ -58,8 +58,8 @@ function carryOn(set: { hand?: string[]; mine?: string[]; theirs?: string[]; sup
   const units = (cards: string[] = []) => cards.map((card) => ({ card }));
   const state = benchGame(
     {
-      you: { leader: 'churchill', life: 30, supply: set.supply ?? 10, hand: set.hand ?? [], units: units(set.mine) },
-      enemy: { leader: 'rommel', life: set.life ?? 30, supply: 4, hand: [], units: units(set.theirs) },
+      you: { leader: 'churchill', life: content.rules.startingLife, supply: set.supply ?? 10, hand: set.hand ?? [], units: units(set.mine) },
+      enemy: { leader: 'rommel', life: set.life ?? content.rules.startingLife, supply: 4, hand: [], units: units(set.theirs) },
       enemyPlays: false,
     },
     content,
@@ -87,7 +87,7 @@ describe('a whole game', () => {
 
     fireEvent.click(within(result).getByRole('button', { name: 'Play again' }));
     expect(screen.getByRole('dialog', { name: 'Opening cards' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: `You, ${leader}, 30 life` })).toBeTruthy();
+    expect(screen.getByRole('button', { name: `You, ${leader}, 25 life` })).toBeTruthy();
   });
 });
 
@@ -136,7 +136,7 @@ describe('before committing', () => {
     carryOn({ mine: ['light-tank'], theirs: ['rifle-squad'] });
     press(/^Your Light Tank/);
     expect(find(/^Target Enemy Rifle Squad.*: takes 3 and is destroyed, your unit takes 1$/)).toBeTruthy();
-    expect(find(/^Target Enemy leader, Rommel, 30 life: takes 3$/)).toBeTruthy();
+    expect(find(/^Target Enemy leader, Rommel, 25 life: takes 3$/)).toBeTruthy();
   });
 
   it('only offers a unit with Guard while there is one', () => {
@@ -347,7 +347,7 @@ describe('the test bench', () => {
     press(/^Try "Overrun"$/);
     press(/^Your Desert Rats/);
     press(/^Target Enemy Rifle Squad/);
-    expect(find(/^Enemy leader, Rommel, 28 life/)).toBeTruthy();
+    expect(find(/^Enemy leader, Rommel, 23 life/)).toBeTruthy();
     expect(localStorage.getItem('warstory.battle')).toBe('mine');
     press(/^Battle log and menu$/);
     press(/^Back to the bench$/);
@@ -370,7 +370,7 @@ describe('the test bench', () => {
     expect(find(/^Air Strike/)).toBeTruthy();
     expect(find(/^Enemy leader, Rommel, 7 life/)).toBeTruthy();
     press(/^End turn$/);
-    expect(find(/^You, Churchill, 30 life/), 'the Cruiser stayed where it was').toBeTruthy();
+    expect(find(/^You, Churchill, 25 life/), 'the Cruiser stayed where it was').toBeTruthy();
   });
 
   it('offers no more cards than the rules allow', () => {
@@ -408,23 +408,23 @@ describe('dragging and holding', () => {
   it.each(['.counts', '.menu', '.bar'])('attacks the leader when let go anywhere on their bar: %s', (part) => {
     carryOn({ mine: ['light-tank'] });
     drag(find(/^Your Light Tank/)!, document.querySelector(part === '.bar' ? '.bar.theirs' : `.bar.theirs ${part}`)!);
-    expect(saved().state.players[1].life).toBe(27);
+    expect(saved().state.players[1].life).toBe(22);
   });
 
   it('attacks the leader when their bar is tapped beside the name', () => {
     carryOn({ mine: ['light-tank'] });
     const counts = document.querySelector('.bar.theirs .counts')!;
     fireEvent.click(counts);
-    expect(saved().state.players[1].life).toBe(30);
+    expect(saved().state.players[1].life).toBe(25);
     press(/^Your Light Tank/);
     fireEvent.click(counts);
-    expect(saved().state.players[1].life).toBe(27);
+    expect(saved().state.players[1].life).toBe(22);
   });
 
   it('does not attack the leader past a Guard, even on their bar', () => {
     carryOn({ mine: ['light-tank'], theirs: ['machine-gun-nest'] });
     drag(find(/^Your Light Tank/)!, document.querySelector('.bar.theirs')!);
-    expect(saved().state.players[1].life).toBe(30);
+    expect(saved().state.players[1].life).toBe(25);
   });
 
   it('deploys a unit by dragging it to the board', () => {

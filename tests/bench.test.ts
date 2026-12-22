@@ -47,7 +47,7 @@ const plays: Record<string, (table: Table) => void> = {
   },
   Overrun: ({ state, attempt }) => {
     attempt(attack('u1', 'u2'));
-    expect(state().players[1]).toMatchObject({ life: 28, units: [] });
+    expect(state().players[1]).toMatchObject({ life: content.rules.startingLife - 2, units: [] });
   },
   'Guard while Concealed': ({ state }) => {
     expect(attackTargets(viewFor(state(), 0), content)).toEqual(['leader1']);
@@ -76,7 +76,7 @@ const plays: Record<string, (table: Table) => void> = {
   'Attacking again': ({ state, attempt }) => {
     expect(attempt(play('c100', 'u1'))?.code).toBe('needsTarget');
     for (const command of [attack('u1', 'leader1'), play('c100', 'u1'), attack('u1', 'leader1')]) expect(attempt(command)).toBeNull();
-    expect(state().players[1].life).toBe(24);
+    expect(state().players[1].life).toBe(content.rules.startingLife - 6);
   },
   'Always-on effects': ({ state, attempt }) => {
     attempt(play('c100'));

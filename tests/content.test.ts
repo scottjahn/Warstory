@@ -8,6 +8,7 @@ import { legalCommands, unitStats, viewFor, type Card, type Content, type GameSt
 import { actWith, refusal, table, type Side } from './fixture';
 
 const cards = Object.values(content.cards);
+const full = content.rules.startingLife;
 
 describe('the content checker', () => {
   it('finds nothing wrong with the real cards and decks', () => {
@@ -168,7 +169,7 @@ describe('each unit', () => {
   it('Lancaster Bomber deals 1 damage to all enemy units', () => {
     const { you, enemy } = play('lancaster-bomber', undefined, { units: [big] }, { units: [big, 'motorcycle-scout', big] });
     expect(enemy.units.map((u) => u.damage)).toEqual([1, 1]);
-    expect([you.units[0].damage, enemy.life]).toEqual([0, 30]);
+    expect([you.units[0].damage, enemy.life]).toEqual([0, full]);
   });
 
   it('HMS Warspite restores 4 life to your leader', () => {
@@ -178,7 +179,7 @@ describe('each unit', () => {
   it('Panzergrenadiers have Blitz while you have a Tank', () => {
     const { state } = play('panzergrenadiers', undefined, { units: ['armored-car'] });
     expect(statsOf(state, 0, 1).keywords).toEqual(['blitz']);
-    expect(attack(state, 'u1', 'leader1').players[1].life).toBe(28);
+    expect(attack(state, 'u1', 'leader1').players[1].life).toBe(full - 2);
   });
 
   it('Afrika Korps gives your other units +1 Strength', () => {
@@ -217,7 +218,7 @@ describe('each unit', () => {
   });
 
   it.each([['desert-rats', 2], ['tiger-i', 4]])('%s sends %i through to the leader past a Rifle Squad', (card, beyond) => {
-    expect(attack(table({ units: [card] }, { units: ['rifle-squad'] }, content), 'a1', 'b1').players[1].life).toBe(30 - beyond);
+    expect(attack(table({ units: [card] }, { units: ['rifle-squad'] }, content), 'a1', 'b1').players[1].life).toBe(full - beyond);
   });
 
   it('Commandos cannot be chosen until they attack', () => {
@@ -229,7 +230,7 @@ describe('each unit', () => {
   });
 
   it.each(['motorcycle-scout', 'fighter-patrol', 'light-tank', 'spitfire-squadron', 'armored-car', 'panzer-iii'])('%s attacks at once', (card) => {
-    expect(attack(play(card).state, 'u1', 'leader1').players[1].life).toBe(30 - (content.cards[card] as UnitCard).strength);
+    expect(attack(play(card).state, 'u1', 'leader1').players[1].life).toBe(full - (content.cards[card] as UnitCard).strength);
   });
 });
 
@@ -244,13 +245,13 @@ describe('each operation', () => {
   });
 
   it('Field Repairs restores 5 life to a unit or the leader', () => {
-    expect(play('field-repairs', 'leader0', { life: 20 }).you.life).toBe(25);
+    expect(play('field-repairs', 'leader0', { life: 12 }).you.life).toBe(17);
     expect(play('field-repairs', 'a1', { units: [{ card: big, damage: 7 }] }).you.units[0].damage).toBe(2);
   });
 
   it('Forced March gives a friendly unit +4 Strength this turn', () => {
     const { state } = play('forced-march', 'a1', { units: ['rifle-squad'] });
-    expect(attack(state, 'a1', 'leader1').players[1].life).toBe(25);
+    expect(attack(state, 'a1', 'leader1').players[1].life).toBe(full - 5);
     expect(statsOf(actWith(content, state, 0, { type: 'endTurn' }).state, 0).strength).toBe(1);
   });
 
@@ -276,7 +277,7 @@ describe('each operation', () => {
   it('Artillery Barrage deals 2 damage to all enemy units', () => {
     const { you, enemy } = play('artillery-barrage', undefined, { units: [big] }, { units: [big, 'rifle-squad', big] });
     expect(enemy.units.map((u) => u.damage)).toEqual([2, 2]);
-    expect([you.units[0].damage, enemy.life]).toEqual([0, 30]);
+    expect([you.units[0].damage, enemy.life]).toEqual([0, full]);
   });
 
   it('Direct Hit destroys an enemy unit, whatever protects it', () => {
@@ -317,7 +318,7 @@ describe('each operation', () => {
   it('Relentless Advance lets a friendly unit that has attacked attack again', () => {
     const once = attack(table({ hand: ['relentless-advance'], units: ['light-tank'] }, {}, content), 'a1', 'leader1');
     const { state } = actWith(content, once, 0, { type: 'play', card: 'h1', target: 'a1' });
-    expect(attack(state, 'a1', 'leader1').players[1].life).toBe(24);
+    expect(attack(state, 'a1', 'leader1').players[1].life).toBe(full - 6);
   });
 
   it('Reserve Crate gains 1 Supply', () => {
@@ -336,7 +337,7 @@ describe('each Directive', () => {
   it('Flanking Strike gives a friendly unit +1 Strength and Blitz this turn', () => {
     const start = { ...table({}, { hand: ['rifle-squad'] }, content), active: 1 as const };
     const { state } = actWith(content, start, 1, { type: 'play', card: 'h1' }, { type: 'directive', target: 'u1' }, { type: 'attack', unit: 'u1', target: 'leader0' });
-    expect(state.players[0].life).toBe(28);
+    expect(state.players[0].life).toBe(full - 2);
     const later = actWith(content, state, 1, { type: 'endTurn' }).state;
     expect(statsOf(later, 1)).toMatchObject({ strength: 1, keywords: [] });
   });

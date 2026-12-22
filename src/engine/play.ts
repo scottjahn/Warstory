@@ -93,7 +93,8 @@ function restore(play: Play, target: TargetId, amount: number): void {
   let restored: number;
   if (seat !== undefined) {
     const player = play.state.players[seat];
-    restored = Math.min(amount, play.content.rules.startingLife - player.life);
+    // A battle saved before starting life came down can have a leader above the most they can have now.
+    restored = Math.max(0, Math.min(amount, play.content.rules.startingLife - player.life));
     player.life += restored;
   } else {
     const unit = findUnit(play.state, target)!;
