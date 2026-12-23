@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { content } from '../../content';
 import type { PlayerView } from '../../engine';
 import { NATION_MARKS } from '../icons';
@@ -6,7 +6,7 @@ import { FullCard } from './cards';
 import { Dialog } from './Dialog';
 
 /** The coin toss, and the one chance to swap opening cards. */
-export function Opening({ view, onSwap }: { view: PlayerView; onSwap: (cards: string[]) => void }) {
+export function Opening({ view, clock, onSwap }: { view: PlayerView; clock?: ReactNode; onSwap: (cards: string[]) => void }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const first = view.first === view.seat;
   const winner = first ? view.you.leader : view.opponent.leader;
@@ -19,6 +19,7 @@ export function Opening({ view, onSwap }: { view: PlayerView; onSwap: (cards: st
           <h2>{first ? 'You go first' : 'You go second'}</h2>
           <p>{first ? 'Tap any cards you would rather swap.' : 'You get an extra card and a Reserve Crate. Tap any cards you would rather swap.'}</p>
         </div>
+        {clock}
       </header>
       <div className="opening-cards">
         {view.you.hand.map(({ id, card }) => {

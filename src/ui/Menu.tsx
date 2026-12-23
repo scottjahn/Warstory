@@ -5,16 +5,15 @@ import { deckProblems } from '../engine';
 import { chosenDeck, type SavedDeck } from '../game/decks';
 import { leading, type Choices, type SavedBattle } from '../game/saves';
 import { open } from './address';
-import { NATION_MARKS } from './icons';
 import { install, takeUpdate, useInstall } from './install';
-
-const leaders = Object.values(content.leaders);
-const lastName = (id: string) => content.leaders[id].name.split(' ').at(-1)!;
+import { DeckPick, lastName, LeaderPick } from './Picks';
 
 export const LEVEL_NAMES: Record<Level, string> = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 
 interface Props {
   saved: SavedBattle | null;
+  /** There is an online game to go back to. */
+  seated: boolean;
   /** What is picked now: at first, what was picked last time. */
   choices: Choices;
   decks: SavedDeck[];
@@ -23,27 +22,11 @@ interface Props {
   onStart: () => void;
 }
 
-export function Menu({ saved, choices, decks, onChoose, onContinue, onStart }: Props) {
+export function Menu({ saved, seated, choices, decks, onChoose, onContinue, onStart }: Props) {
   const { you, opponent, level } = choices;
   const device = useInstall();
 
-  const pick = (label: string, value: string, choose: (id: string) => void) => (
-    <fieldset>
-      <legend>{label}</legend>
-      <div className="leaders">
-        {leaders.map((l) => (
-          <label key={l.id} className={value === l.id ? 'chosen' : ''}>
-            <input type="radio" name={label} value={l.id} checked={value === l.id} onChange={() => choose(l.id)} />
-            <span className="mark">{NATION_MARKS[l.id]}</span>
-            <span className="who">{lastName(l.id)}</span>
-            <span className="nation">{l.nation}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
   const { directive } = content.leaders[you];
-  const mine = decks.filter((deck) => deck.leader === you);
   const deck = chosenDeck(you, choices.decks[you], decks);
   const problems = deckProblems(deck.cards, you, content);
 
@@ -54,6 +37,12 @@ export function Menu({ saved, choices, decks, onChoose, onContinue, onStart }: P
         <button type="button" className="news" onClick={takeUpdate}>
           New version ready
           <small>Tap to update</small>
+        </button>
+      )}
+      {seated && (
+        <button type="button" className="primary" onClick={() => open('#online')}>
+          Back to your online game
+          <small>The clock keeps running without you</small>
         </button>
       )}
       {saved && (
@@ -68,28 +57,14 @@ export function Menu({ saved, choices, decks, onChoose, onContinue, onStart }: P
           onStart();
         }}
       >
-        {pick('You lead', you, (id) => onChoose(leading(choices, id)))}
+        <LeaderPick label="You lead" value={you} onPick={(id) => onChoose(leading(choices, id))} />
         <p className="directive-text">
           <b>{directive.name}</b> {directive.text}
         </p>
-        <div className="deck-choice">
-          <label>
-            Deck
-            <select value={'id' in deck ? deck.id : ''} onChange={(e) => onChoose({ ...choices, decks: { ...choices.decks, [you]: e.target.value } })}>
-              <option value="">Starter deck</option>
-              {mine.map(({ id, name, cards }) => (
-                <option key={id} value={id}>{`${name || 'No name'}${deckProblems(cards, you, content).length > 0 ? ' (not finished)' : ''}`}</option>
-              ))}
-            </select>
-          </label>
+        <DeckPick leader={you} value={'id' in deck ? deck.id : ''} decks={decks} problems={problems} onPick={(id) => onChoose({ ...choices, decks: { ...choices.decks, [you]: id } })}>
           <button type="button" onClick={() => open(`#leader/${you}`)}>Leader and decks</button>
-        </div>
-        {problems.length > 0 && (
-          <div id="deck-problems">
-            {problems.map((problem) => <p key={problem} className="problem">{problem}</p>)}
-          </div>
-        )}
-        {pick('Against', opponent, (id) => onChoose({ ...choices, opponent: id }))}
+        </DeckPick>
+        <LeaderPick label="Against" value={opponent} onPick={(id) => onChoose({ ...choices, opponent: id })} />
         <fieldset>
           <legend>Difficulty</legend>
           <div className="levels">
@@ -106,6 +81,12 @@ export function Menu({ saved, choices, decks, onChoose, onContinue, onStart }: P
           {saved && <small>Gives up the battle in progress</small>}
         </button>
       </form>
+      {!seated && (
+        <button type="button" onClick={() => open('#online')}>
+          Play online
+          <small>Against a friend, or whoever is waiting</small>
+        </button>
+      )}
       <footer>
         <span>{`Version ${version}`}</span>
         <a href="#bench">Test bench</a>

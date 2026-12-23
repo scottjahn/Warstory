@@ -7,6 +7,7 @@ import { keepOnDevice } from './install';
 import './styles.css';
 import './battle/battle.css';
 import './decks/decks.css';
+import './online/online.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

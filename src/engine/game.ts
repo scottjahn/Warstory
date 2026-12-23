@@ -2,7 +2,7 @@ import { copyState } from './copy';
 import { deckProblems } from './deck';
 import { validate } from './legal';
 import { attack, draw, endTurn, finish, playCard, swapCards, useDirective, type Play } from './play';
-import { nextInt, seedRng, shuffle } from './rng';
+import { nextInt, seedRng, shuffle, type RngState } from './rng';
 import type { Command, Content, GameEvent, GameState, PlayerState, RuleError, Seat } from './types';
 import { otherSeat } from './units';
 import { viewFor } from './view';
@@ -18,14 +18,20 @@ export interface Step {
   events: GameEvent[];
 }
 
+/**
+ * Where a game's chance begins. A whole number is easy to write down, but someone could try them all until one gives the
+ * hand they hold. A game between people who should not know each other's cards takes 128 random bits.
+ */
+export type Seed = number | RngState;
+
 /** Shuffles both decks, tosses the coin and deals the opening hands. Throws if a deck is not legal. */
-export function createGame(setup: { seed: number; players: [PlayerSetup, PlayerSetup] }, content: Content): Step {
+export function createGame(setup: { seed: Seed; players: [PlayerSetup, PlayerSetup] }, content: Content): Step {
   const { rules } = content;
   for (const { leader, deck } of setup.players) {
     const problems = deckProblems(deck, leader, content);
     if (problems.length > 0) throw new Error(`Illegal deck: ${problems.join(' ')}`);
   }
-  const rng = seedRng(setup.seed);
+  const rng: RngState = typeof setup.seed === 'number' ? seedRng(setup.seed) : [...setup.seed];
   const first = nextInt(rng, 0, 1) as Seat;
   const player = ({ leader, deck }: PlayerSetup): PlayerState => {
     const shuffled = [...deck];
@@ -86,7 +92,7 @@ export function apply(state: GameState, seat: Seat, command: Command, content: C
       endTurn(play, seat);
       break;
     case 'concede':
-      finish(play, otherSeat(seat), 'concede');
+      finish(play, otherSeat(seat), command.timeout ? 'timeout' : 'concede');
       break;
   }
   return { state: play.state, events: play.events };

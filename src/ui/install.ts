@@ -65,6 +65,25 @@ export function takeUpdate(): void {
   waiting?.postMessage('update');
 }
 
+/** Fetches the newest version now, instead of waiting for the browser to look, and starts it. */
+export async function updateNow(): Promise<void> {
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    await registration?.update();
+    const next = registration?.waiting ?? registration?.installing;
+    if (next) {
+      while (next.state === 'installing') await new Promise((resolve) => next.addEventListener('statechange', resolve, { once: true }));
+      if (next.state === 'installed') {
+        waiting = next;
+        return takeUpdate();
+      }
+    }
+  } catch {
+    // Without a copy on the device, or a connection, opening the page again is all there is to try.
+  }
+  location.reload();
+}
+
 export function install(): void {
   void offer?.prompt();
   // An offer can be used once. The browser makes a new one if this is turned down.

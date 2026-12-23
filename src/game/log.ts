@@ -98,9 +98,18 @@ export function describeEvents(events: GameEvent[], before: Sides, after: Sides,
         return [`${side(e.seat)} ends the turn.`];
       case 'gameOver':
         if (e.result.winner === 'draw') return ['Both leaders fall. The game is a draw.'];
-        return [`${side(e.result.winner)} wins: ${side(otherSeat(e.result.winner))} ${e.result.reason === 'concede' ? 'concedes' : 'is eliminated'}.`];
+        return [`${side(e.result.winner)} wins: ${side(otherSeat(e.result.winner))} ${{ life: 'is eliminated', concede: 'concedes', timeout: 'runs out of time' }[e.result.reason]}.`];
     }
   });
+}
+
+/** One step's log lines as one player sees them, with a heading where a new turn begins. */
+export function describeStep(events: GameEvent[], before: PlayerView, after: PlayerView, content: Content): string[] {
+  const at = events.findIndex((e) => e.type === 'turnStarted');
+  const lines = (part: GameEvent[]) => describeEvents(part, sidesOf(before), sidesOf(after), content);
+  if (at < 0) return lines(events);
+  const { seat, turn } = events[at] as Extract<GameEvent, { type: 'turnStarted' }>;
+  return [...lines(events.slice(0, at)), `# Turn ${turn}: ${sideName(sidesOf(after), seat, content)}`, ...lines(events.slice(at + 1))];
 }
 
 /** Both sides at a glance, one line each. */

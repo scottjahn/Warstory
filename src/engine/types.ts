@@ -176,7 +176,7 @@ export interface PlayerState {
   nextCard: number;
 }
 
-export type EndReason = 'life' | 'concede';
+export type EndReason = 'life' | 'concede' | 'timeout';
 export interface Result {
   winner: Seat | 'draw';
   reason: EndReason;
@@ -208,7 +208,8 @@ export type Command =
   | { type: 'attack'; unit: string; target: TargetId }
   | { type: 'directive'; target?: TargetId }
   | { type: 'endTurn' }
-  | { type: 'concede' };
+  /** `timeout` is for an online game's server, when a player has missed too many turns. */
+  | { type: 'concede'; timeout?: true };
 
 export type GameEvent =
   | { type: 'gameStarted'; first: Seat }

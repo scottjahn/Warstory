@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { content } from '../../content';
 import { attackBar, costOf, leaderTarget, legalCommands, otherSeat, preview, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
 import type { Battle } from '../../game/battle';
+import type { Room } from '../../game/online/protocol';
 import { ICONS, NATION_MARKS } from '../icons';
+import { Clock, TimeWarning } from '../online/Clock';
 import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
 import { CloseUp, type Look } from './CloseUp';
 import { CopyGame } from './CopyGame';
@@ -39,15 +41,30 @@ function lunge(root: HTMLElement | null, events: GameEvent[]): void {
   unit.animate([{ transform: 'none', zIndex: 5 }, { transform: `translate(${x}px, ${y}px) scale(1.08)`, zIndex: 5, offset: 0.5, easing: 'ease-out' }, { transform: 'none', zIndex: 5 }], { duration: 520, easing: 'ease-in' });
 }
 
+/** What an online battle has besides the game itself. */
+export interface OnlineStatus {
+  connected: boolean;
+  /** When time runs out for whoever is to move, or null when the game is over. */
+  deadline: number | null;
+  /** This player's time ran out last turn. */
+  warned: boolean;
+  room: Room;
+  onRematch: () => void;
+}
+
+/** Someone playing online, by name if they gave one. */
+const nameOf = ({ opponent }: Room): string => opponent?.name || 'The other player';
+
 interface Props {
   battle: Battle;
+  online?: OnlineStatus;
   onLeave: () => void;
   onAgain: () => void;
   /** Where leaving goes, for a battle that is not saved. */
   exit?: string;
 }
 
-export function BattleScreen({ battle, onLeave, onAgain, exit }: Props) {
+export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) {
   const { view, events, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
   const [selection, setSelection] = useState<Selection>(null);
   /** One of the player's own units, about to be hit by their own card if they tap it again. */
@@ -60,7 +77,7 @@ export function BattleScreen({ battle, onLeave, onAgain, exit }: Props) {
 
   // Everything stays lit while the player's own action is being shown. Touching the screen hurries that along, and the
   // battle checks every command again anyway.
-  const myTurn = view.phase === 'main' && view.active === view.seat;
+  const myTurn = view.phase === 'main' && view.active === view.seat && (online?.connected ?? true);
   const commands = useMemo(() => (myTurn ? legalCommands(view, content) : []), [view, myTurn]);
   const source = toSource(selection);
   const chosen = useMemo(() => commandsFor(source, commands), [source, commands]);
@@ -231,14 +248,15 @@ export function BattleScreen({ battle, onLeave, onAgain, exit }: Props) {
       {bar(false)}
       {row(opponent.units, false)}
       <section className="desk" aria-label="Orders">
-        <Desk view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} random={expected?.random ?? false} onPlay={() => plain && act(plain)} onLook={lookAt} />
+        <Desk online={online} view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} random={expected?.random ?? false} onPlay={() => plain && act(plain)} onLook={lookAt} />
         {over ? (
           <button type="button" className="end-turn" onClick={() => setResultSeen(false)}>
             Show result
           </button>
         ) : (
-          <button type="button" className={`end-turn${finished ? ' usable' : ''}`} disabled={!myTurn} onClick={() => act({ type: 'endTurn' })}>
-            End turn
+          <button type="button" className={`end-turn${finished ? ' usable' : ''}${online ? ' timed' : ''}`} disabled={!myTurn} aria-label="End turn" onClick={() => act({ type: 'endTurn' })}>
+            <span>End turn</span>
+            {online && <Clock deadline={online.deadline} />}
           </button>
         )}
       </section>
@@ -266,7 +284,9 @@ export function BattleScreen({ battle, onLeave, onAgain, exit }: Props) {
       {drag && <DragLine drag={drag} card={drag.source.startsWith('card:') ? content.cards[you.hand.find((c) => `card:${c.id}` === drag.source)?.card ?? ''] : undefined} aiming={aims.size > 0} />}
       <p className="sr-only" aria-live="polite">{log.at(-1)}</p>
 
-      {view.phase === 'swap' && !you.swapped && <Opening view={view} onSwap={(cards) => act({ type: 'swap', cards })} />}
+      {online && <TimeWarning deadline={myTurn ? online.deadline : null} />}
+
+      {view.phase === 'swap' && !you.swapped && (online?.connected ?? true) && <Opening view={view} clock={online && <Clock deadline={online.deadline} />} onSwap={(cards) => act({ type: 'swap', cards })} />}
       {look && <CloseUp look={look} onClose={() => setLook(null)} />}
       {sheet === 'log' && (
         <LogSheet
@@ -280,14 +300,17 @@ export function BattleScreen({ battle, onLeave, onAgain, exit }: Props) {
           onLeave={onLeave}
           exit={exit}
           copy={<CopyGame battle={battle} />}
+          about={online && `${nameOf(online.room)} leads ${lastName(opponent.leader)}.${over ? '' : ' The clock keeps running.'}`}
+          offline={online && !online.connected}
         />
       )}
-      {over && !resultSeen && sheet === null && <ResultDialog view={view} copy={<CopyGame battle={battle} />} onAgain={onAgain} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
+      {over && !resultSeen && sheet === null && <ResultDialog view={view} copy={<CopyGame battle={battle} />} again={online ? <Rematch online={online} /> : <button type="button" className="primary" onClick={onAgain}>Play again</button>} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
     </div>
   );
 }
 
 interface DeskProps {
+  online?: OnlineStatus;
   view: PlayerView;
   events: GameEvent[];
   myTurn: boolean;
@@ -302,7 +325,7 @@ interface DeskProps {
 }
 
 /** The strip between the two rows: what is happening, or what the player has picked up and can do with it. */
-function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, random, onPlay, onLook }: DeskProps) {
+function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFire, random, onPlay, onLook }: DeskProps) {
   /** `about` makes the text a button that opens the close-up, where every special word is explained. */
   const note = (title: ReactNode, text: ReactNode, extra: { hint?: string; big?: boolean; action?: ReactNode; about?: { name: string; what: string } } = {}) => {
     const words = (
@@ -336,6 +359,7 @@ function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, rand
   );
   const enemy = lastName(view.opponent.leader);
 
+  if (online && !online.connected && view.phase !== 'over') return note('No connection', 'Trying again. The game waits for you until your time runs out.');
   const played = events.find((e) => e.type === 'cardPlayed');
   if (played?.type === 'cardPlayed' && played.seat !== view.seat) {
     const card = content.cards[played.card];
@@ -394,8 +418,10 @@ function Desk({ view, events, myTurn, selection, aims, plain, friendlyFire, rand
   }
 
   if (view.phase === 'over') return note('The battle is over', null);
-  if (view.active !== view.seat) return note(`${enemy}'s turn`, null);
-  return note(<>Your turn <small>{`Turn ${view.turn}`}</small></>, 'Tap a card or a unit to see what it can do.');
+  const away = online?.room.opponent?.here === false ? 'They have lost the connection. The game goes on when they are back or their time runs out.' : null;
+  if (view.phase === 'swap') return note(`Waiting for ${enemy}`, away ?? 'They are still choosing their opening cards.');
+  if (view.active !== view.seat) return note(`${enemy}'s turn`, away);
+  return note(<>Your turn <small>{`Turn ${view.turn}`}</small></>, online?.warned ? 'Your time ran out last turn. If it does again, you lose.' : 'Tap a card or a unit to see what it can do.');
 }
 
 function DragLine({ drag, card, aiming }: { drag: { from: { x: number; y: number }; x: number; y: number }; card: Card | undefined; aiming: boolean }) {
@@ -414,22 +440,35 @@ function DragLine({ drag, card, aiming }: { drag: { from: { x: number; y: number
   );
 }
 
-function ResultDialog({ view, copy, onAgain, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; copy: ReactNode; onAgain: () => void; onLeave: () => void; exit?: string; onLook: () => void }) {
+/** Both have to want a rematch, so the button also says what the other player has done about it. */
+function Rematch({ online: { connected, room, onRematch } }: { online: OnlineStatus }) {
+  const { opponent } = room;
+  if (!opponent || opponent.left) return <p role="status">{`${nameOf(room)} has left.`}</p>;
+  if (room.rematch) return <p role="status">{`Waiting for ${opponent.name || 'the other player'} to accept a rematch…`}</p>;
+  return (
+    <>
+      {opponent.rematch && <p role="status">{`${nameOf(room)} wants a rematch.`}</p>}
+      <button type="button" className="primary" disabled={!connected} onClick={onRematch}>{opponent.rematch ? 'Accept the rematch' : 'Ask for a rematch'}</button>
+    </>
+  );
+}
+
+function ResultDialog({ view, copy, again, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; copy: ReactNode; again: ReactNode; onLeave: () => void; exit?: string; onLook: () => void }) {
   const { winner, reason } = view.result!;
   const won = winner === view.seat;
   const [title, text] =
     winner === 'draw'
       ? ['A draw', 'Both leaders fell at the same moment.']
       : won
-        ? ['Victory', `${lastName(view.opponent.leader)} ${reason === 'concede' ? 'conceded' : 'was eliminated'}.`]
-        : ['Defeat', reason === 'concede' ? 'You conceded.' : `${lastName(view.opponent.leader)} won with ${view.opponent.life} life left.`];
+        ? ['Victory', `${lastName(view.opponent.leader)} ${{ life: 'was eliminated', concede: 'conceded', timeout: 'ran out of time twice in a row' }[reason]}.`]
+        : ['Defeat', reason === 'concede' ? 'You conceded.' : reason === 'timeout' ? 'Your time ran out twice in a row.' : `${lastName(view.opponent.leader)} won with ${view.opponent.life} life left.`];
   return (
     <Dialog label={title} className={`result ${won ? 'won' : 'lost'}`}>
       <h2>{title}</h2>
       <p>{text}</p>
       <p>{view.turn === 1 ? 'Over in 1 turn.' : `${view.turn} turns between you.`}</p>
       <footer>
-        <button type="button" className="primary" onClick={onAgain}>Play again</button>
+        {again}
         <button type="button" onClick={onLook}>Look at the board</button>
         {copy}
         <button type="button" onClick={onLeave}>{exit}</button>

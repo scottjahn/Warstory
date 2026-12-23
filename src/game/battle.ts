@@ -1,26 +1,15 @@
 /**
  * One battle as the screen sees it: a view to draw, what is happening right now, and a way to send commands. It has no
- * React in it. Online play will offer the same face in milestone 6.
+ * React in it. `online/onlineBattle.ts` offers the same face for a game on a server.
  */
 import type { Level } from '../ai/planner';
-import { apply, createGame, eventsFor, seedRng, viewFor, type Command, type Content, type GameEvent, type PlayerSetup, type PlayerView, type RuleError, type Seat, type Step } from '../engine';
-import { describeEvents, sideName, sidesOf } from './log';
+import { apply, createGame, eventsFor, seedRng, viewFor, type Command, type Content, type PlayerSetup, type RuleError, type Seat, type Step } from '../engine';
+import { describeStep } from './log';
 import type { Opponent } from './opponent';
-import { framesFor, type Frame } from './playback';
+import { framesFor } from './playback';
 import { moveText, type GameRecord } from './record';
 import { saveBattle, type SavedBattle, type Storage } from './saves';
-
-export interface BattleSnapshot {
-  /** The view to draw. While something is being shown this can be behind the game itself. */
-  view: PlayerView;
-  /** What is being shown right now. */
-  events: GameEvent[];
-  /** Counts frames, so the screen can tell two alike apart. */
-  frame: number;
-  /** The player may act: it is their move and everything has been shown. */
-  ready: boolean;
-  log: string[];
-}
+import { newStage, type BattleSnapshot } from './stage';
 
 export interface Battle {
   subscribe(listener: () => void): () => void;
@@ -31,9 +20,10 @@ export interface Battle {
   hurry(): void;
   /** Stops all timers. The battle can be carried on later from its save. */
   leave(): void;
-  /** How the battle began and every move since, or undefined if it did not begin with a deal. */
+  /** How the battle began and every move since, or undefined if it did not begin with a deal or is played online. */
   record(): GameRecord | undefined;
-  level: Level;
+  /** Missing when the opponent is a person. */
+  level?: Level;
 }
 
 export interface BattleOptions {
@@ -58,21 +48,12 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
   let { state, log, record } = saved;
   // The computer's own dice, not the game's. They only settle ties between equally good moves.
   const dice = seedRng(state.nextUnit * 1000 + state.turn);
-  const listeners = new Set<() => void>();
-  let queue: Frame[] = [];
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let frame = 0;
   /** Goes up whenever an answer the computer is still thinking about would come too late. */
   let question = 0;
-  let snapshot: BattleSnapshot;
 
   const waitsFor = (seat: Seat) => (state.phase === 'swap' ? !state.players[seat].swapped : state.phase === 'main' && state.active === seat);
 
-  function publish(view: PlayerView, events: GameEvent[]): void {
-    const ready = events.length === 0 && queue.length === 0 && waitsFor(human);
-    snapshot = { view, events, frame: ++frame, ready, log };
-    listeners.forEach((listener) => listener());
-  }
+  const stage = newStage(viewFor(state, human), () => ({ ready: waitsFor(human), log }));
 
   function commit(step: Step, seat: Seat, command: Command): void {
     const before = viewFor(state, human);
@@ -82,26 +63,20 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
     state = step.state;
     record = record && { ...record, moves: [...record.moves, moveText(seat, command)] };
     saveBattle({ state, human, log, level, record }, storage);
-    if (pace === 'normal') queue.push(...framesFor(before, after, events));
+    if (pace === 'normal') stage.add(framesFor(before, after, events));
   }
 
   /** Shows the next frame, or lets the computer move, or hands over to the player. */
   function advance(): void {
-    timer = undefined;
-    const next = queue.shift();
-    if (next) {
-      publish(next.view, next.events);
-      timer = setTimeout(advance, next.ms);
-      return;
-    }
+    if (stage.next(advance)) return;
     if (waitsFor(computer) && pace === 'normal') {
-      publish(viewFor(state, human), []);
+      stage.show(viewFor(state, human), []);
       // The screen is drawn first, in case the computer has to think here and not in a worker.
-      timer = setTimeout(() => computerMoves(THINKING), 0);
+      stage.after(0, () => computerMoves(THINKING));
       return;
     }
     while (waitsFor(computer)) if (!computerMoves()) return;
-    publish(viewFor(state, human), []);
+    stage.show(viewFor(state, human), []);
   }
 
   function carryOut(command: Command): void {
@@ -118,16 +93,16 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
       if (asked !== question) return;
       carryOut(command);
       // The player may still be choosing which opening cards to swap, and has no need to see this.
-      if (state.phase === 'swap') queue = [];
+      if (state.phase === 'swap') stage.clear();
       advance();
     };
     if (answer instanceof Promise) {
-      const paused = new Promise<void>((resolve) => (timer = setTimeout(resolve, pause)));
+      const paused = new Promise<void>((resolve) => stage.after(pause, resolve));
       void Promise.all([answer, paused]).then(([command]) => goOn(command));
       return false;
     }
     if (pause > 0) {
-      timer = setTimeout(() => goOn(answer), pause);
+      stage.after(pause, () => goOn(answer));
       return false;
     }
     carryOut(answer);
@@ -135,11 +110,10 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
   }
 
   function hurry(): void {
-    if (queue.length === 0 && timer === undefined) return;
+    if (!stage.busy()) return;
     if (!waitsFor(human) && state.phase !== 'over') return;
-    clearTimeout(timer);
+    stage.clear();
     question++;
-    queue = [];
     advance();
   }
 
@@ -147,51 +121,34 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
     const step = apply(state, human, command, content);
     if ('error' in step) return step.error;
     hurry();
-    clearTimeout(timer);
+    stage.clear();
     question++;
-    queue = [];
     commit(step, human, command);
     advance();
     return null;
   }
 
-  snapshot = { view: viewFor(state, human), events: [], frame, ready: waitsFor(human), log };
   // Swapping opening cards happens at the same time for both, so the computer settles its own straight away.
   // The player settles theirs without waiting for it.
   if (state.phase === 'swap' && waitsFor(computer)) {
     if (computerMoves()) {
-      queue = [];
-      snapshot = { ...snapshot, view: viewFor(state, human), log };
+      stage.clear();
+      stage.show(viewFor(state, human), []);
     }
   } else if (!waitsFor(human)) {
     advance();
   }
 
   return {
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    getSnapshot: () => snapshot,
+    subscribe: stage.subscribe,
+    getSnapshot: stage.getSnapshot,
     dispatch,
     hurry,
     leave() {
-      clearTimeout(timer);
-      timer = undefined;
       question++;
-      queue = [];
-      listeners.clear();
+      stage.close();
     },
     record: () => record,
     level,
   };
-}
-
-/** One step's log lines, with a heading where a new turn begins. */
-function describeStep(events: GameEvent[], before: PlayerView, after: PlayerView, content: Content): string[] {
-  const at = events.findIndex((e) => e.type === 'turnStarted');
-  const lines = (part: GameEvent[]) => describeEvents(part, sidesOf(before), sidesOf(after), content);
-  if (at < 0) return lines(events);
-  const { seat, turn } = events[at] as Extract<GameEvent, { type: 'turnStarted' }>;
-  return [...lines(events.slice(0, at)), `# Turn ${turn}: ${sideName(sidesOf(after), seat, content)}`, ...lines(events.slice(at + 1))];
 }

@@ -177,6 +177,8 @@ they were. A deck code is about 42 letters long.
 
 ## 6. Online play (MVP)
 
+*Built 22 December 2026. The container and real phones are still to be tested, by you.*
+
 **Build**
 - The server from `ARCHITECTURE.md` sections 5 and 6: rooms, invite links, turn timer, reconnecting, saved matches,
   rematch, quick match
@@ -184,14 +186,21 @@ they were. A deck code is about 42 letters long.
 - Dockerfile, GitHub Action to publish the image, hosting notes for Caddy
 
 **You test**
-1. Add the service to your compose file and Caddyfile, and open its address.
-2. Play a full game: phone on mobile data against a computer on Wi-Fi.
+1. Add the service to your compose file and Caddyfile (`server/README.md`), and open its address. The first time, make the
+   package public on GitHub.
+2. Tap "Play online", then "Make a game", and send yourself the link. Play a full game: phone on mobile data against a
+   computer on Wi-Fi. Then ask for a rematch.
 3. Lock the phone for 30 seconds during a turn, then carry on.
 4. Restart the container during a game. The game carries on.
 5. Let the timer run out twice. That player loses.
 
 **Done when** all five work, and automated tests show that nothing sent to a player reveals hidden cards, altered or
 repeated messages change nothing, and 50 games can run at once on your server.
+
+**Measured** (22 December 2026), with the built server and desktop browsers, not in the container: 50 games at once, 5,400
+moves, half answered within 3 ms and the slowest in 12 ms, using 59 MB. A page frozen for 30 seconds was back in play 0.7
+seconds after waking. A game went on after the server was restarted, and after it was updated to a version with a changed
+card. Of 56 mistakes planted in the online code, the tests catch all 56.
 
 **This is the MVP:** two complete leaders, a real opponent, deck building, and online play.
 

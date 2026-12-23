@@ -213,9 +213,11 @@ Churchill and Roosevelt, as heads of government, stand for their own countries.
 reply. None of them can see your hand or either deck's order, and none gets extra Supply. The main menu offers your last
 choice again.
 
-**Online.** No accounts, as in Accord: your browser holds a private key to your seat. A turn has a 90-second timer. If
-your connection drops, the game waits for you up to the timer and you rejoin where you were. Missing two turns in a row
-loses the game.
+**Online.** No accounts, as in Accord: your browser holds a private key to your seat. The battle begins once both players are
+connected. A turn has a 90-second timer. If your connection drops, the game waits for you up to the timer and you rejoin
+where you were. When the timer runs out your turn ends as it stands, and missing two turns in a row loses the game. Both
+choose their opening cards at the same time, against one timer; whoever runs out keeps theirs, which does not count as a missed
+turn. In a quick match neither player sees the other's name.
 
 **Campaign.** Five battles per leader, each with one rule that captures the event. Churchill's as an example:
 

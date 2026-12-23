@@ -79,7 +79,7 @@ export function loadChoices(content: Content, storage: Storage | null): Choices 
  * Makes a battle from an older version fit this one. Version 0.2 knew fewer rules: its battles go on with nothing
  * Suppressed and no keyword lost. A unit whose card has less Toughness now keeps at least 1.
  */
-function bringUpToDate(state: GameState, content: Content): void {
+export function bringUpToDate(state: GameState, content: Content): void {
   for (const player of state.players) {
     player.lostUnitOn ??= 0;
     for (const unit of player.units) {
@@ -90,6 +90,12 @@ function bringUpToDate(state: GameState, content: Content): void {
   }
 }
 
+/** Whether this version of the game has the rules, cards and leaders that a game needs to go on. */
+export function canCarryOn(state: GameState, content: Content): boolean {
+  if (state.rules !== content.rules.version) return false;
+  return state.players.every((p) => content.leaders[p.leader] && [...p.deck, ...p.hand.map((c) => c.card), ...p.units.map((u) => u.card)].every((id) => content.cards[id]));
+}
+
 /** The saved battle, or null if there is none or this version of the game cannot carry it on. */
 export function loadBattle(content: Content, storage: Storage | null): SavedBattle | null {
   try {
@@ -97,13 +103,9 @@ export function loadBattle(content: Content, storage: Storage | null): SavedBatt
     if (!text) return null;
     const saved = JSON.parse(text) as SavedBattle;
     const { state, human, log } = saved;
-    if (state.rules !== content.rules.version || state.phase === 'over' || !Array.isArray(log) || (human !== 0 && human !== 1)) return null;
+    if (!canCarryOn(state, content) || state.phase === 'over' || !Array.isArray(log) || (human !== 0 && human !== 1)) return null;
     // Version 0.3 had one computer player, a little weaker than Normal.
     if (!LEVELS.includes(saved.level)) saved.level = 'normal';
-    // A card or leader that no longer exists makes the game impossible to carry on.
-    for (const player of state.players) {
-      if (![...player.deck, ...player.hand.map((c) => c.card)].every((id) => content.cards[id])) return null;
-    }
     bringUpToDate(state, content);
     describeBoard(state, content);
     viewFor(state, human);

@@ -4,6 +4,8 @@ import type { Level } from '../ai/planner';
 import { deckProblems } from '../engine';
 import { newBattle, openBattle, type Battle, type BattleOptions } from '../game/battle';
 import { chosenDeck, deckBox, type SavedDeck } from '../game/decks';
+import { readCode } from '../game/online/protocol';
+import { loadSeat } from '../game/online/seat';
 import { opponentAt } from '../game/opponent';
 import { browserStorage, clearBattle, loadBattle, leading, loadChoices, saveChoices, type Choices } from '../game/saves';
 import { goUp, open, useAddress } from './address';
@@ -12,6 +14,7 @@ import { Bench } from './Bench';
 import { DeckEditor } from './decks/DeckEditor';
 import { LeaderPage } from './decks/LeaderPage';
 import { Menu } from './Menu';
+import { OnlinePage } from './online/OnlinePage';
 
 interface Props {
   /** Tests play at once and with a known seed. */
@@ -33,6 +36,8 @@ export function App({ pace = 'normal', seed = anySeed }: Props) {
 
   const [screen, leader, id] = address.slice(1).split('/');
   if (screen === 'bench') return <Bench pace={pace} />;
+  // In the address of an invitation the code stands where a leader does for the other screens.
+  if (screen === 'online' || screen === 'join') return <OnlinePage code={screen === 'join' ? readCode(leader ?? '') : null} pace={pace} decks={decks} />;
   if (!['leader', 'deck'].includes(screen) || !content.leaders[leader]) return <Game pace={pace} seed={seed} decks={decks} />;
   const deck = screen === 'deck' && decks.find((d) => d.id === id && d.leader === leader);
   if (deck) {
@@ -88,6 +93,7 @@ function Game({ pace, seed, decks }: Required<Props> & { decks: SavedDeck[] }) {
   return (
     <Menu
       saved={saved}
+      seated={loadSeat(storage) !== null}
       choices={choices}
       decks={decks}
       onChoose={choose}

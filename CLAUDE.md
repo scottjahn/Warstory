@@ -33,6 +33,10 @@ next. Scott's notes from testing go in `TODO.md`.
   pixels from the next. Check that size, a phone on its side, a tablet and a desktop after changing it.
 - **The computer player counts steps, never time,** so it plays the same on every device and in every test.
 - **Interface tests find things by accessible name,** so every button needs one that says what it does right now.
+- **The server believes nothing a browser says.** `readClientMessage` in `protocol.ts` copies out the fields it knows, so a new
+  field has to be added there. What goes out is made only from `viewFor` and `eventsFor`.
+- **A match is on disk before anyone is told of a move,** so the server can stop at any moment and lose nothing.
+- **A new screen state for online play** must fit the sizes above too: no connection, the other player away, a missed turn.
 - **Units are cleared away in `settle`,** after a whole effect or attack, never in the middle of one.
 - **Never put a real host name in the repository;** it is public.
 
@@ -47,6 +51,9 @@ next. Scott's notes from testing go in `TODO.md`.
   `--set rules.startingLife=25` tries a change without editing a file; `--players hard,normal` compares two levels
 - `npm run learn`: works out `src/ai/weights.json` again from self-played games. Run it, twice over, after cards or rules
   change much
+- `npm run server` beside `npm run dev`: online play while developing. `npm run build && npm run build:server && npm run serve`
+  is what the container runs
+- `npm run crowd -- --server localhost:8080 --games 50`: that many games at once against a running server of the same version
 - `npm run dev`, `npm run build`, `npm run typecheck`
 
 ## Layout
@@ -57,14 +64,19 @@ next. Scott's notes from testing go in `TODO.md`.
 - `src/ai/`: computer players. `planner.ts` plans a whole turn (Easy, Normal, Hard), `judge.ts` says how good a position is
   with the learned numbers in `weights.json`, `simplePlayer.ts` is the milestone 2 player, kept to measure against
 - `src/game/`: client logic with no React. `battle.ts` one battle as the screen sees it, `playback.ts` events into
-  animation frames, `saves.ts` the battle kept in the browser, `decks.ts` the player's own decks, `deckCode.ts` a deck as a
+  animation frames, `stage.ts` shows them one after another, `saves.ts` the battle kept in the browser, `decks.ts` the player's own decks, `deckCode.ts` a deck as a
   short code, `log.ts` the battle log, `record.ts` a game as text and
   back, `opponent.ts` the computer player in its web worker,
-  `bench.ts` the test bench and its odd cases
-- `src/runner/`: headless games, the balance report and learning
-- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `address.ts` which
+  `bench.ts` the test bench and its odd cases. `online/`: `protocol.ts` every message, `session.ts` the connection and the seat,
+  `onlineBattle.ts` a battle on a server with the same face as `battle.ts`
+- `src/server/`: `match.ts` two seats and a game, `lobby.ts` rooms, keys and the clock, `store.ts` matches on disk, `app.ts`
+  pages and sockets, `main.ts` the settings. `server/` has the Dockerfile and the hosting notes
+- `src/runner/`: headless games, the balance report, learning and the crowd
+- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `online/` making and
+  joining games, `Picks.tsx` choosing a leader and deck, `address.ts` which
   screen is open, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
   and updating
-- `pwa/`: the service worker and the build step that lists the files for it. Check changes with `npm run build` and
+- `pwa/`: the service worker, the build step that lists the files for it, and `rulesPrint.ts`, the fingerprint a page and a
+  server must share. Check changes with `npm run build` and
   `npm run preview`; the dev server does not use it
 - Raise `version` in `package.json` with each milestone; the main menu shows it

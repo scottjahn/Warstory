@@ -36,11 +36,11 @@ units and battle effects behind these elements, which keep the numbers, the touc
 | `src/engine/` | Rules, seeded random numbers, what each player may see | nothing outside itself |
 | `src/content/` | Leaders, biographies, cards, keywords, starter decks and rule numbers, with a checker | `engine` types |
 | `src/ai/` | Computer players | `engine` |
-| `src/game/` | Sessions (local and online), saved decks, autosave, the battle log. No React | `engine`, `content`, `ai` |
+| `src/game/` | Battles on this device, saved decks, autosave, the battle log. `online/` is the browser's side of online play. No React | `engine`, `content`, `ai` |
 | `src/ui/` | React screens and styles | `engine`, `content`, `ai`, `game` |
-| `src/server/` | Rooms, WebSocket, storage, page serving | `engine`, `content`, `game/online` message types |
-| `src/runner/` | Headless games and balance reports | `engine`, `content`, `ai`, `game` |
-| `pwa/` | Service worker and the build step that fills it in | nothing |
+| `src/server/` | Rooms, the clock, WebSocket, storage, page serving | `engine`, `content`, and from `game` the messages, the battle log and the check of old saves |
+| `src/runner/` | Headless games, balance reports and the crowd for a running server | `engine`, `content`, `ai`, `game` |
+| `pwa/` | Service worker, the build step that fills it in, and the fingerprint of the rules | nothing |
 | `server/` | Dockerfile and hosting notes | |
 | `tests/` | All tests | anything |
 
@@ -60,7 +60,7 @@ interface GameState {
   active: Seat;
   players: [PlayerState, PlayerState];
   nextUnit: number;
-  result: null | { winner: Seat | 'draw'; reason: 'life' | 'concede' };   // 'timeout' joins in milestone 6
+  result: null | { winner: Seat | 'draw'; reason: 'life' | 'concede' | 'timeout' };
 }
 
 type Command =
@@ -69,7 +69,7 @@ type Command =
   | { type: 'attack'; unit: UnitId; target: TargetId }
   | { type: 'directive'; target?: TargetId }
   | { type: 'endTurn' }
-  | { type: 'concede' };
+  | { type: 'concede'; timeout?: true };     // only the server says that time ran out
 
 createGame({ seed, players }, content): { state, events }
 apply(state, seat, command, content): { state, events } | { error: RuleError }
@@ -131,8 +131,8 @@ missing cards, illegal starter decks, card text that has no matching effect, and
 The server must never send anything a player should not know, because anyone can read what their browser receives.
 
 - The opponent's hand and both decks are sent as **counts only**.
-- The random seed and generator state **never leave the server**. Online games must start from 128 random bits, not the
-  small whole numbers used in tests, or a player could try every seed until one matches their hand (milestone 6).
+- The random seed and generator state **never leave the server**. Online games start from 128 random bits, not the
+  small whole numbers used elsewhere, or a player could try every seed until one matches their hand.
 - **Card ids give nothing away.** Cards in the deck have no id. A card in hand has one that only its owner is told, and a
   unit gets a new public one when it is deployed.
 - The computer player receives a `PlayerView` like anyone else, so it cannot cheat by accident.
@@ -140,8 +140,8 @@ The server must never send anything a player should not know, because anyone can
 
 ### From engine to screen
 
-`src/game/battle.ts` holds one battle and is all the screen talks to: `getSnapshot`, `subscribe`, `dispatch`. Online
-play will offer the same face.
+`src/game/battle.ts` holds one battle and is all the screen talks to: `getSnapshot`, `subscribe`, `dispatch`. An online
+battle (`src/game/online/onlineBattle.ts`) has the same face, and both show their frames through `src/game/stage.ts`.
 
 1. A command changes the game and saves it at once, so closing the browser at any moment loses nothing.
 2. `playback.ts` turns the events into **frames**: a view, what is happening in it, and how long to show it. Things that
@@ -183,41 +183,57 @@ it gets with these cards; the rest is the luck of the draw.
 ### How a game runs
 
 1. A player picks a leader and deck and creates a room, or presses Quick Match.
-2. The server returns a six-character code, an invite link and a **private seat key**, which the browser stores.
-3. The second player joins with the code. The server checks both decks, shuffles, and starts the game.
+2. The server returns a six-character code and a **private seat key**, which the browser stores. The page makes the invite link.
+3. The second player joins with the code. The server checks both decks, and shuffles and starts once both are connected.
 4. Each command goes to the server. The server applies it, saves the match, and sends each player their own events and
    view.
 5. After the game either player can ask for a rematch.
 
 ### Messages on `/ws`
 
+`src/game/online/protocol.ts` has them all.
+
 | From the browser | From the server |
 | --- | --- |
-| `hello` (build, seat key if there is one) | `welcome` (seat, full view) |
-| `create`, `join`, `quickMatch` | `room` (code, who is here) |
-| `command` (number, command) | `update` (number, events, view, time left) |
-| `rematch`, `leave` | `rejected` (reason), `reload` (new version is out) |
+| `hello` (build, seat key if there is one) | `hello`, or `reload` when the server has other rules |
+| `create`, `join`, `quickMatch` | `seat` (private key), `room` (code, who is here) |
+| | `welcome` (the whole view, the log, time left), when a game begins and after every new connection |
+| `command` (game, number, command) | `update` (events, view, time left) to both players |
+| `rematch`, `leave` | `room`, `gone` (the seat is no more) |
+| `ping` | `pong`; `rejected` (reason); `replaced` (the seat was opened in a newer window) |
 
-Commands are numbered so that one sent twice after a dropped connection counts once.
+- Commands are numbered, so one sent twice after a dropped connection counts once, and one meant for the last game does
+  nothing in the next.
+- The server answers from `viewFor` and `eventsFor` alone, so nothing hidden can be in a message.
+- `build` is a fingerprint of the engine, the cards and the messages (`pwa/rulesPrint.ts`). A change to a screen does not
+  part a page from a server; a change to a card does.
+
+`match.ts` holds two seats and a game and knows nothing of time or networks. `lobby.ts` has the rooms, the keys and the clock, and
+talks to things it can send messages to, so tests play whole evenings without a network. `app.ts` joins it to real sockets.
 
 ### Staying connected
 
 Phones cut connections whenever the screen locks, so this must be routine:
 
 - The browser reconnects by itself with its seat key and receives a full view. There is nothing to catch up on.
-- The turn timer belongs to the server. If it runs out, the turn ends. Two in a row lose the game.
+- Everything the browser sends gets an answer. Without one for 6 seconds it connects again, whatever the browser believes, and
+  it asks at once when the screen is unlocked. The server checks every connection each 15 seconds.
+- The newest connection holds the seat, so nothing still on its way over an old one can do anything.
+- The turn timer belongs to the server. If it runs out, the turn ends. Two in a row lose the game. It runs one second longer
+  than the screen shows, for moves made at the last moment.
 - Every match is written to disk after each command, so a server restart or an update does not end games in progress.
 - A match saved under rules the new version no longer supports ends as a draw, with a message.
 
 ### Fair use
 
-Messages are checked for shape and size and limited per connection. Codes cannot be guessed at speed because joins are
-limited per address, as in Accord. Player names are limited in length and shown as plain text. There is no chat; a few
+Messages are checked for shape and size, copied field by field, and limited to 60 in 10 seconds per connection. Codes and keys
+cannot be guessed at speed: 30 wrong ones a minute per address, after which not even a right one is looked at. The server
+keeps only a fingerprint of each seat key. Player names are limited in length and shown as plain text. There is no chat; a few
 fixed phrases come in milestone 10.
 
 ## 6. Hosting
 
-Same as your other games: one image, one Caddy entry.
+Same as your other games: one image, one Caddy entry. [`server/README.md`](server/README.md) has the steps.
 
 ```yaml
 services:
@@ -248,7 +264,7 @@ warstory.example.com {
 
 - `/api/hello` answers health checks.
 - The image is built for amd64 and arm64.
-- The GitHub Pages copy plays offline modes. For online play it takes the server's address in Settings, as
+- The GitHub Pages copy plays offline modes. For online play it asks for the server's address, as
   Frontline1944 does. The repository is public, so no real host name goes in it.
 
 ## 7. PWA
@@ -278,7 +294,7 @@ warstory.example.com {
 | **Replay** | A recorded game replays to exactly the same end |
 | **Secrecy** | Changing hidden cards never changes what the opponent receives |
 | **Screens** | A whole game played through the real interface in jsdom |
-| **Server** | Two pretend players finish a game, including dropped connections and a restart |
+| **Server** | Whole games on a pretend network and over real sockets: every message searched for hidden cards, repeated and altered messages, cut and frozen connections, restarts, 50 games at once |
 | **Balance** | Computer against computer, against the targets in `DESIGN.md` section 8 |
 
 GitHub Actions runs everything except the long balance report on each push. A failing test stops both the Pages deploy

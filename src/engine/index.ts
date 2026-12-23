@@ -1,5 +1,5 @@
 export * from './types';
-export { apply, createGame, type PlayerSetup, type Step } from './game';
+export { apply, createGame, type PlayerSetup, type Seed, type Step } from './game';
 export { canAdd, canUse, copiesAllowed, deckProblems } from './deck';
 export { attackBar, attackTargets, legalCommands, validate } from './legal';
 export { imagine, preview, UNKNOWN, type Outcome, type Change } from './preview';

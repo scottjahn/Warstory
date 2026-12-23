@@ -1,0 +1,81 @@
+/* Playing online: making and joining a game, and the clock in the battle. */
+.online-page h1 {
+  align-self: center;
+}
+.online-page > header {
+  min-height: 3.5rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  color: var(--muted);
+}
+.field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--ground-2);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.125rem;
+}
+.menu-page form.join {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.join .field {
+  flex: 1;
+}
+.join input {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.notice {
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--go);
+  border-radius: 4px;
+}
+.invite {
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.code {
+  padding: 0.5rem 0;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.clock {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.end-turn .clock {
+  display: block;
+}
+.clock.soon {
+  color: var(--go);
+}
+/* The clock matters most to whoever is waiting, so it stays readable when the button cannot be used. */
+.end-turn.timed:disabled {
+  border-color: var(--edge);
+  opacity: 1;
+}
+.end-turn.timed:disabled > span:first-child {
+  opacity: 0.4;
+}
+.opening header .clock {
+  margin-left: auto;
+  align-self: flex-start;
+  font-size: 1.5rem;
+}
