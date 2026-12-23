@@ -221,7 +221,7 @@ button small {
   color: var(--go);
 }
 
-.menu-page footer {
+.menu-page > footer {
   min-height: 2.75rem;
   display: flex;
   align-items: center;

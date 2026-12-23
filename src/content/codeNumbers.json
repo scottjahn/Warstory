@@ -1,0 +1,14 @@
+{
+  "leaders": ["churchill", "rommel"],
+  "cards": [
+    "rifle-squad", "combat-engineers", "motorcycle-scout", "veteran-infantry", "machine-gun-nest", "field-medic",
+    "quartermaster", "fighter-patrol", "sharpshooter", "torpedo-boat", "light-tank", "field-gun",
+    "mortar-team", "entrenched-infantry", "flak-battery", "medium-tank", "anti-tank-gun", "field-officer",
+    "destroyer", "medium-bomber", "heavy-tank", "cruiser", "battleship", "field-repairs",
+    "forced-march", "fortify", "smoke-screen", "strafing-run", "air-strike", "requisition",
+    "artillery-barrage", "direct-hit", "home-guard", "commandos", "operation-dynamo", "spitfire-squadron",
+    "desert-rats", "matilda-ii", "their-finest-hour", "bletchley-park", "lancaster-bomber", "hms-warspite",
+    "armored-car", "panzergrenadiers", "captured-fuel", "devils-gardens", "panzer-iii", "relentless-advance",
+    "88-mm-gun", "stuka", "afrika-korps", "tiger-i"
+  ]
+}

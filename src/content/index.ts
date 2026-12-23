@@ -1,11 +1,14 @@
 import type { Card, Content, Leader, RuleNumbers } from '../engine';
+import lives from './biographies.json';
 import cards from './cards.json';
+import numbers from './codeNumbers.json';
 import decks from './decks.json';
 import leaders from './leaders.json';
 import rules from './rules.json';
 
 const byId = <T extends { id: string }>(items: T[]): Record<string, T> => {
-  const record = Object.fromEntries(items.map((item) => [item.id, item]));
+  // Without a prototype, so that a made-up id such as "constructor" from a deck or an address finds nothing.
+  const record: Record<string, T> = Object.assign(Object.create(null), Object.fromEntries(items.map((item) => [item.id, item])));
   if (Object.keys(record).length !== items.length) throw new Error('Two cards or leaders share an id');
   return record;
 };
@@ -16,6 +19,22 @@ export const content: Content = {
   cards: byId(cards as unknown as Card[]),
   leaders: byId(leaders as unknown as Leader[]),
 };
+
+/** Who a leader was, for their page in the game. Every fact is checked; `CARDS.md` lists the sources. */
+export interface Biography {
+  years: string;
+  role: string;
+  /** How they play, in a sentence. */
+  style: string;
+  text: string[];
+}
+export const biographies: Record<string, Biography> = lives;
+
+/**
+ * The number of a leader or card in a deck code is its place in these lists. New ones go at the end, and nothing is ever
+ * moved or taken out, or the codes people have sent each other would turn into other decks.
+ */
+export const codeNumbers: { leaders: string[]; cards: string[] } = numbers;
 
 export interface Deck {
   name: string;

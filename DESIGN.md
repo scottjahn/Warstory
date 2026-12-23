@@ -143,6 +143,13 @@ These settle the cases that otherwise become bugs.
 A leader's own cards fill at most 19 of the 30 places, so every deck needs at least 11 common cards. That keeps deck
 building meaningful with a small first set. More leader cards can be added later without changing any rule.
 
+### Building a deck
+
+- A leader can have any number of saved decks beside the starter deck, which itself never changes.
+- A deck is kept as it is built, finished or not. One that breaks a rule cannot start a battle, and always says why.
+- A **deck code** is a deck as a short text, such as `WS-040GG0G7…`. It can be pasted with the message around it. A code
+  works for ever: later versions of the game give the same deck, or say what is no longer allowed in it.
+
 ## 5. WW2 leaders
 
 ### The line-up
@@ -224,8 +231,14 @@ Before each battle there is a short scene, and after it a short note on what rea
 
 ## 7. Screens
 
-Main menu, leader choice, deck list, deck builder, battle, battle result, campaign map, online lobby, rules and
-keywords, settings.
+Main menu, leader with biography and decks, deck builder, battle, battle result, campaign map, online lobby, rules and
+keywords, settings. The battle never scrolls; the others may. The device's Back button goes back a screen.
+
+### The deck builder
+
+One card to a row, with its text, so that nothing has to be opened to be read. A row is dark until the card is in the
+deck and then looks like paper. The cost curve is also the cost filter: tap a column to see only those cards. The count
+stays on screen at the top.
 
 ### The battle screen on a phone
 

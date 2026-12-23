@@ -269,7 +269,7 @@ describe('the main menu', () => {
   });
 
   it('is not confused by choices it cannot use', () => {
-    for (const bad of ['nonsense', '{"you":"nobody"}', '{"level":"godlike"}', 'null']) {
+    for (const bad of ['nonsense', '{"you":"nobody"}', '{"level":"godlike"}', '{"decks":null}', 'null']) {
       localStorage.setItem('warstory.choices', bad);
       show();
       expect(chosen(), bad).toEqual(['churchill', 'rommel', 'normal']);

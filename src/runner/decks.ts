@@ -1,16 +1,16 @@
 /** Decks for test games. */
 import { content, starterDecks } from '../content';
-import { nextInt, seedRng, shuffle, type PlayerSetup } from '../engine';
+import { canUse, copiesAllowed, nextInt, seedRng, shuffle, type PlayerSetup } from '../engine';
 
 export const starter = (leader: string): PlayerSetup => ({ leader, deck: starterDecks[leader].cards });
 
 /** Any legal deck, so that cards left out of the starter decks are played too. */
 export function randomDeck(leader: string, seed: number): PlayerSetup {
   const rng = seedRng(seed);
-  const { deckSize, copies, eliteCopies } = content.rules;
+  const { deckSize } = content.rules;
   const deck = Object.values(content.cards)
-    .filter((card) => card.pool === 'common' || card.pool === leader)
-    .flatMap((card) => Array<string>(nextInt(rng, 0, 1) === 0 ? 0 : card.elite ? eliteCopies : copies).fill(card.id));
+    .filter((card) => canUse(leader, card))
+    .flatMap((card) => Array<string>(nextInt(rng, 0, 1) === 0 ? 0 : copiesAllowed(card, content)).fill(card.id));
   shuffle(rng, deck);
   // Too few cards: try again with other dice.
   return deck.length < deckSize ? randomDeck(leader, seed + 1_000_003) : { leader, deck: deck.slice(0, deckSize) };

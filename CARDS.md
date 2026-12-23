@@ -209,7 +209,9 @@ own cards may go up to 2 over, because they are the reason to pick that leader.
 
 ## Checks on the history
 
-The names here come from general knowledge and must be checked against a source before release (milestone 10). Points to
+### Cards, still to check
+
+The card names come from general knowledge and must be checked against a source before release (milestone 10). Points to
 look at first:
 
 - **Night Witches** were the Soviet 588th Night Bomber Regiment, which flew light biplanes.
@@ -219,3 +221,15 @@ look at first:
 - **P-51 Mustang** and other late-war equipment arrived after some of the leaders' famous battles. The set covers the whole
   war, so this is allowed.
 - **Suicide attacks** are left out. They began in late 1944, after Yamamoto's death, and make poor material for a game.
+
+### Sources for the biographies
+
+The leaders' biographies in the game (`src/content/biographies.json`) were compared with these pages on 22 December 2026:
+
+- **Winston Churchill:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Winston_Churchill); the speech of 4 June 1940,
+  [Hansard](https://api.parliament.uk/historic-hansard/commons/1940/jun/04/war-situation); how many died in the Bengal
+  famine, [Wikipedia](https://en.wikipedia.org/wiki/Bengal_famine_of_1943)
+- **Erwin Rommel:** his life, death and place under Hitler,
+  [US Holocaust Memorial Museum](https://encyclopedia.ushmm.org/content/en/article/erwin-rommel) and
+  [Wikipedia](https://en.wikipedia.org/wiki/Erwin_Rommel); how the "good German" picture was made,
+  [Wikipedia](https://en.wikipedia.org/wiki/Rommel_myth)

@@ -48,7 +48,12 @@ export interface Choices {
   you: string;
   opponent: string;
   level: Level;
+  /** For each leader the id of the saved deck to play with. A leader who is not in it plays the starter deck. */
+  decks: Record<string, string>;
 }
+
+/** The same choices with another leader. Leading the one you were facing swaps the two, since few people want that match. */
+export const leading = (choices: Choices, you: string): Choices => ({ ...choices, you, opponent: choices.opponent === you ? choices.you : choices.opponent });
 
 const CHOICES = 'warstory.choices';
 
@@ -61,10 +66,10 @@ export function saveChoices(choices: Choices, storage: Storage | null): void {
 }
 
 export function loadChoices(content: Content, storage: Storage | null): Choices {
-  const usual: Choices = { you: 'churchill', opponent: 'rommel', level: 'normal' };
+  const usual: Choices = { you: 'churchill', opponent: 'rommel', level: 'normal', decks: {} };
   try {
-    const { you, opponent, level } = { ...usual, ...(JSON.parse(storage?.getItem(CHOICES) ?? '{}') as Partial<Choices>) };
-    return content.leaders[you] && content.leaders[opponent] && LEVELS.includes(level) ? { you, opponent, level } : usual;
+    const { you, opponent, level, decks } = { ...usual, ...(JSON.parse(storage?.getItem(CHOICES) ?? '{}') as Partial<Choices>) };
+    return content.leaders[you] && content.leaders[opponent] && LEVELS.includes(level) ? { you, opponent, level, decks: { ...decks } } : usual;
   } catch {
     return usual;
   }

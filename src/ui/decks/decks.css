@@ -1,0 +1,386 @@
+/* The leader screen and the deck builder. Unlike the battle these scroll, with the way back always in view. */
+.leader-page,
+.deck-page {
+  justify-content: flex-start;
+  padding-top: 0;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+.leader-page > header,
+.deck-page > header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 -1rem;
+  padding: max(0.4rem, env(safe-area-inset-top)) 0.75rem 0.4rem;
+  background: var(--mine);
+}
+.leader-page h1 {
+  padding: 0;
+  border: 0;
+  font-size: 1.625rem;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.leader-page > header .mark {
+  font-size: 2.5rem;
+}
+.leader-page h2,
+.deck-page h2 {
+  font-size: 1.3125rem;
+  line-height: 1.1;
+}
+.menu-page button.back {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(0 0 0 / 0.28);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.leader-page section,
+.deck-page section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.actions > button {
+  flex: 1 1 auto;
+}
+.menu-page button.danger {
+  border-color: var(--signal);
+  color: #ffb3a3;
+}
+.menu-page button:disabled {
+  opacity: 0.4;
+}
+.problem {
+  color: var(--go);
+  font-size: 1.0625rem;
+}
+
+.deck-list,
+.short-list,
+.card-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.deck-list button {
+  width: 100%;
+  border-color: var(--edge);
+  background: var(--ground-2);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.deck-list .unfinished {
+  color: var(--go);
+}
+
+/* Which deck to play with, on the main menu */
+.deck-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.deck-choice > * {
+  flex: 1 1 9rem;
+}
+.deck-choice label {
+  min-width: 0;
+  color: var(--muted);
+}
+.deck-choice select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.2rem;
+  padding: 0.3rem 0.5rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--ground-2);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.125rem;
+  text-overflow: ellipsis;
+}
+
+/* The deck builder */
+.deck-page header input,
+.search input,
+.code-box {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--ground);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.125rem;
+}
+.deck-page header input {
+  flex: 1;
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(0 0 0 / 0.28);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.deck-page .total {
+  flex: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.deck-page .total.ready {
+  color: var(--go);
+}
+
+.filters {
+  display: grid;
+  gap: 0.5rem;
+}
+.curve,
+.kinds {
+  display: grid;
+  gap: 0.2rem;
+}
+.curve {
+  grid-template-columns: repeat(7, 1fr);
+}
+.kinds {
+  grid-template-columns: repeat(6, 1fr);
+}
+.filters .curve button,
+.filters .kinds button,
+.filters .search button {
+  padding: 0.2rem;
+  border-color: var(--edge);
+  background: var(--ground-2);
+}
+.filters button[aria-pressed='true'],
+.filters .search button[aria-pressed='true'] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+.filters .kinds button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.kinds svg {
+  font-size: 1.375rem;
+}
+.curve button {
+  display: grid;
+  justify-items: stretch;
+  gap: 0.2rem;
+}
+.column {
+  height: 2.75rem;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  font-size: 1rem;
+  line-height: 1;
+}
+.column i {
+  flex: none;
+  max-height: calc(100% - 1.1rem);
+  border-radius: 2px 2px 0 0;
+  background: var(--mine);
+}
+.deck-page .curve .cost {
+  position: static;
+  font-size: 1.125rem;
+}
+.search {
+  display: flex;
+  gap: 0.5rem;
+}
+.search input {
+  flex: 1;
+}
+.filters .search button {
+  flex: none;
+  padding-inline: 0.75rem;
+}
+
+/* One card to a row: dark while it is not in the deck, and paper like a real card once it is */
+.card-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.4rem;
+}
+.card-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem 2rem 2.75rem;
+  align-items: center;
+  padding-right: 0.3rem;
+  border: 2px solid var(--edge);
+  border-radius: 5px;
+  background: var(--ground-2);
+}
+.card-rows li.in {
+  border-color: var(--paper-2);
+  background: var(--paper);
+  color: var(--ink);
+}
+.menu-page .card-rows button {
+  padding: 0;
+  border: 0;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 1.75rem;
+}
+.menu-page .card-rows .in button {
+  background: rgb(0 0 0 / 0.1);
+}
+.menu-page .card-rows li .about {
+  display: grid;
+  grid-template: 'cost name' auto 'art type' auto 'art text' 1fr / 2rem minmax(0, 1fr);
+  align-self: stretch;
+  column-gap: 0.5rem;
+  padding: 0.35rem 0.4rem;
+  background: none;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+}
+.about > .cost {
+  grid-area: cost;
+  position: static;
+  font-size: 1.25rem;
+}
+.about .art {
+  grid-area: art;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  margin-top: 0.2rem;
+  padding: 0.15rem 0;
+  border-radius: 3px;
+  color: var(--ink);
+  font-size: 1.5rem;
+}
+.about .art:not(.air, .land, .naval) {
+  background: var(--paper-2);
+}
+.about .name {
+  grid-area: name;
+  align-self: center;
+  padding: 0;
+  font-size: 1.1875rem;
+  text-align: left;
+}
+.about .type {
+  grid-area: type;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 0.95;
+}
+.about .type .strength {
+  margin-left: 0.35rem;
+}
+.about .strength,
+.about .toughness {
+  position: static;
+  height: auto;
+  font-size: 1rem;
+  line-height: 1.15;
+}
+.about .text {
+  grid-area: text;
+  line-height: 1.1;
+}
+.count {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-align: center;
+}
+.nothing button {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+/* Sheets */
+.deck-sheet form,
+.deck-sheet footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.deck-sheet footer {
+  width: 100%;
+}
+.deck-sheet footer button {
+  flex: 1 1 8rem;
+}
+.code-box {
+  width: 100%;
+  height: 6rem;
+}
+.short-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-size: 1.0625rem;
+}
+.short-list li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.15rem 0.25rem 0.15rem 0;
+}
+.short-list .cost {
+  position: static;
+  font-size: 1.0625rem;
+}
+
+@media (min-width: 700px) {
+  .leader-page,
+  .deck-page {
+    max-width: 76rem;
+    padding-inline: 1.5rem;
+  }
+  .leader-page > header,
+  .deck-page > header {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+  }
+  .leader-page {
+    max-width: 44rem;
+  }
+  .deck-page .actions > button {
+    flex: 0 1 auto;
+  }
+}
+/* The filters go beside each other once there is room, so more cards are on the first screen */
+@media (min-width: 900px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .search {
+    grid-column: 1 / -1;
+  }
+}

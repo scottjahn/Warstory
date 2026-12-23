@@ -21,7 +21,9 @@ next. Scott's notes from testing go in `TODO.md`.
 - **A new fine-print rule in `DESIGN.md`** needs a test in `tests/keywords.test.ts`, and a case in `BENCH_CASES` if it is easy
   to get wrong.
 - **A save from an older version must still load.** Fill in new state fields in `saves.ts`; a battle may be waiting on a
-  tablet that updates itself.
+  tablet that updates itself. The same goes for saved decks.
+- **A new card or leader goes at the end of `src/content/codeNumbers.json`.** Never move or remove one there: deck codes that
+  people have sent each other depend on the places in that list.
 - **Rule tests use `tests/fixture.ts`,** so balance changes to real cards never break them.
 - **`src/runner/check.ts` works out the rules for itself** instead of asking the engine. Extend it with each new rule.
 - **Following a step's events from the old view must give the new view.** `applyEvent` in `src/game/playback.ts` does
@@ -51,15 +53,17 @@ next. Scott's notes from testing go in `TODO.md`.
 
 - `src/engine/`: `types.ts` all shapes, `legal.ts` what is allowed, `play.ts` what happens, `view.ts` what each player
   sees, `preview.ts` what a command would do, `game.ts` the way in
-- `src/content/`: leaders, cards, starter decks, keywords and rule numbers; `check.ts` finds mistakes in them
+- `src/content/`: leaders, biographies, cards, starter decks, keywords and rule numbers; `check.ts` finds mistakes in them
 - `src/ai/`: computer players. `planner.ts` plans a whole turn (Easy, Normal, Hard), `judge.ts` says how good a position is
   with the learned numbers in `weights.json`, `simplePlayer.ts` is the milestone 2 player, kept to measure against
 - `src/game/`: client logic with no React. `battle.ts` one battle as the screen sees it, `playback.ts` events into
-  animation frames, `saves.ts` the battle kept in the browser, `log.ts` the battle log, `record.ts` a game as text and
+  animation frames, `saves.ts` the battle kept in the browser, `decks.ts` the player's own decks, `deckCode.ts` a deck as a
+  short code, `log.ts` the battle log, `record.ts` a game as text and
   back, `opponent.ts` the computer player in its web worker,
   `bench.ts` the test bench and its odd cases
 - `src/runner/`: headless games, the balance report and learning
-- `src/ui/`: React screens; `battle/` is the battle screen, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
+- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `address.ts` which
+  screen is open, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
   and updating
 - `pwa/`: the service worker and the build step that lists the files for it. Check changes with `npm run build` and
   `npm run preview`; the dev server does not use it

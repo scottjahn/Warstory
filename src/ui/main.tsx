@@ -6,6 +6,7 @@ import { App } from './App';
 import { keepOnDevice } from './install';
 import './styles.css';
 import './battle/battle.css';
+import './decks/decks.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

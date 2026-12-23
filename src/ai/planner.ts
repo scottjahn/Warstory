@@ -2,7 +2,7 @@
  * The computer player. It thinks through its whole turn, action after action, on a game made up from what it can see, and
  * then makes the first move of the best turn it found. Counting steps instead of time keeps it the same on every device.
  */
-import { apply, imagine, legalCommands, nextInt, otherSeat, seedRng, shuffle, UNKNOWN, viewFor, type Command, type Content, type GameState, type PlayerView, type RngState, type Seat, type Unit } from '../engine';
+import { apply, canUse, copiesAllowed, imagine, legalCommands, nextInt, otherSeat, seedRng, shuffle, UNKNOWN, viewFor, type Command, type Content, type GameState, type PlayerView, type RngState, type Seat, type Unit } from '../engine';
 import { judge, WEIGHTS, type Weights } from './judge';
 
 export type Level = 'easy' | 'normal' | 'hard';
@@ -118,8 +118,8 @@ const strengthOf = (unit: Unit, content: Content): number => {
 function guessCards(state: GameState, seat: Seat, rng: RngState, content: Content): string[] {
   const player = state.players[seat];
   const pool = Object.values(content.cards)
-    .filter((c) => c.pool === 'common' || c.pool === player.leader)
-    .flatMap((c) => Array<string>(Math.max(0, (c.elite ? content.rules.eliteCopies : content.rules.copies) - player.units.filter((u) => u.card === c.id).length)).fill(c.id));
+    .filter((c) => canUse(player.leader, c))
+    .flatMap((c) => Array<string>(Math.max(0, copiesAllowed(c, content) - player.units.filter((u) => u.card === c.id).length)).fill(c.id));
   shuffle(rng, pool);
   return pool;
 }

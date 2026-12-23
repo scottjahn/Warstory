@@ -20,7 +20,7 @@ export const typeName = (card: Card): string => `${card.elite ? 'Elite ' : ''}${
 const isLand = (card: Card): boolean => card.kind === 'unit' && isOfType(card, 'land');
 
 /** The picture for a card's type, on sky, land or sea. */
-function Art({ card }: { card: Card }) {
+export function Art({ card }: { card: Card }) {
   const ground = card.kind !== 'unit' ? '' : isLand(card) ? ' land' : ` ${card.type}`;
   return <span className={`art${ground}`}>{TYPE_ICONS[card.kind === 'unit' ? card.type : 'operation']}</span>;
 }

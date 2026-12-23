@@ -1,8 +1,10 @@
-import { useState } from 'react';
 import { version } from '../../package.json';
 import { LEVELS, type Level } from '../ai/planner';
-import { content, starterDecks } from '../content';
-import type { Choices, SavedBattle } from '../game/saves';
+import { content } from '../content';
+import { deckProblems } from '../engine';
+import { chosenDeck, type SavedDeck } from '../game/decks';
+import { leading, type Choices, type SavedBattle } from '../game/saves';
+import { open } from './address';
 import { NATION_MARKS } from './icons';
 import { install, takeUpdate, useInstall } from './install';
 
@@ -13,23 +15,17 @@ export const LEVEL_NAMES: Record<Level, string> = { easy: 'Easy', normal: 'Norma
 
 interface Props {
   saved: SavedBattle | null;
-  /** What was picked last time. */
-  last: Choices;
+  /** What is picked now: at first, what was picked last time. */
+  choices: Choices;
+  decks: SavedDeck[];
+  onChoose: (choices: Choices) => void;
   onContinue: () => void;
-  onStart: (choices: Choices) => void;
+  onStart: () => void;
 }
 
-export function Menu({ saved, last, onContinue, onStart }: Props) {
-  const [you, setYou] = useState(last.you);
-  const [opponent, setOpponent] = useState(last.opponent);
-  const [level, setLevel] = useState(last.level);
+export function Menu({ saved, choices, decks, onChoose, onContinue, onStart }: Props) {
+  const { you, opponent, level } = choices;
   const device = useInstall();
-
-  /** Choosing the leader you are facing swaps the two, since people rarely want a mirror match by accident. */
-  function chooseYou(id: string): void {
-    if (id === opponent) setOpponent(you);
-    setYou(id);
-  }
 
   const pick = (label: string, value: string, choose: (id: string) => void) => (
     <fieldset>
@@ -47,6 +43,9 @@ export function Menu({ saved, last, onContinue, onStart }: Props) {
     </fieldset>
   );
   const { directive } = content.leaders[you];
+  const mine = decks.filter((deck) => deck.leader === you);
+  const deck = chosenDeck(you, choices.decks[you], decks);
+  const problems = deckProblems(deck.cards, you, content);
 
   return (
     <main className="menu-page">
@@ -66,28 +65,43 @@ export function Menu({ saved, last, onContinue, onStart }: Props) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          onStart({ you, opponent, level });
+          onStart();
         }}
       >
-        {pick('You lead', you, chooseYou)}
+        {pick('You lead', you, (id) => onChoose(leading(choices, id)))}
         <p className="directive-text">
           <b>{directive.name}</b> {directive.text}
-          <br />
-          <b>Deck</b> {starterDecks[you].name}
         </p>
-        {pick('Against', opponent, setOpponent)}
+        <div className="deck-choice">
+          <label>
+            Deck
+            <select value={'id' in deck ? deck.id : ''} onChange={(e) => onChoose({ ...choices, decks: { ...choices.decks, [you]: e.target.value } })}>
+              <option value="">Starter deck</option>
+              {mine.map(({ id, name, cards }) => (
+                <option key={id} value={id}>{`${name || 'No name'}${deckProblems(cards, you, content).length > 0 ? ' (not finished)' : ''}`}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" onClick={() => open(`#leader/${you}`)}>Leader and decks</button>
+        </div>
+        {problems.length > 0 && (
+          <div id="deck-problems">
+            {problems.map((problem) => <p key={problem} className="problem">{problem}</p>)}
+          </div>
+        )}
+        {pick('Against', opponent, (id) => onChoose({ ...choices, opponent: id }))}
         <fieldset>
           <legend>Difficulty</legend>
           <div className="levels">
             {LEVELS.map((l) => (
               <label key={l} className={level === l ? 'chosen' : ''}>
-                <input type="radio" name="Difficulty" value={l} checked={level === l} onChange={() => setLevel(l)} />
+                <input type="radio" name="Difficulty" value={l} checked={level === l} onChange={() => onChoose({ ...choices, level: l })} />
                 {LEVEL_NAMES[l]}
               </label>
             ))}
           </div>
         </fieldset>
-        <button type="submit" className={saved ? '' : 'primary'}>
+        <button type="submit" className={saved ? '' : 'primary'} disabled={problems.length > 0} aria-describedby={problems.length > 0 ? 'deck-problems' : undefined}>
           Start battle
           {saved && <small>Gives up the battle in progress</small>}
         </button>

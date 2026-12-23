@@ -1,8 +1,17 @@
-import type { Content } from './types';
+import type { Card, Content } from './types';
+
+/** Whether a leader may have this card in a deck at all. */
+export const canUse = (leader: string, card: Card): boolean => card.pool === 'common' || card.pool === leader;
+
+export const copiesAllowed = (card: Card, { rules }: Content): number => (card.elite ? rules.eliteCopies : rules.copies);
+
+/** Whether one more copy of a card fits in a deck that is being built. */
+export const canAdd = (deck: string[], leader: string, card: Card, content: Content): boolean =>
+  deck.length < content.rules.deckSize && canUse(leader, card) && deck.filter((id) => id === card.id).length < copiesAllowed(card, content);
 
 /** Everything wrong with a deck, in words fit to show the player. Empty when the deck is legal. */
 export function deckProblems(deck: string[], leader: string, content: Content): string[] {
-  const { deckSize, copies, eliteCopies } = content.rules;
+  const { deckSize } = content.rules;
   const problems: string[] = [];
   if (!content.leaders[leader]) return [`There is no leader called "${leader}".`];
   if (deck.length !== deckSize) problems.push(`A deck has ${deckSize} cards; this one has ${deck.length}.`);
@@ -15,8 +24,8 @@ export function deckProblems(deck: string[], leader: string, content: Content): 
       problems.push(`There is no card called "${id}".`);
       continue;
     }
-    if (card.pool !== 'common' && card.pool !== leader) problems.push(`${content.leaders[leader].name} cannot use ${card.name}.`);
-    const limit = card.elite ? eliteCopies : copies;
+    if (!canUse(leader, card)) problems.push(`${content.leaders[leader].name} cannot use ${card.name}.`);
+    const limit = copiesAllowed(card, content);
     if (count > limit) problems.push(`At most ${limit} of ${card.name}; this deck has ${count}.`);
   }
   return problems;

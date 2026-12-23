@@ -34,7 +34,7 @@ units and battle effects behind these elements, which keep the numbers, the touc
 | Folder | Contents | May import |
 | --- | --- | --- |
 | `src/engine/` | Rules, seeded random numbers, what each player may see | nothing outside itself |
-| `src/content/` | Leaders, cards, keywords, starter decks and rule numbers, with a checker | `engine` types |
+| `src/content/` | Leaders, biographies, cards, keywords, starter decks and rule numbers, with a checker | `engine` types |
 | `src/ai/` | Computer players | `engine` |
 | `src/game/` | Sessions (local and online), saved decks, autosave, the battle log. No React | `engine`, `content`, `ai` |
 | `src/ui/` | React screens and styles | `engine`, `content`, `ai`, `game` |
@@ -260,8 +260,13 @@ warstory.example.com {
   rewrites files on the way would therefore stop the game from installing.
 - A new version is fetched in the background. It takes over when the player taps "New version ready" on the main menu, or
   the next time the game is opened after being closed. It never reloads during a battle.
-- Decks, settings and a battle in progress are stored on the device. A deck can be copied as a short **deck code** to
-  move or share it.
+- Decks, settings and a battle in progress are stored on the device, and every version must read what older ones stored.
+  Tests keep a deck list and deck codes from version 0.5 for this.
+- `src/game/decks.ts` keeps the decks. It changes the stored list and not its own copy, so two open windows do not lose each
+  other's decks, and it leaves alone anything in the list it does not understand.
+- **Deck codes** (`src/game/deckCode.ts`) hold a version, the leader, the cards by number and a check for typing mistakes.
+  The numbers are the places in `src/content/codeNumbers.json`, so that list only ever grows at the end.
+- `src/ui/address.ts` keeps the open screen in the page's address (`#leader/rommel`, `#deck/rommel/<id>`).
 
 ## 8. Testing
 

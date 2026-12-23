@@ -154,17 +154,26 @@ down from 30 to 25 and the 88 mm Gun from 4/3 to 4/2. Games are still a little l
 
 ## 5. Deck builder
 
+*Built 22 December 2026.*
+
 **Build**
 - Leader screen with biography and Directive
 - Deck builder: filter by cost, type and text; card counts; cost curve; clear reasons when a deck is not legal
 - Several saved decks per leader; deck codes to copy and paste
+- The device's Back button goes back a screen
 
 **You test**
-1. Build a deck on your phone in under five minutes and win with it.
-2. Send its code to another device and load it there.
+1. On the main menu tap "Leader and decks", then "Build a new deck", or open the starter deck and tap "Change a copy".
+   Build a deck on your phone in under five minutes, tap "Play with this deck", and win with it.
+2. Tap "Copy deck code", send it to another device, and load it there with "Load a deck code".
+3. Read both biographies. Is the tone right for the people you will show the game to?
 
 **Done when** an illegal deck can never start a game, and an installed copy updates itself without losing decks or a
 battle in progress.
+
+**Measured** (22 December 2026): five kinds of illegal deck are refused with the reason. In a desktop browser an installed
+copy went from version 0.4.1 to 0.5.0 and on to a later one, and the decks and the battle in progress stayed exactly as
+they were. A deck code is about 42 letters long.
 
 ## 6. Online play (MVP)
 
