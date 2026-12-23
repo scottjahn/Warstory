@@ -4,14 +4,14 @@ A card battle game between leaders from history, for phones and browsers. The fi
 Churchill, Roosevelt, Zhukov, Rommel, Yamamoto and Mannerheim.
 
 **Status:** you can lead any of the six, with a starter deck or one you build and share as a short code, against a computer
-opponent that is Easy, Normal or Hard, or against a friend online through a server you run. Churchill has a campaign of
-five battles with rules of their own; the other leaders' are next. It installs on a phone or tablet and plays offline.
+opponent that is Easy, Normal or Hard, or against a friend online through a server you run. Every leader has a campaign
+of five battles with rules of their own, and a note on what really happened. It installs on a phone or tablet and plays offline.
 
 | Read | For |
 | --- | --- |
 | [`DESIGN.md`](DESIGN.md) | Rules, leaders, modes and screens |
 | [`CARDS.md`](CARDS.md) | All 92 cards, starter decks, and how cards are priced |
-| [`CAMPAIGN.md`](CAMPAIGN.md) | The battles of the campaign, their rules and sources |
+| [`CAMPAIGN.md`](CAMPAIGN.md) | The 30 battles of the campaign, their rules and sources |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How it is built, hosted and tested |
 | [`server/README.md`](server/README.md) | Running the server for online play |
 | [`MILESTONES.md`](MILESTONES.md) | The build order, and how each step is tested |

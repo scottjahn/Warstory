@@ -221,6 +221,7 @@ describe('on the screen', () => {
 describe('the battles', () => {
   it('have no mistakes in them', () => {
     expect(campaignProblems(campaigns, content)).toEqual([]);
+    expect(campaigns.map(({ leader }) => leader)).toEqual(Object.keys(content.leaders));
     for (const { battles } of campaigns) expect(battles).toHaveLength(5);
   });
 
@@ -267,7 +268,14 @@ describe('the battles', () => {
   });
 
   it('each have a number for the progress code that never changes', () => {
-    expect(codeNumbers.battles.slice(0, 5)).toEqual(['dunkirk', 'britain', 'tobruk', 'alamein', 'normandy']);
+    expect(codeNumbers.battles.slice(0, 30)).toEqual([
+      'dunkirk', 'britain', 'tobruk', 'alamein', 'normandy',
+      'meuse', 'arras', 'gazala', 'kasserine', 'atlantic-wall',
+      'bataan', 'midway', 'guadalcanal', 'omaha', 'bastogne',
+      'khalkhin-gol', 'moscow', 'stalingrad', 'kursk', 'berlin',
+      'pearl-harbor', 'malaya', 'coral-sea', 'midway-yamamoto', 'santa-cruz',
+      'kollaa', 'suomussalmi', 'summa', 'tali-ihantala', 'lapland',
+    ]);
     expect(new Set(codeNumbers.battles).size).toBe(codeNumbers.battles.length);
     for (const { battles } of campaigns) for (const { id } of battles) expect(codeNumbers.battles).toContain(id);
   });
@@ -307,11 +315,20 @@ describe('progress', () => {
       for (let k = 0; k < 5; k++) if ((i >> (2 * k)) & 3) progress[ids[k]] = LEVELS[((i >> (2 * k)) & 3) - 1];
       expect(readProgress(progressCode(progress))).toEqual({ progress });
     }
+    // Every battle further on: alone at each level, and together with all before it.
+    ids.forEach((id, i) => {
+      for (const level of LEVELS) {
+        const all = Object.fromEntries(ids.slice(0, i + 1).map((each, k) => [each, k === i ? level : LEVELS[k % 3]]));
+        for (const progress of [{ [id]: level }, all]) expect(readProgress(progressCode(progress))).toEqual({ progress });
+      }
+    });
   });
 
   it('from an older version can still be read', () => {
     // As version 0.7.1 wrote it. This must never change.
     expect(progressCode({ dunkirk: 'easy', britain: 'normal', normandy: 'hard' })).toBe('WP-044G663C');
+    // That version also wrote down the zeros after the last battle won.
+    expect(readProgress(`WP-${sealed([1, 1, 0])}`)).toEqual({ progress: { dunkirk: 'easy' } });
   });
 
   it('is found in a message, forgives small letters, and says what is wrong', () => {
@@ -329,8 +346,8 @@ describe('progress', () => {
 describe('a campaign battle on this device', () => {
   const [{ leader, battles }] = campaigns;
   const options = (extra: Partial<BattleOptions> = {}): BattleOptions => ({ content, opponent: simpleCommand, storage: null, pace: 'instant', ...extra });
-  const start = (battle: CampaignBattle, extra: Partial<BattleOptions>, seed = 1): Battle =>
-    newBattle({ seed, players: [starter(leader), enemySetup(battle)], human: 0, level: 'normal', campaign: { id: battle.id, rules: battle.rules } }, options(extra));
+  const start = (battle: CampaignBattle, extra: Partial<BattleOptions>, seed = 1, mine = leader): Battle =>
+    newBattle({ seed, players: [starter(mine), enemySetup(battle)], human: 0, level: 'normal', campaign: { id: battle.id, rules: battle.rules } }, options(extra));
   function playOn(battle: Battle, limit = 2000): void {
     for (let i = 0; i < limit && battle.getSnapshot().ready; i++) expect(battle.dispatch(simpleCommand(battle.getSnapshot().view, content, [1, 2, 3, i]))).toBeNull();
   }
@@ -359,8 +376,8 @@ describe('a campaign battle on this device', () => {
     }
   });
 
-  it.each(battles.map((b) => [b.name, b] as const))('%s can be copied and played again to the same end', (_, chosen) => {
-    const battle = start(chosen, { opponent: computerPlayer('easy') }, 5);
+  it.each(campaigns.flatMap((c) => c.battles.map((b) => [c.leader, b.name, b] as const)))('of %s, %s, can be copied and played again to the same end', (mine, _, chosen) => {
+    const battle = start(chosen, { opponent: computerPlayer('easy') }, 5, mine);
     playOn(battle);
     const { view, log } = battle.getSnapshot();
     const record = readGame(gameText('Title', log, battle.record()));

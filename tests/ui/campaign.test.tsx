@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content, starterDecks } from '../../src/content';
-import { campaigns, enemySetup, findBattle, rulesInWords } from '../../src/content/campaigns';
+import { campaignName, campaigns, enemySetup, findBattle, rulesInWords } from '../../src/content/campaigns';
 import { benchGame } from '../../src/game/bench';
 import { deckBox } from '../../src/game/decks';
 import { addProgress, loadProgress, progressCode, progressText } from '../../src/game/progress';
@@ -25,6 +25,11 @@ const desk = () => region('Orders').textContent;
 const picked = () => within(region('Battle')).getByRole('heading', { level: 2 }).textContent;
 const saved = () => loadBattle(content, localStorage)!;
 const [{ battles }] = campaigns;
+/** From the main menu to Churchill's map. */
+function toMap(): void {
+  press(/^Campaign/);
+  press(/^Churchill's war/);
+}
 
 /** A campaign battle in the middle, on the player's turn, as if it had been left there. */
 function leftOff(id: string, set: { mine?: string[]; theirs?: string[]; theirLife?: number; turn?: number; hand?: string[] } = {}): void {
@@ -57,7 +62,7 @@ afterEach(() => {
 describe('the map', () => {
   it('opens from the main menu at the first battle, and tells what each one is about', () => {
     show();
-    press(/^Campaign: Churchill's war/);
+    toMap();
     expect(picked()).toBe('Dunkirk');
     for (const [i, battle] of battles.entries()) {
       press(new RegExp(`^Battle ${i + 1}: ${battle.name}$`));
@@ -72,8 +77,11 @@ describe('the map', () => {
   it('starts at the first battle not won yet, with what was won and at which level', () => {
     addProgress({ dunkirk: 'hard', tobruk: 'easy' }, localStorage);
     show();
-    expect(nameOf(find(/^Campaign/)!)).toContain('2 of 5 battles won');
+    expect(nameOf(find(/^Campaign/)!)).toContain('2 of 30 battles won');
     press(/^Campaign/);
+    expect(nameOf(find(/^Churchill's war/)!)).toContain('2 of 5 battles won');
+    expect(nameOf(find(/^Rommel's war/)!)).toContain('0 of 5 battles won');
+    press(/^Churchill's war/);
     expect(picked()).toBe('Battle of Britain');
     press(/^Battle 1: Dunkirk, won on Hard$/);
     expect(region('What really happened').textContent).toContain('338,226');
@@ -82,18 +90,20 @@ describe('the map', () => {
 
   it('adds no step for the Back button when battles are looked at', async () => {
     show();
-    press(/^Campaign/);
+    toMap();
     const steps = history.length;
     press(/^Battle 4/);
     press(/^Battle 3/);
     expect(history.length).toBe(steps);
+    press(/^Back to the campaigns$/);
+    await waitFor(() => expect(find(/^Churchill's war/)).toBeTruthy());
     press(/^Back to the main menu$/);
     await waitFor(() => expect(find(/^Campaign/)).toBeTruthy());
   });
 
   it('comes back to the same battle after a look at the decks', async () => {
     show();
-    press(/^Campaign/);
+    toMap();
     press(/^Battle 4/);
     press(/^Leader and decks$/);
     press(/^Back to the campaign$/);
@@ -105,7 +115,7 @@ describe('the map', () => {
     deckBox(localStorage).add({ leader: 'churchill', name: 'Mine', cards: [...cards].reverse() });
     deckBox(localStorage).add({ leader: 'churchill', name: 'Half', cards: cards.slice(15) });
     show();
-    press(/^Campaign/);
+    toMap();
     const pick = (name: string) => {
       const list = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Deck' });
       fireEvent.change(list, { target: { value: [...list.options].find((o) => o.textContent!.startsWith(name))!.value } });
@@ -118,10 +128,56 @@ describe('the map', () => {
   });
 });
 
+describe("the other leaders' campaigns", () => {
+  it.each(campaigns.slice(1).map((campaign) => [campaignName(campaign, content), campaign] as const))('%s shows each battle and starts it with their starter deck', (name, campaign) => {
+    show();
+    press(/^Campaign/);
+    press(new RegExp(`^${name}`));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(name);
+    for (const [i, battle] of campaign.battles.entries()) {
+      press(new RegExp(`^Battle ${i + 1}: ${battle.name}$`));
+      const text = region('Battle').textContent!;
+      for (const part of [battle.when, ...battle.scene, ...rulesInWords(battle, content)]) expect(text).toContain(part);
+    }
+    press(/^Battle 1/);
+    press(/^Start battle/);
+    expect(within(screen.getByRole('dialog', { name: 'Opening cards' })).getByRole('heading').textContent).toBe(campaign.battles[0].name);
+    expect(saved()).toMatchObject({ campaign: campaign.battles[0].id, record: { players: [{ leader: campaign.leader, deck: starterDecks[campaign.leader].cards }, enemySetup(campaign.battles[0])] } });
+  });
+
+  it('has the borders on the map only where the campaign asks for them', () => {
+    const withBorders = campaigns.filter(({ leader }) => {
+      history.replaceState(null, '', `/#campaign/${leader}`);
+      show();
+      const lines = document.querySelectorAll('.campaign-map polyline').length;
+      cleanup();
+      return lines > 0;
+    });
+    expect(withBorders.map(({ leader }) => leader)).toEqual(['mannerheim']);
+  });
+
+  it('leads from the last battle back to the map, and counts a war as won when it is', () => {
+    const { battles: five } = campaigns[5];
+    addProgress(Object.fromEntries(five.map(({ id }) => [id, 'easy'])), localStorage);
+    show();
+    expect(nameOf(find(/^Campaign/)!)).toContain('5 of 30 battles won');
+    press(/^Campaign/);
+    expect(nameOf(find(/^Mannerheim's war/)!)).toContain('Every battle won');
+    press(/^Mannerheim's war/);
+    expect(picked()).toBe(five[0].name);
+  });
+
+  it('an address with no such leader shows all of them', () => {
+    history.replaceState(null, '', '/#campaign/napoleon');
+    show();
+    expect(buttons().filter((b) => /'s war/.test(nameOf(b)))).toHaveLength(6);
+  });
+});
+
 describe('a battle', () => {
   it('opens with its name and who goes first, and has its rules in the log', () => {
     show();
-    press(/^Campaign/);
+    toMap();
     press(/^Start battle/);
     const opening = screen.getByRole('dialog', { name: 'Opening cards' });
     expect(within(opening).getByRole('heading').textContent).toBe('Dunkirk');
@@ -205,7 +261,7 @@ describe('a battle', () => {
   it('that is under way is the one the map opens at', () => {
     leftOff('tobruk');
     show();
-    press(/^Campaign/);
+    toMap();
     expect(picked()).toBe('Tobruk');
     expect(find(/^Carry on this battle/)).toBeTruthy();
   });
@@ -252,7 +308,8 @@ describe('progress', () => {
     press(/^Load it$/);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(loadProgress(localStorage)).toEqual({ dunkirk: 'hard', britain: 'normal' });
+    expect(screen.getByText('2 of 30 battles won')).toBeTruthy();
+    press(/^Churchill's war/);
     expect(picked()).toBe('Tobruk');
-    expect(screen.getByText('2 of 5 battles won')).toBeTruthy();
   });
 });

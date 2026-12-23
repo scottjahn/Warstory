@@ -81,8 +81,8 @@ next. Scott's notes from testing go in `TODO.md`.
 - `src/server/`: `match.ts` two seats and a game, `lobby.ts` rooms, keys and the clock, `store.ts` matches on disk, `app.ts`
   pages and sockets, `main.ts` the settings. `server/` has the Dockerfile and the hosting notes
 - `src/runner/`: headless games, the balance report, learning and the crowd
-- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `campaign/` the map, `online/` making and
-  joining games, `Picks.tsx` choosing a leader and deck, `address.ts` which
+- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `campaign/` the overview of
+  all six wars, the maps and their coasts, `online/` making and joining games, `Picks.tsx` choosing a leader and deck, `address.ts` which
   screen is open, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
   and updating
 - `pwa/`: the service worker, the build step that lists the files for it, and `rulesPrint.ts`, the fingerprint a page and a

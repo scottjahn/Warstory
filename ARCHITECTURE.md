@@ -141,6 +141,9 @@ games follow them without knowing about campaigns.
 the same data. `checkCampaigns.ts` rejects unknown rules and cards, illegal decks, missing sources, and buttons that would
 be too close together on a phone.
 
+Each campaign says which part of the world its map shows, in degrees. The coasts are drawn by hand in
+`src/ui/campaign/coasts.ts`, once for all six maps. Its longitudes go on past 180, so that the Pacific is in one piece.
+
 ### Hidden information
 
 The server must never send anything a player should not know, because anyone can read what their browser receives.
@@ -298,9 +301,10 @@ warstory.example.com {
 - **Deck codes** (`src/game/deckCode.ts`) hold a version, the leader, the cards by number and a check for typing mistakes.
   The numbers are the places in `src/content/codeNumbers.json`, so that list only ever grows at the end.
 - **Campaign progress** (`src/game/progress.ts`) is the hardest level each battle was won at. Its codes share the letters and
-  the check of deck codes (`codeLetters.ts`), with two bits for each battle in the order of `codeNumbers.json`.
+  the check of deck codes (`codeLetters.ts`), with two bits for each battle in the order of `codeNumbers.json`. A code ends at
+  the last battle won, and codes from version 0.7.1 still work.
 - `src/ui/address.ts` keeps the open screen in the page's address (`#leader/rommel`, `#deck/rommel/<id>`,
-  `#campaign/churchill/tobruk`).
+  `#campaign`, `#campaign/churchill/tobruk`).
 
 ## 8. Testing
 

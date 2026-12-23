@@ -42,12 +42,13 @@ export const nextBattle = ({ battles }: Campaign, progress: Progress): CampaignB
 
 const VERSION = 1;
 
-/** `WP-` and then a version, two bits for each battle in the order of `codeNumbers.json`, and a check. */
+/** `WP-` and then a version, two bits for each battle in the order of `codeNumbers.json` up to the last one won, and a check. */
 export function progressCode(progress: Progress): string {
   const bytes = [VERSION];
   codeNumbers.battles.forEach((id, i) => {
     bytes[1 + (i >> 2)] = (bytes[1 + (i >> 2)] ?? 0) | ((LEVELS.indexOf(progress[id]) + 1) << (2 * (i & 3)));
   });
+  while (!bytes.at(-1)) bytes.pop();
   return `WP-${sealed(bytes)}`;
 }
 

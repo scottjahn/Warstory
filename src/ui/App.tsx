@@ -14,6 +14,7 @@ import { goUp, open, swap, useAddress } from './address';
 import { BattleScreen } from './battle/BattleScreen';
 import { Bench } from './Bench';
 import { CampaignPage } from './campaign/CampaignPage';
+import { CampaignsPage } from './campaign/CampaignsPage';
 import { DeckEditor } from './decks/DeckEditor';
 import { LeaderPage } from './decks/LeaderPage';
 import { Menu } from './Menu';
@@ -33,6 +34,7 @@ export function App({ pace = 'normal', seed = anySeed }: Props) {
   const [storage] = useState(browserStorage);
   const [box] = useState(() => deckBox(storage));
   const { decks, kept } = useSyncExternalStore(box.subscribe, box.getSnapshot);
+  const [, setLoaded] = useState(0);
   const [screen, leader, id] = address.slice(1).split('/');
   useEffect(() => {
     document.documentElement.scrollTop = 0;
@@ -42,6 +44,7 @@ export function App({ pace = 'normal', seed = anySeed }: Props) {
   // In the address of an invitation the code stands where a leader does for the other screens.
   if (screen === 'online' || screen === 'join') return <OnlinePage code={screen === 'join' ? readCode(leader ?? '') : null} pace={pace} decks={decks} />;
   const campaign = screen === 'campaign' ? campaigns.find((c) => c.leader === leader) : undefined;
+  if (screen === 'campaign' && !campaign) return <CampaignsPage progress={loadProgress(storage)} onProgress={(won) => { addProgress(won, storage); setLoaded((n) => n + 1); }} />;
   // A key of its own, so that the device's Back button leaves a battle that was begun on the map.
   if (!['leader', 'deck'].includes(screen) || !content.leaders[leader]) return <Game key={campaign?.leader ?? ''} campaign={campaign} place={id} pace={pace} seed={seed} decks={decks} />;
   const deck = screen === 'deck' && decks.find((d) => d.id === id && d.leader === leader);
@@ -74,7 +77,6 @@ function Game({ campaign, place, pace, seed, decks }: Required<Props> & { campai
   const options = (level: Level): BattleOptions => ({ content, opponent: opponentAt(level), storage, pace });
   const [choices, setChoices] = useState(() => loadChoices(content, storage));
   const [battle, setBattle] = useState<{ id: number; battle: Battle } | null>(null);
-  const [, setLoaded] = useState(0);
   // Leaving in any way, such as the device's Back button, stops the battle. It is saved, so it can be carried on.
   useEffect(() => () => battle?.battle.leave(), [battle]);
 
@@ -128,10 +130,6 @@ function Game({ campaign, place, pace, seed, decks }: Required<Props> & { campai
         onChoose={choose}
         onStart={(chosen) => start({ campaign, battle: chosen })}
         onContinue={() => saved && carryOn(saved)}
-        onProgress={(won) => {
-          addProgress(won, storage);
-          setLoaded((n) => n + 1);
-        }}
       />
     );
   }

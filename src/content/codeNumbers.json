@@ -18,5 +18,12 @@
     "ski-patrol", "molotov-cocktail", "lotta-svard-medics", "mannerheim-line", "sissi-rangers", "motti-tactics",
     "brewster-squadron", "captured-t-26", "deep-winter", "simo-hayha"
   ],
-  "battles": ["dunkirk", "britain", "tobruk", "alamein", "normandy"]
+  "battles": [
+    "dunkirk", "britain", "tobruk", "alamein", "normandy",
+    "meuse", "arras", "gazala", "kasserine", "atlantic-wall",
+    "bataan", "midway", "guadalcanal", "omaha", "bastogne",
+    "khalkhin-gol", "moscow", "stalingrad", "kursk", "berlin",
+    "pearl-harbor", "malaya", "coral-sea", "midway-yamamoto", "santa-cruz",
+    "kollaa", "suomussalmi", "summa", "tali-ihantala", "lapland"
+  ]
 }

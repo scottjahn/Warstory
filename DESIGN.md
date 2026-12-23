@@ -228,7 +228,7 @@ where you were. When the timer runs out your turn ends as it stands, and missing
 choose their opening cards at the same time, against one timer; whoever runs out keeps theirs, which does not count as a missed
 turn. In a quick match neither player sees the other's name.
 
-**Campaign.** Five battles per leader, each with rules that capture the event. Churchill's as an example:
+**Campaign.** Five battles for each of the six leaders, each with rules that capture the event. Churchill's as an example:
 
 | Battle | Special rule |
 | --- | --- |

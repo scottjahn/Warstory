@@ -25,7 +25,7 @@ export interface CampaignBattle {
 export interface Campaign {
   leader: string;
   /** The part of the world its map shows, in degrees. */
-  map: { west: number; east: number; north: number; south: number };
+  map: { west: number; east: number; north: number; south: number; /** Draws the borders of Finland as they were in 1939. */ borders?: boolean };
   battles: CampaignBattle[];
 }
 

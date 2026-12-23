@@ -1,11 +1,12 @@
 import { version } from '../../package.json';
 import { content } from '../content';
-import { campaignName, campaigns, findBattle } from '../content/campaigns';
+import { campaigns, findBattle } from '../content/campaigns';
 import { deckProblems } from '../engine';
 import { chosenDeck, type SavedDeck } from '../game/decks';
 import type { Progress } from '../game/progress';
 import { leading, type Choices, type SavedBattle } from '../game/saves';
 import { open } from './address';
+import { wonOf } from './campaign/wonOf';
 import { install, takeUpdate, useInstall } from './install';
 import { DeckPick, lastName, LeaderPick, LEVEL_NAMES, LevelPick } from './Picks';
 
@@ -78,15 +79,10 @@ export function Menu({ saved, seated, choices, decks, progress, onChoose, onCont
           {saved && <small>Gives up the battle in progress</small>}
         </button>
       </form>
-      {campaigns.map((campaign) => {
-        const won = campaign.battles.filter(({ id }) => progress[id]).length;
-        return (
-          <button key={campaign.leader} type="button" onClick={() => open(`#campaign/${campaign.leader}`)}>
-            {`Campaign: ${campaignName(campaign, content)}`}
-            <small>{won === 0 ? `${campaign.battles.length} battles, each with rules of its own` : `${won} of ${campaign.battles.length} battles won`}</small>
-          </button>
-        );
-      })}
+      <button type="button" onClick={() => open('#campaign')}>
+        Campaign
+        <small>{wonOf(campaigns, progress)}</small>
+      </button>
       {!seated && (
         <button type="button" onClick={() => open('#online')}>
           Play online

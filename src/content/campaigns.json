@@ -157,5 +157,814 @@
         ]
       }
     ]
+  },
+  {
+    "leader": "rommel",
+    "map": { "west": -14, "east": 32, "north": 55, "south": 28.5 },
+    "battles": [
+      {
+        "id": "meuse",
+        "name": "Crossing the Meuse",
+        "when": "May 1940",
+        "place": [50.26, 4.91],
+        "badge": [50.2, 14.9],
+        "scene": [
+          "On the third day of the attack in the west, Rommel's tanks reach the river Meuse. The bridges have been blown up, and French guns fire on everything that tries to cross.",
+          "Until there is a new bridge, he has to make do with what comes over in rubber boats."
+        ],
+        "rules": {
+          "sides": [
+            {
+              "cheaper": [{ "type": "tank", "amount": 1 }],
+              "units": [{ "card": "panzergrenadiers" }, { "card": "combat-engineers" }, { "card": "motorcycle-scout" }]
+            },
+            { "name": "French Army", "units": [{ "card": "machine-gun-nest", "keywords": ["dugIn"] }, { "card": "entrenched-infantry" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "churchill",
+          "deck": {
+            "rifle-squad": 2, "veteran-infantry": 2, "machine-gun-nest": 2, "entrenched-infantry": 2, "field-gun": 2, "mortar-team": 2, "anti-tank-gun": 2,
+            "flak-battery": 1, "light-tank": 2, "medium-tank": 2, "heavy-tank": 2, "field-medic": 1, "field-officer": 2, "fortify": 1, "sharpshooter": 2,
+            "artillery-barrage": 1, "direct-hit": 1, "air-strike": 1
+          }
+        },
+        "note": "The first attempts to cross failed. Rommel had houses set on fire to make a smokescreen, and went into the water himself to help build the bridge. By 17 May his division had broken through and taken 10,000 prisoners. It moved so fast that at times even its own high command did not know where it was, so people called it the Ghost Division.",
+        "sources": [
+          { "name": "Erwin Rommel, Wikipedia", "url": "https://en.wikipedia.org/wiki/Erwin_Rommel" },
+          { "name": "7th Panzer Division, Wikipedia", "url": "https://en.wikipedia.org/wiki/7th_Panzer_Division_(Wehrmacht)" }
+        ]
+      },
+      {
+        "id": "arras",
+        "name": "Arras",
+        "when": "May 1940",
+        "place": [50.29, 2.78],
+        "badge": [52.4, 7.4],
+        "scene": [
+          "Rommel's division has raced ahead and is strung out along the roads south of Arras. Suddenly British tanks come out of the town.",
+          "None of his own tanks has armour like the British Matilda, and his anti-tank guns are being overrun. But there are anti-aircraft guns nearby: the 88s."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "units": [{ "card": "88-mm-gun" }, { "card": "rifle-squad" }, { "card": "machine-gun-nest" }] },
+            { "units": [{ "card": "matilda-ii" }, { "card": "matilda-ii" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "churchill",
+          "deck": {
+            "matilda-ii": 2, "rifle-squad": 2, "veteran-infantry": 2, "machine-gun-nest": 2, "light-tank": 2, "medium-tank": 2, "heavy-tank": 1, "field-gun": 2,
+            "anti-tank-gun": 2, "mortar-team": 2, "field-officer": 2, "combat-engineers": 2, "motorcycle-scout": 1, "sharpshooter": 2, "field-medic": 1, "fortify": 1,
+            "artillery-barrage": 1, "direct-hit": 1
+          }
+        },
+        "note": "The attack threw the Germans into confusion, until a line of guns, with 88s among them, stopped the tanks. The British lost 60 of their 88 tanks and had to turn back. But Hitler was now afraid that his tanks had gone too far ahead, and ordered a halt. The Allies used the pause to strengthen the defences around Dunkirk, which made the evacuation possible.",
+        "sources": [{ "name": "Battle of Arras (1940), Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Arras_(1940)" }]
+      },
+      {
+        "id": "gazala",
+        "name": "Gazala",
+        "when": "May and June 1942",
+        "place": [31.95, 23.45],
+        "badge": [36.6, 22],
+        "scene": [
+          "The Eighth Army holds a long line of minefields and strongpoints in the Libyan desert. Behind it lies the port of Tobruk.",
+          "The British have 843 tanks and Rommel 560. So he will not attack the line. He will drive around its southern end."
+        ],
+        "rules": {
+          "sides": [
+            { "gives": [{ "type": "tank", "keywords": ["blitz"] }], "units": [{ "card": "panzer-iii" }, { "card": "panzergrenadiers" }, { "card": "armored-car" }] },
+            { "units": [{ "card": "matilda-ii" }, { "card": "machine-gun-nest", "keywords": ["dugIn"] }] }
+          ]
+        },
+        "enemy": {
+          "leader": "churchill",
+          "deck": {
+            "desert-rats": 2, "matilda-ii": 2, "commandos": 2, "light-tank": 2, "medium-tank": 2, "heavy-tank": 1, "field-gun": 2, "anti-tank-gun": 2,
+            "machine-gun-nest": 2, "entrenched-infantry": 1, "veteran-infantry": 2, "mortar-team": 1, "field-officer": 2, "artillery-barrage": 1, "air-strike": 1,
+            "strafing-run": 1, "fortify": 1, "fighter-patrol": 1, "medium-bomber": 1, "field-medic": 1
+          }
+        },
+        "note": "Free French soldiers at Bir Hakeim held out in the south and made his supply route long and dangerous. For days Rommel stood with his back to the minefields and beat off one attack after another. Then the British line gave way, and on 21 June his army took Tobruk with 33,000 men. It is called the greatest victory of his career. That autumn he was beaten at El Alamein.",
+        "sources": [
+          { "name": "Battle of Gazala, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Gazala" },
+          { "name": "Erwin Rommel, Wikipedia", "url": "https://en.wikipedia.org/wiki/Erwin_Rommel" }
+        ]
+      },
+      {
+        "id": "kasserine",
+        "name": "Kasserine Pass",
+        "when": "February 1943",
+        "place": [35.26, 8.74],
+        "badge": [31.6, 7.5],
+        "scene": [
+          "Rommel's army has retreated all the way to Tunisia. In the mountain passes ahead of him stand American soldiers, who have not yet fought a large battle against the Germans.",
+          "He has little fuel, little ammunition and few reserves. If he wins, it has to be quickly."
+        ],
+        "rules": {
+          "sides": [
+            { "maxSupply": 5, "units": [{ "card": "panzer-iii" }, { "card": "panzer-iii" }] },
+            { "units": [{ "card": "m4-sherman" }, { "card": "machine-gun-nest" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "roosevelt",
+          "deck": {
+            "m4-sherman": 2, "light-tank": 2, "medium-tank": 2, "field-gun": 2, "artillery-barrage": 2, "anti-tank-gun": 2, "rifle-squad": 2, "veteran-infantry": 2,
+            "combat-engineers": 2, "mortar-team": 2, "machine-gun-nest": 2, "entrenched-infantry": 1, "field-officer": 2, "fighter-patrol": 1, "medium-bomber": 1,
+            "air-strike": 1, "sharpshooter": 1, "field-medic": 1
+          }
+        },
+        "note": "The Americans were driven back more than 80 km and lost 183 tanks. Then fresh troops and strong artillery stopped Rommel near Thala, and by 24 February he had to give up everything he had won. It was his last important victory on a battlefield. The US Army learned quickly from its defeat: it changed how it fought, and gave the corps a new commander, George Patton.",
+        "sources": [
+          { "name": "Battle of Kasserine Pass, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Kasserine_Pass" },
+          { "name": "Erwin Rommel, Wikipedia", "url": "https://en.wikipedia.org/wiki/Erwin_Rommel" }
+        ]
+      },
+      {
+        "id": "atlantic-wall",
+        "name": "The Atlantic Wall",
+        "when": "June 1944",
+        "place": [49.35, -0.8],
+        "badge": [51.8, -9],
+        "scene": [
+          "Rommel has to defend the coast of France. He has had millions of mines laid and the beaches filled with obstacles, because he wants to stop a landing at the water's edge.",
+          "On the morning of 6 June the sea is full of ships."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "holdsFor": 7, "units": [{ "card": "machine-gun-nest", "keywords": ["dugIn"] }, { "card": "entrenched-infantry" }, { "card": "88-mm-gun" }] },
+            { "units": [{ "card": "destroyer" }, { "card": "cruiser" }], "life": 30 }
+          ]
+        },
+        "enemy": {
+          "leader": "roosevelt",
+          "deck": {
+            "101st-airborne": 2, "operation-overlord": 1, "m4-sherman": 2, "p-51-mustang": 2, "b-17-flying-fortress": 2, "destroyer": 2, "cruiser": 2, "battleship": 1,
+            "rifle-squad": 2, "veteran-infantry": 2, "combat-engineers": 2, "medium-tank": 2, "field-officer": 2, "strafing-run": 2, "air-strike": 1,
+            "artillery-barrage": 1, "field-medic": 1, "fighter-patrol": 1
+          }
+        },
+        "note": "The wall could not stop the landing. Nearly 160,000 Allied soldiers crossed the Channel on 6 June 1944. Rommel was not even there: he had gone home for his wife's birthday. On 17 July Allied fighters shot at his car and wounded him. Hitler believed he had been part of the plot to kill him, and made him choose between a trial and suicide. He died on 14 October.",
+        "sources": [
+          { "name": "Erwin Rommel, Wikipedia", "url": "https://en.wikipedia.org/wiki/Erwin_Rommel" },
+          { "name": "Normandy landings, Wikipedia", "url": "https://en.wikipedia.org/wiki/Normandy_landings" }
+        ]
+      }
+    ]
+  },
+  {
+    "leader": "roosevelt",
+    "map": { "west": -14, "east": 192, "north": 66, "south": -28 },
+    "battles": [
+      {
+        "id": "bataan",
+        "name": "Bataan",
+        "when": "January to April 1942",
+        "place": [14.6, 120.5],
+        "badge": [33, 146],
+        "scene": [
+          "Japan has invaded the Philippines. The American and Filipino soldiers on the main island have fallen back to the Bataan peninsula.",
+          "They have enough ammunition, but food for only two months. All they can do is hold on, and win time for others."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "holdsFor": 8, "drawsEvery": 2, "units": [{ "card": "entrenched-infantry" }, { "card": "machine-gun-nest" }] },
+            { "name": "Japanese Army", "units": [{ "card": "light-tank" }, { "card": "rifle-squad" }], "life": 28 }
+          ]
+        },
+        "enemy": {
+          "leader": "yamamoto",
+          "deck": {
+            "a6m-zero": 2, "rifle-squad": 2, "veteran-infantry": 2, "combat-engineers": 2, "field-gun": 2, "mortar-team": 2, "light-tank": 2, "medium-tank": 2,
+            "medium-bomber": 2, "strafing-run": 2, "air-strike": 2, "sharpshooter": 2, "field-officer": 2, "artillery-barrage": 1, "forced-march": 1, "field-medic": 1,
+            "motorcycle-scout": 1
+          }
+        },
+        "note": "They held out for three months, on half rations and later on less. On 9 April 1942 they had to surrender. The prisoners were made to march about 105 km with little food or water, and between 5,000 and 18,000 Filipinos and some 500 to 650 Americans died. General MacArthur had promised the Filipinos to return, and in 1944 he did.",
+        "sources": [
+          { "name": "Battle of Bataan, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Bataan" },
+          { "name": "Bataan Death March, Wikipedia", "url": "https://en.wikipedia.org/wiki/Bataan_Death_March" }
+        ]
+      },
+      {
+        "id": "midway",
+        "name": "Midway",
+        "when": "June 1942",
+        "place": [28.2, 182.6],
+        "badge": [44, 176],
+        "scene": [
+          "American codebreakers have found out where the Japanese fleet will strike next, and when. Three aircraft carriers are waiting for it northeast of Midway.",
+          "One of them, the Yorktown, was badly damaged a month ago. The shipyard at Pearl Harbor had 72 hours to make her ready to fight."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "gives": [{ "type": "air", "keywords": ["blitz"] }], "units": [{ "card": "fighter-patrol" }, { "card": "fighter-patrol" }, { "card": "destroyer" }] },
+            { "units": [{ "card": "carrier-akagi" }, { "card": "destroyer" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "yamamoto",
+          "deck": {
+            "a6m-zero": 2, "long-lance-torpedo": 1, "kate-torpedo-bomber": 2, "submarine-i-19": 2, "yukikaze": 2, "carrier-akagi": 2, "dawn-raid": 1,
+            "decisive-battle": 1, "yamato": 1, "cruiser": 2, "destroyer": 2, "battleship": 1, "torpedo-boat": 1, "fighter-patrol": 2, "medium-bomber": 2,
+            "air-strike": 2, "quartermaster": 2, "field-repairs": 1, "night-action": 1
+          }
+        },
+        "note": "American dive bombers found the Japanese carriers just as their aircraft were being loaded with fuel and bombs. All four carriers were sunk, and Japan lost about 3,000 men. The United States lost 307 men, a destroyer and the Yorktown. Japan could not replace its ships and pilots fast enough, and Midway is seen as a turning point of the war in the Pacific.",
+        "sources": [{ "name": "Battle of Midway, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Midway" }]
+      },
+      {
+        "id": "guadalcanal",
+        "name": "Guadalcanal",
+        "when": "August 1942 to February 1943",
+        "place": [-9.5, 160.1],
+        "badge": [-12, 176],
+        "scene": [
+          "The Marines have landed on Guadalcanal and taken the airfield that Japan was building there. Then their ships had to leave, with more than half of the supplies still on board.",
+          "Now the Marines eat two meals a day, and the enemy wants the airfield back."
+        ],
+        "rules": {
+          "sides": [
+            { "maxSupply": 7, "cheaper": [{ "type": "naval", "amount": 1 }], "units": [{ "card": "us-marines" }] },
+            { "cheaper": [{ "type": "naval", "amount": 1 }], "units": [{ "card": "veteran-infantry" }, { "card": "torpedo-boat" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "yamamoto",
+          "deck": {
+            "a6m-zero": 2, "kate-torpedo-bomber": 2, "long-lance-torpedo": 2, "submarine-i-19": 1, "yukikaze": 2, "night-action": 2, "destroyer": 2, "cruiser": 2,
+            "battleship": 1, "torpedo-boat": 2, "rifle-squad": 2, "veteran-infantry": 2, "field-gun": 1, "machine-gun-nest": 1, "field-officer": 1, "medium-bomber": 2,
+            "strafing-run": 2, "decisive-battle": 1
+          }
+        },
+        "note": "The fight went on for six months, on land, at sea and in the air. The Allies lost 29 ships and Japan 38. At night fast destroyers brought soldiers and food for the Japanese, the \"Tokyo Express\", but never enough: most of their dead died of hunger and disease. In February 1943 the last 10,652 men were taken off the island. After that Japan was on the defensive.",
+        "sources": [{ "name": "Guadalcanal campaign, Wikipedia", "url": "https://en.wikipedia.org/wiki/Guadalcanal_campaign" }]
+      },
+      {
+        "id": "omaha",
+        "name": "Omaha Beach",
+        "when": "June 1944",
+        "place": [49.37, -0.87],
+        "badge": [30, 3],
+        "scene": [
+          "Steep bluffs rise behind the beach that is called Omaha. The bombs that were meant for the guns up there have missed, and nearly all the tanks that tried to swim ashore have sunk.",
+          "Wave after wave of soldiers wades to the beach all the same."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "cheaper": [{ "type": "infantry", "amount": 1 }], "units": [{ "card": "destroyer" }, { "card": "rifle-squad" }] },
+            {
+              "name": "352nd Division",
+              "units": [{ "card": "machine-gun-nest", "keywords": ["dugIn"] }, { "card": "machine-gun-nest", "keywords": ["dugIn"] }, { "card": "entrenched-infantry" }]
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "machine-gun-nest": 2, "entrenched-infantry": 2, "veteran-infantry": 2, "rifle-squad": 2, "field-gun": 2, "mortar-team": 2, "anti-tank-gun": 2,
+            "88-mm-gun": 2, "sharpshooter": 2, "panzergrenadiers": 1, "field-officer": 1, "field-medic": 2, "combat-engineers": 1, "fortify": 2, "devils-gardens": 2,
+            "artillery-barrage": 1, "smoke-screen": 1, "direct-hit": 1
+          }
+        },
+        "note": "Hardly anything went as planned, and the first waves suffered terribly. Then small groups of survivors climbed the bluffs between the strongpoints and attacked them from there. By the evening 34,000 men had landed. Nobody knows exactly how many were killed, wounded or missing: the numbers go from 2,400 to more than 6,000. The 352nd Division had 1,200 casualties and no reserves left, so the beach could be held.",
+        "sources": [{ "name": "Omaha Beach, Wikipedia", "url": "https://en.wikipedia.org/wiki/Omaha_Beach" }]
+      },
+      {
+        "id": "bastogne",
+        "name": "Bastogne",
+        "when": "December 1944",
+        "place": [50, 5.72],
+        "badge": [51.5, 35],
+        "scene": [
+          "German tanks have broken through in the snow of the Ardennes. The 101st Airborne Division is surrounded in Bastogne, where seven main roads meet.",
+          "There is not enough food, ammunition or warm clothing, and thick clouds keep the aircraft away. The town has to hold until help comes."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "holdsFor": 8, "units": [{ "card": "101st-airborne" }, { "card": "101st-airborne" }] },
+            { "name": "German Army", "cheaper": [{ "type": "tank", "amount": 1 }], "units": [{ "card": "medium-tank" }, { "card": "light-tank" }], "life": 30 }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "tiger-i": 1, "medium-tank": 2, "heavy-tank": 2, "light-tank": 1, "panzergrenadiers": 2, "armored-car": 2, "veteran-infantry": 2, "rifle-squad": 2,
+            "field-gun": 2, "mortar-team": 2, "88-mm-gun": 1, "combat-engineers": 2, "field-officer": 2, "sharpshooter": 1, "relentless-advance": 2, "captured-fuel": 1,
+            "forced-march": 1, "artillery-barrage": 1, "direct-hit": 1
+          }
+        },
+        "note": "On 22 December the Germans demanded that Bastogne surrender. General McAuliffe answered with a single word: \"Nuts!\" The next day the sky cleared, and aircraft could help at last. On 26 December the first tanks of Patton's Third Army reached the town. The siege had cost the Americans more than 3,000 men, 2,000 of them from the 101st.",
+        "sources": [{ "name": "Siege of Bastogne, Wikipedia", "url": "https://en.wikipedia.org/wiki/Siege_of_Bastogne" }]
+      }
+    ]
+  },
+  {
+    "leader": "zhukov",
+    "map": { "west": 4, "east": 128, "north": 70, "south": 34 },
+    "battles": [
+      {
+        "id": "khalkhin-gol",
+        "name": "Khalkhin Gol",
+        "when": "August 1939",
+        "place": [47.7, 118.6],
+        "badge": [56, 111],
+        "scene": [
+          "For months Japan and the Soviet Union have fought over the border of Mongolia, in a war that nobody has declared. The Japanese hold a line near the river Khalkhin Gol.",
+          "Zhukov's nearest base is 600 km away. But his 4,000 trucks have brought up everything he needs, and he has nearly 500 tanks."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "cheaper": [{ "type": "tank", "amount": 1 }], "units": [{ "card": "light-tank" }, { "card": "light-tank" }, { "card": "veteran-infantry" }] },
+            {
+              "name": "Kwantung Army",
+              "units": [{ "card": "veteran-infantry", "keywords": ["dugIn"] }, { "card": "entrenched-infantry" }, { "card": "machine-gun-nest" }],
+              "life": 26
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "yamamoto",
+          "deck": {
+            "rifle-squad": 2, "veteran-infantry": 2, "entrenched-infantry": 2, "machine-gun-nest": 2, "field-gun": 2, "mortar-team": 2, "anti-tank-gun": 2,
+            "sharpshooter": 2, "field-officer": 2, "light-tank": 2, "medium-tank": 1, "fighter-patrol": 2, "medium-bomber": 1, "strafing-run": 1, "air-strike": 1,
+            "forced-march": 1, "field-medic": 1, "fortify": 1, "combat-engineers": 1
+          }
+        },
+        "note": "Zhukov attacked on 20 August 1939. His tanks went around both ends of the Japanese line and met behind it five days later. By the end of the month the division inside was destroyed, and in September both sides agreed to stop. After that Japan left the Soviet Union alone. It turned south instead, and in 1941 attacked Pearl Harbor. The Red Army used the same kind of plan again at Stalingrad.",
+        "sources": [{ "name": "Battles of Khalkhin Gol, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battles_of_Khalkhin_Gol" }]
+      },
+      {
+        "id": "moscow",
+        "name": "Moscow",
+        "when": "October 1941 to January 1942",
+        "place": [55.75, 37.6],
+        "badge": [63, 49],
+        "scene": [
+          "The German army is only 30 km from the Kremlin. Around the city 250,000 women and teenagers have dug trenches without any machines.",
+          "But the coldest winter of the century has begun, and the Germans have no winter clothing. And from Siberia fresh divisions are arriving."
+        ],
+        "rules": {
+          "sides": [
+            { "life": 16, "cheaper": [{ "type": "infantry", "amount": 1 }], "units": [{ "card": "machine-gun-nest" }, { "card": "conscript-squad" }] },
+            { "name": "German Army", "maxSupply": 6, "units": [{ "card": "panzer-iii" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "panzer-iii": 2, "panzergrenadiers": 2, "armored-car": 2, "stuka": 2, "light-tank": 2, "medium-tank": 2, "motorcycle-scout": 2, "veteran-infantry": 2,
+            "field-gun": 2, "anti-tank-gun": 1, "sharpshooter": 2, "field-officer": 2, "relentless-advance": 2, "strafing-run": 1, "artillery-barrage": 1,
+            "mortar-team": 1, "combat-engineers": 1, "forced-march": 1
+          }
+        },
+        "note": "The Red Army struck back on 5 December 1941 and by January had driven the Germans away from the city. More than 130,000 German soldiers had frostbite, and nobody believed in a quick victory any more. The price was terrible: in the whole battle more than 650,000 Soviet soldiers were killed or went missing.",
+        "sources": [{ "name": "Battle of Moscow, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Moscow" }]
+      },
+      {
+        "id": "stalingrad",
+        "name": "Stalingrad",
+        "when": "November 1942",
+        "place": [48.7, 44.5],
+        "badge": [47, 63],
+        "scene": [
+          "The German 6th Army has fought its way into Stalingrad. But the long lines on both sides of it are held by Romanian divisions, which have hardly anything to stop a tank.",
+          "In thick fog, more than a million Soviet soldiers are ready to attack there."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "units": [{ "card": "t-34" }, { "card": "conscript-squad" }, { "card": "conscript-squad" }] },
+            { "name": "6th Army", "drawsEvery": 2, "units": [{ "card": "veteran-infantry" }, { "card": "machine-gun-nest" }, { "card": "medium-tank" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "panzer-iii": 2, "panzergrenadiers": 2, "veteran-infantry": 2, "machine-gun-nest": 2, "entrenched-infantry": 2, "field-gun": 2, "anti-tank-gun": 2,
+            "stuka": 2, "medium-tank": 2, "heavy-tank": 1, "sharpshooter": 2, "mortar-team": 2, "field-officer": 1, "88-mm-gun": 1, "combat-engineers": 1,
+            "field-medic": 1, "artillery-barrage": 1, "direct-hit": 1, "air-strike": 1
+          }
+        },
+        "note": "After four days the two arms of the attack met at Kalach, with some 290,000 men caught between them. Hitler did not let them break out. He wanted to supply them by air, but of the 750 tons they needed each day only 105 arrived. Out of food and ammunition, the 6th Army gave up on 2 February 1943, the first of Hitler's field armies to surrender.",
+        "sources": [
+          { "name": "Operation Uranus, Wikipedia", "url": "https://en.wikipedia.org/wiki/Operation_Uranus" },
+          { "name": "Battle of Stalingrad, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Stalingrad" }
+        ]
+      },
+      {
+        "id": "kursk",
+        "name": "Kursk",
+        "when": "July 1943",
+        "place": [51.7, 36.2],
+        "badge": [41, 38],
+        "scene": [
+          "The Soviet side knows where the next great German attack will come. Zhukov has advised Stalin to wait for it, and to let the enemy's tanks wear themselves out first.",
+          "More than 300,000 civilians have helped to build the defences, and over 900,000 mines are in the ground."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "units": [{ "card": "field-gun", "keywords": ["dugIn"] }, { "card": "anti-tank-gun", "keywords": ["dugIn"] }] },
+            { "name": "German Army", "cheaper": [{ "type": "tank", "amount": 1 }], "units": [{ "card": "medium-tank" }, { "card": "panzer-iii" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "tiger-i": 1, "heavy-tank": 2, "medium-tank": 2, "panzer-iii": 2, "light-tank": 1, "panzergrenadiers": 2, "armored-car": 2, "stuka": 2, "medium-bomber": 1,
+            "veteran-infantry": 2, "combat-engineers": 2, "field-gun": 1, "88-mm-gun": 1, "field-officer": 2, "relentless-advance": 2, "strafing-run": 2,
+            "forced-march": 1, "artillery-barrage": 1, "direct-hit": 1
+          }
+        },
+        "note": "The attack began on 5 July 1943 with more than 2,900 tanks, and got stuck in the belts of trenches and mines. A week later the Red Army struck back. Stopping the attack cost it about 178,000 men, and the Germans 54,000. Kursk was one of the largest battles in history, and the last great offensive the Germans could launch in the east.",
+        "sources": [{ "name": "Battle of Kursk, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Kursk" }]
+      },
+      {
+        "id": "berlin",
+        "name": "Berlin",
+        "when": "April and May 1945",
+        "place": [52.5, 13.4],
+        "badge": [42, 14],
+        "scene": [
+          "The Red Army has reached the river Oder, 60 km from Berlin. Zhukov has close to a million soldiers.",
+          "But between him and the city rise the Seelow Heights, with three lines of defences behind them. It is the last strong position before Berlin."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "units": [{ "card": "t-34" }, { "card": "katyusha-battery" }] },
+            {
+              "name": "German Army",
+              "units": [
+                { "card": "machine-gun-nest", "keywords": ["dugIn"] },
+                { "card": "entrenched-infantry" },
+                { "card": "entrenched-infantry" },
+                { "card": "machine-gun-nest", "keywords": ["dugIn"] }
+              ],
+              "drawsEvery": 2
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "tiger-i": 1, "heavy-tank": 1, "medium-tank": 1, "panzergrenadiers": 2, "machine-gun-nest": 2, "entrenched-infantry": 2, "veteran-infantry": 2,
+            "rifle-squad": 2, "field-gun": 2, "mortar-team": 2, "anti-tank-gun": 2, "88-mm-gun": 2, "sharpshooter": 2, "fortify": 2, "devils-gardens": 1,
+            "field-medic": 1, "field-officer": 1, "artillery-barrage": 1, "direct-hit": 1
+          }
+        },
+        "note": "It took Zhukov three days to get past the heights, and then the fight went on from house to house. Hitler killed himself on 30 April 1945. Two days later the city surrendered, and on 8 May the war in Europe was over. About 125,000 civilians had died, and Soviet soldiers committed many crimes against the people of Berlin.",
+        "sources": [
+          { "name": "Battle of Berlin, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Berlin" },
+          { "name": "Battle of the Seelow Heights, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_the_Seelow_Heights" }
+        ]
+      }
+    ]
+  },
+  {
+    "leader": "yamamoto",
+    "map": { "west": 94, "east": 212, "north": 48, "south": -30 },
+    "battles": [
+      {
+        "id": "pearl-harbor",
+        "name": "Pearl Harbor",
+        "when": "December 1941",
+        "place": [21.35, 202.05],
+        "badge": [7, 202],
+        "scene": [
+          "Yamamoto has warned against a war with the United States. He can promise victories for six months or a year, he says, but nothing after that.",
+          "The government has chosen war. So he sends six aircraft carriers to destroy the American fleet in its harbour, on a Sunday morning, before war is declared."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "units": [{ "card": "a6m-zero" }, { "card": "kate-torpedo-bomber" }, { "card": "kate-torpedo-bomber" }, { "card": "carrier-akagi" }] },
+            { "name": "US Pacific Fleet", "drawsEvery": 2, "units": [{ "card": "battleship" }, { "card": "destroyer" }], "life": 28 }
+          ]
+        },
+        "enemy": {
+          "leader": "roosevelt",
+          "deck": {
+            "destroyer": 2, "cruiser": 2, "battleship": 1, "torpedo-boat": 2, "fighter-patrol": 2, "medium-bomber": 2, "b-17-flying-fortress": 1, "flak-battery": 2,
+            "rifle-squad": 2, "veteran-infantry": 2, "machine-gun-nest": 2, "us-marines": 1, "sharpshooter": 1, "field-medic": 2, "quartermaster": 1,
+            "field-repairs": 2, "air-strike": 1, "production-line": 1, "war-bonds": 1
+          }
+        },
+        "note": "The attack killed 2,403 Americans and sank or damaged all eight battleships in the harbour. But six of them were repaired and fought again, and the American aircraft carriers had been at sea. The attack without a declaration of war made Americans determined to fight. The next day the United States declared war, and Yamamoto's warning came true.",
+        "sources": [
+          { "name": "Attack on Pearl Harbor, Wikipedia", "url": "https://en.wikipedia.org/wiki/Attack_on_Pearl_Harbor" },
+          { "name": "Isoroku Yamamoto, Wikipedia", "url": "https://en.wikipedia.org/wiki/Isoroku_Yamamoto" }
+        ]
+      },
+      {
+        "id": "malaya",
+        "name": "Off Malaya",
+        "when": "December 1941",
+        "place": [3.56, 104.5],
+        "badge": [-11, 104],
+        "scene": [
+          "Japanese troops are landing in Malaya. Two of Britain's great ships, the Prince of Wales and the Repulse, have sailed from Singapore to stop them.",
+          "They have no aircraft to protect them. And Japanese bombers can reach them from their airfields on land."
+        ],
+        "rules": {
+          "sides": [
+            { "cheaper": [{ "type": "air", "amount": 1 }], "units": [{ "card": "medium-bomber" }, { "card": "medium-bomber" }, { "card": "medium-bomber" }] },
+            { "name": "Royal Navy", "units": [{ "card": "battleship" }, { "card": "destroyer" }], "anyDeck": true }
+          ]
+        },
+        "enemy": {
+          "leader": "churchill",
+          "deck": {
+            "destroyer": 4, "cruiser": 2, "battleship": 1, "torpedo-boat": 2, "flak-battery": 4, "veteran-infantry": 2, "machine-gun-nest": 2, "field-gun": 2,
+            "field-medic": 1, "quartermaster": 2, "field-officer": 1, "field-repairs": 2, "fortify": 2, "smoke-screen": 1, "artillery-barrage": 1, "direct-hit": 1
+          }
+        },
+        "note": "On 10 December 1941, 88 aircraft found the ships. Both were sunk and 840 sailors died. Japan lost four aircraft and 18 men. From then on it was clear that even the strongest ships were in great danger without aircraft to cover them. Yamamoto was not there himself, but the bombers belonged to his navy. Singapore surrendered two months later.",
+        "sources": [
+          { "name": "Sinking of Prince of Wales and Repulse, Wikipedia", "url": "https://en.wikipedia.org/wiki/Sinking_of_Prince_of_Wales_and_Repulse" },
+          { "name": "Isoroku Yamamoto, Wikipedia", "url": "https://en.wikipedia.org/wiki/Isoroku_Yamamoto" }
+        ]
+      },
+      {
+        "id": "coral-sea",
+        "name": "Coral Sea",
+        "when": "May 1942",
+        "place": [-14.5, 155],
+        "badge": [-21.5, 161],
+        "scene": [
+          "Japanese ships are on their way to land soldiers at Port Moresby in New Guinea. American and Australian ships have come to stop them.",
+          "Both sides have aircraft carriers, too far apart to see each other. Only their aircraft will meet the enemy."
+        ],
+        "rules": {
+          "sides": [
+            { "gives": [{ "type": "air", "keywords": ["bombard"] }], "units": [{ "card": "a6m-zero" }, { "card": "kate-torpedo-bomber" }] },
+            {
+              "name": "Allied Fleet",
+              "anyDeck": true,
+              "gives": [{ "type": "air", "keywords": ["bombard"] }],
+              "units": [{ "card": "fighter-patrol" }, { "card": "fighter-patrol" }]
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "roosevelt",
+          "deck": {
+            "fighter-patrol": 5, "medium-bomber": 4, "destroyer": 3, "cruiser": 3, "torpedo-boat": 2, "liberty-ship": 2, "flak-battery": 2, "quartermaster": 3,
+            "field-repairs": 1, "air-strike": 3, "direct-hit": 2
+          }
+        },
+        "note": "It was the first battle in which the ships on the two sides never saw each other. Japan lost a small carrier, the Shoho, and the United States a large one, the Lexington. But the Japanese landing was called off. It was the first time in the war that a great Japanese advance was turned back, and two of Japan's largest carriers could not fight at Midway a month later.",
+        "sources": [{ "name": "Battle of the Coral Sea, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_the_Coral_Sea" }]
+      },
+      {
+        "id": "midway-yamamoto",
+        "name": "Midway",
+        "when": "June 1942",
+        "place": [28.2, 182.6],
+        "badge": [38, 174],
+        "scene": [
+          "Yamamoto wants to take the island of Midway, so that the American aircraft carriers have to come out and fight. His fleet is much the larger one.",
+          "But it is spread out over the ocean, and he does not know that the Americans can read parts of his messages. They are waiting for him."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "units": [{ "card": "carrier-akagi" }, { "card": "destroyer" }] },
+            {
+              "name": "US Pacific Fleet",
+              "anyDeck": true,
+              "gives": [{ "type": "air", "keywords": ["ambush"] }],
+              "units": [{ "card": "fighter-patrol" }, { "card": "fighter-patrol" }, { "card": "destroyer" }]
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "roosevelt",
+          "deck": {
+            "uss-enterprise": 1, "b-17-flying-fortress": 1, "us-marines": 1, "fighter-patrol": 5, "medium-bomber": 4, "destroyer": 3, "cruiser": 2, "torpedo-boat": 2,
+            "liberty-ship": 1, "flak-battery": 2, "quartermaster": 2, "field-repairs": 1, "air-strike": 3, "direct-hit": 2
+          }
+        },
+        "note": "Yamamoto's battleships were several hundred miles behind his carriers, too far away to help them. On 4 June 1942 dive bombers set three of the four carriers on fire, and the last was hit the same day. In the end all four sank. His string of victories had lasted for six months, just as he had said before the war.",
+        "sources": [
+          { "name": "Battle of Midway, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Midway" },
+          { "name": "Isoroku Yamamoto, Wikipedia", "url": "https://en.wikipedia.org/wiki/Isoroku_Yamamoto" }
+        ]
+      },
+      {
+        "id": "santa-cruz",
+        "name": "Santa Cruz Islands",
+        "when": "October 1942",
+        "place": [-8.6, 166.5],
+        "badge": [4, 173],
+        "scene": [
+          "On Guadalcanal the Japanese army is attacking the American airfield once more. Yamamoto's fleet waits nearby for the American carriers.",
+          "There are only two of them left in these waters, the Hornet and the Enterprise. If they get away, the chance will not come again."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "units": [{ "card": "yukikaze" }, { "card": "a6m-zero" }, { "card": "kate-torpedo-bomber" }] },
+            { "name": "US Navy", "anyDeck": true, "holdsFor": 10, "units": [{ "card": "destroyer" }, { "card": "destroyer" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "roosevelt",
+          "deck": {
+            "uss-enterprise": 1, "fighter-patrol": 4, "medium-bomber": 4, "destroyer": 4, "cruiser": 2, "battleship": 1, "torpedo-boat": 1, "liberty-ship": 2,
+            "flak-battery": 3, "quartermaster": 2, "field-repairs": 2, "smoke-screen": 1, "air-strike": 2, "direct-hit": 1
+          }
+        },
+        "note": "The Hornet was sunk and the Enterprise damaged, but it was a victory that did not help. The army's attack on the airfield had already failed, and Japan lost 148 airmen, more than at Midway. It could not train new ones in time. On 18 April 1943 American fighters shot down the aircraft that Yamamoto was in. They knew his route from a decoded message.",
+        "sources": [
+          { "name": "Battle of the Santa Cruz Islands, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_the_Santa_Cruz_Islands" },
+          { "name": "Isoroku Yamamoto, Wikipedia", "url": "https://en.wikipedia.org/wiki/Isoroku_Yamamoto" },
+          { "name": "Battle of Midway, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Midway" }
+        ]
+      }
+    ]
+  },
+  {
+    "leader": "mannerheim",
+    "map": { "west": 6, "east": 46, "north": 71.3, "south": 58.8, "borders": true },
+    "battles": [
+      {
+        "id": "kollaa",
+        "name": "Kollaa",
+        "when": "December 1939 to March 1940",
+        "place": [62, 32.2],
+        "badge": [62.6, 39.5],
+        "scene": [
+          "The Soviet Union has attacked Finland. At the little river Kollaa a few battalions stand against whole divisions, in ground that is frozen too hard to dig in.",
+          "\"Will Kollaa hold?\" the general asks. \"Kollaa will hold,\" answers Lieutenant Juutilainen, \"unless the orders are to run away.\""
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            {
+              "holdsFor": 9,
+              "drawsEvery": 2,
+              "gives": [{ "type": "infantry", "keywords": ["ambush"] }],
+              "units": [{ "card": "veteran-infantry" }, { "card": "machine-gun-nest" }]
+            },
+            { "name": "Red Army", "units": [{ "card": "light-tank" }, { "card": "rifle-squad" }], "life": 30 }
+          ]
+        },
+        "enemy": {
+          "leader": "zhukov",
+          "deck": {
+            "conscript-squad": 2, "siberian-reserves": 2, "ura": 2, "rifle-squad": 2, "veteran-infantry": 2, "light-tank": 2, "medium-tank": 1, "heavy-tank": 1,
+            "field-gun": 2, "mortar-team": 2, "artillery-barrage": 2, "field-officer": 2, "combat-engineers": 2, "sharpshooter": 1, "fighter-patrol": 1,
+            "medium-bomber": 1, "machine-gun-nest": 1, "field-medic": 1, "forced-march": 1
+          }
+        },
+        "note": "Kollaa held until the war ended on 13 March 1940. The Soviet troops had to stay on the few roads, because they had no skis. They lost about 8,000 men killed or wounded, and the Finns about 1,500. The sniper Simo Häyhä, a farmer, fought here too. \"Kollaa will hold\" is still what people in Finland say when something is hard and they will not give up.",
+        "sources": [
+          { "name": "Battle of Kollaa, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Kollaa" },
+          { "name": "Simo Häyhä, Wikipedia", "url": "https://en.wikipedia.org/wiki/Simo_H%C3%A4yh%C3%A4" }
+        ]
+      },
+      {
+        "id": "suomussalmi",
+        "name": "Suomussalmi",
+        "when": "December 1939 to January 1940",
+        "place": [64.88, 28.9],
+        "badge": [65.6, 35],
+        "scene": [
+          "A Soviet division has taken the village of Suomussalmi. From here it wants to cross to the coast and cut Finland in two.",
+          "Its tanks and trucks cannot leave the few narrow roads through the forest. The Finns are on skis, and they can go anywhere."
+        ],
+        "rules": {
+          "sides": [
+            {
+              "gives": [{ "type": "infantry", "keywords": ["blitz"] }],
+              "units": [{ "card": "ski-patrol" }, { "card": "ski-patrol" }, { "card": "veteran-infantry" }]
+            },
+            {
+              "name": "Red Army",
+              "drawsEvery": 2,
+              "units": [{ "card": "light-tank" }, { "card": "veteran-infantry" }, { "card": "rifle-squad" }, { "card": "rifle-squad" }, { "card": "rifle-squad" }]
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "zhukov",
+          "deck": {
+            "light-tank": 2, "medium-tank": 2, "conscript-squad": 2, "siberian-reserves": 2, "rifle-squad": 2, "veteran-infantry": 2, "field-gun": 2,
+            "anti-tank-gun": 2, "machine-gun-nest": 2, "mortar-team": 1, "field-officer": 2, "combat-engineers": 1, "motorcycle-scout": 1, "sharpshooter": 1,
+            "field-medic": 2, "artillery-barrage": 1, "ura": 1, "strafing-run": 1, "air-strike": 1
+          }
+        },
+        "note": "The Finns cut the road behind the enemy. One division was destroyed, and a second one that came up the road was beaten too. The Finns had 17,000 men against 48,000. They lost about 2,700, and the Soviet side somewhere between 13,000 and 29,000. The Finns also captured 43 tanks, 70 field guns and 278 trucks, which they badly needed. It is seen as the clearest Finnish victory in the north.",
+        "sources": [{ "name": "Battle of Suomussalmi, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Suomussalmi" }]
+      },
+      {
+        "id": "summa",
+        "name": "Summa",
+        "when": "February 1940",
+        "place": [60.55, 28.9],
+        "badge": [60.1, 35.5],
+        "scene": [
+          "The road from Leningrad to Viipuri runs through the village of Summa. The Finns have built 41 concrete bunkers here, and in December they beat back the first attack.",
+          "Now the Red Army has returned with far more guns. The shelling is the heaviest of the war so far."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "units": [{ "card": "mannerheim-line", "keywords": ["dugIn"] }, { "card": "machine-gun-nest", "keywords": ["dugIn"] }] },
+            {
+              "name": "Red Army",
+              "cheaper": [{ "type": "artillery", "amount": 1 }],
+              "units": [{ "card": "field-gun" }, { "card": "veteran-infantry" }, { "card": "rifle-squad" }]
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "zhukov",
+          "deck": {
+            "field-gun": 2, "mortar-team": 2, "anti-tank-gun": 2, "flak-battery": 1, "artillery-barrage": 2, "heavy-tank": 2, "medium-tank": 2, "light-tank": 2,
+            "conscript-squad": 2, "siberian-reserves": 1, "shock-army": 1, "rifle-squad": 2, "veteran-infantry": 2, "combat-engineers": 2, "field-officer": 1,
+            "medium-bomber": 1, "strafing-run": 1, "ura": 1, "air-strike": 1
+          }
+        },
+        "note": "On 11 February 1940 the Red Army broke through close by, and a few days later the Finns had to leave Summa. They fell back in good order. A month later Finland made peace. It had to give up 9% of its land, and more than 400,000 people lost their homes. But it remained an independent country.",
+        "sources": [
+          { "name": "Battle of Summa, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Summa" },
+          { "name": "Winter War, Wikipedia", "url": "https://en.wikipedia.org/wiki/Winter_War" }
+        ]
+      },
+      {
+        "id": "tali-ihantala",
+        "name": "Tali-Ihantala",
+        "when": "June and July 1944",
+        "place": [60.8, 28.9],
+        "badge": [62.6, 23],
+        "scene": [
+          "Since 1941 Finland has been at war with the Soviet Union again, this time beside Germany. Now the Red Army has broken through two lines in ten days and taken Viipuri.",
+          "Between Tali and Ihantala the Finns bring together everything they have left. This line has to hold."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "holdsFor": 8, "units": [{ "card": "mannerheim-line" }, { "card": "captured-t-26" }] },
+            { "name": "Red Army", "units": [{ "card": "t-34" }, { "card": "t-34" }, { "card": "conscript-squad" }], "life": 30 }
+          ]
+        },
+        "enemy": {
+          "leader": "zhukov",
+          "deck": {
+            "t-34": 2, "heavy-tank": 2, "medium-tank": 1, "light-tank": 1, "katyusha-battery": 2, "field-gun": 2, "mortar-team": 1, "shock-army": 2,
+            "conscript-squad": 2, "siberian-reserves": 1, "veteran-infantry": 2, "field-officer": 2, "combat-engineers": 2, "fighter-patrol": 1, "medium-bomber": 1,
+            "strafing-run": 1, "air-strike": 1, "artillery-barrage": 2, "ura": 1, "direct-hit": 1
+          }
+        },
+        "note": "It was the largest battle ever fought in the Nordic countries, and the line held. The Finns could listen to the enemy's radio messages. Once they learned the minute of an attack, and two minutes before it 250 guns and 80 bombers struck first. The Red Army moved its best troops to other fronts, and in September Finland was able to make peace.",
+        "sources": [
+          { "name": "Battle of Tali–Ihantala, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Tali%E2%80%93Ihantala" },
+          { "name": "Lapland War, Wikipedia", "url": "https://en.wikipedia.org/wiki/Lapland_War" }
+        ]
+      },
+      {
+        "id": "lapland",
+        "name": "Lapland",
+        "when": "September to November 1944",
+        "place": [65.85, 24.15],
+        "badge": [68, 18.8],
+        "scene": [
+          "Finland has made peace. Under its terms it has to drive out the German soldiers it has fought beside for three years. Many on the two sides are friends.",
+          "Three ships are on their way to Tornio, far behind the German lines. They carry a Finnish regiment."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "maxSupply": 5, "units": [{ "card": "veteran-infantry" }, { "card": "ski-patrol" }, { "card": "rifle-squad" }] },
+            { "name": "20th Army", "maxSupply": 5, "units": [{ "card": "veteran-infantry", "keywords": ["dugIn"] }, { "card": "rifle-squad" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "veteran-infantry": 2, "rifle-squad": 2, "entrenched-infantry": 2, "machine-gun-nest": 2, "field-gun": 2, "mortar-team": 2, "panzergrenadiers": 2,
+            "stuka": 1, "sharpshooter": 2, "combat-engineers": 2, "field-medic": 1, "field-officer": 1, "light-tank": 1, "medium-tank": 1, "anti-tank-gun": 1,
+            "88-mm-gun": 1, "devils-gardens": 2, "smoke-screen": 1, "artillery-barrage": 1, "fortify": 1
+          }
+        },
+        "note": "The Finns landed on 1 October 1944 and held Tornio against a week of attacks. The Germans left for Norway. On their way they mined the roads and burned what they could, and most of the town of Rovaniemi was destroyed. On each side about 4,000 men were killed, wounded or missing. The last German soldiers left Finland on 27 April 1945, and there the war was over.",
+        "sources": [
+          { "name": "Lapland War, Wikipedia", "url": "https://en.wikipedia.org/wiki/Lapland_War" },
+          { "name": "Battle of Tornio, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Tornio" }
+        ]
+      }
+    ]
   }
 ]
