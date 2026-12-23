@@ -2,7 +2,7 @@
 import { shuffle } from './rng';
 import { everythingIn } from './legal';
 import type { Ability, Buff, Condition, Content, Discount, Effect, EndReason, GameEvent, GameState, HandCard, Keyword, Reach, Seat, TargetId, Unit } from './types';
-import { costOf, directiveDamage, discountFits, freshUnit, isOfType, leaderTarget, otherSeat, unitCard, unitStats, type UnitStats } from './units';
+import { costOf, directiveDamage, discountFits, freshUnit, isOfType, leaderTarget, mostLife, mostSupply, otherSeat, ownTurn, sideRules, turnsToHold, unitCard, unitStats, type UnitStats } from './units';
 import { viewFor } from './view';
 
 /** A game being changed, and what has happened so far. */
@@ -94,7 +94,7 @@ function restore(play: Play, target: TargetId, amount: number): void {
   if (seat !== undefined) {
     const player = play.state.players[seat];
     // A battle saved before starting life came down can have a leader above the most they can have now.
-    restored = Math.max(0, Math.min(amount, play.content.rules.startingLife - player.life));
+    restored = Math.max(0, Math.min(amount, mostLife(play.state, seat, play.content) - player.life));
     player.life += restored;
   } else {
     const unit = findUnit(play.state, target)!;
@@ -176,13 +176,27 @@ function returnToHand(play: Play, id: TargetId, discount: number): void {
   play.events.push({ type: 'returned', seat, unit: id, card, held, full });
 }
 
-function deployExtra(play: Play, seat: Seat, card: string): void {
+/** Gives a unit keywords that it keeps. */
+function giveForGood(play: Play, unit: Unit, keywords: Keyword[]): void {
+  const buff: Buff = { strength: 0, toughness: 0, keywords: [...keywords], lasts: 'forGood' };
+  unit.buffs.push(buff);
+  play.events.push({ type: 'buffed', unit: unit.id, ...buff, keywords: [...keywords] });
+}
+
+/** Puts a new unit in the row, with whatever the battle's own rules give to units like it. */
+export function arrive(play: Play, seat: Seat, card: string, slot: number, keywords: Keyword[] = []): Unit {
   const { state, events, content } = play;
-  const { units } = state.players[seat];
-  if (units.length >= content.rules.boardLimit) return;
   const unit = freshUnit(`u${state.nextUnit++}`, card, state.turn);
-  units.push(unit);
-  events.push({ type: 'unitDeployed', seat, unit: unit.id, card, slot: units.length - 1 });
+  state.players[seat].units.splice(slot, 0, unit);
+  events.push({ type: 'unitDeployed', seat, unit: unit.id, card, slot });
+  if (keywords.length > 0) giveForGood(play, unit, keywords);
+  for (const gift of sideRules(state, seat).gives ?? []) if (isOfType(unitCard(unit, content), gift.type)) giveForGood(play, unit, gift.keywords);
+  return unit;
+}
+
+function deployExtra(play: Play, seat: Seat, card: string): void {
+  const { units } = play.state.players[seat];
+  if (units.length < play.content.rules.boardLimit) arrive(play, seat, card, units.length);
 }
 
 function runEffect(play: Play, seat: Seat, effect: Effect, use: Use): void {
@@ -248,7 +262,7 @@ function runEffect(play: Play, seat: Seat, effect: Effect, use: Use): void {
       events.push({ type: 'supplyGained', seat, amount: effect.amount });
       return;
     case 'raiseMaxSupply': {
-      const amount = Math.min(effect.amount, content.rules.maxSupply - player.maxSupply);
+      const amount = Math.min(effect.amount, mostSupply(state, seat, content) - player.maxSupply);
       if (amount <= 0) return;
       player.maxSupply += amount;
       events.push({ type: 'maxSupplyRaised', seat, amount });
@@ -263,9 +277,9 @@ function runEffect(play: Play, seat: Seat, effect: Effect, use: Use): void {
     }
     case 'discountNext': {
       const { amount, type } = effect;
-      if (player.discounts.some((d) => d.type === type && d.amount >= amount)) return;
+      if (player.discounts.some((d) => !d.always && d.type === type && d.amount >= amount)) return;
       const discount: Discount = { amount, ...(type ? { type } : {}) };
-      player.discounts = [...player.discounts.filter((d) => d.type !== type), discount];
+      player.discounts = [...player.discounts.filter((d) => d.always || d.type !== type), discount];
       events.push({ type: 'discountWaiting', seat, discount: { ...discount } });
       return;
     }
@@ -295,12 +309,10 @@ export function playCard(play: Play, seat: Seat, id: string, target: TargetId | 
     runAbility(play, seat, card.play, { target });
     return;
   }
-  for (const discount of player.discounts.filter((d) => discountFits(d, card))) events.push({ type: 'discountUsed', seat, discount });
-  player.discounts = player.discounts.filter((d) => !discountFits(d, card));
-  const at = slot ?? player.units.length;
-  const unit = freshUnit(`u${state.nextUnit++}`, card.id, state.turn);
-  player.units.splice(at, 0, unit);
-  events.push({ type: 'unitDeployed', seat, unit: unit.id, card: card.id, slot: at });
+  const used = player.discounts.filter((d) => !d.always && discountFits(d, card));
+  for (const discount of used) events.push({ type: 'discountUsed', seat, discount });
+  player.discounts = player.discounts.filter((d) => !used.includes(d));
+  const unit = arrive(play, seat, card.id, slot ?? player.units.length);
   if (card.deploy) runAbility(play, seat, card.deploy, { target, self: unit.id });
 }
 
@@ -343,17 +355,20 @@ export function useDirective(play: Play, seat: Seat, target: TargetId | undefine
 
 export function startTurn(play: Play, seat: Seat): void {
   const { state, events, content } = play;
+  const { drawsEvery = 1 } = sideRules(state, seat);
   state.active = seat;
   state.turn += 1;
   const player = state.players[seat];
-  player.maxSupply = Math.min(content.rules.maxSupply, player.maxSupply + 1);
+  player.maxSupply = Math.min(mostSupply(state, seat, content), player.maxSupply + 1);
   player.supply = player.maxSupply;
   player.directiveUsed = false;
   for (const { units } of state.players) for (const unit of units) unit.buffs = unit.buffs.filter((b) => b.until !== state.turn);
   events.push({ type: 'turnStarted', seat, turn: state.turn, supply: player.supply });
   // Losing extra Toughness can destroy a damaged unit.
   settle(play);
-  if (state.phase !== 'over') draw(play, seat);
+  if (state.phase === 'over') return;
+  if ((ownTurn(state.turn) - 1) % drawsEvery === 0) draw(play, seat);
+  else events.push({ type: 'drawMissed', seat });
 }
 
 export function endTurn(play: Play, seat: Seat): void {
@@ -370,7 +385,10 @@ export function endTurn(play: Play, seat: Seat): void {
   events.push({ type: 'turnEnded', seat });
   // Here too, losing extra Toughness can destroy a unit.
   settle(play);
-  if (state.phase !== 'over') startTurn(play, otherSeat(seat));
+  if (state.phase === 'over') return;
+  // This turn still counts as going on, so it was the last one that had to be held out.
+  if (turnsToHold(state, otherSeat(seat)) === 1) return finish(play, otherSeat(seat), 'held');
+  startTurn(play, otherSeat(seat));
 }
 
 /** Sets cards aside, draws as many, then shuffles the others back in, so a swapped card cannot come straight back. */

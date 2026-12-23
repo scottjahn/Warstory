@@ -22,8 +22,11 @@ next. Scott's notes from testing go in `TODO.md`.
   to get wrong.
 - **A save from an older version must still load.** Fill in new state fields in `saves.ts`; a battle may be waiting on a
   tablet that updates itself. The same goes for saved decks.
-- **A new card or leader goes at the end of `src/content/codeNumbers.json`.** Never move or remove one there: deck codes that
-  people have sent each other depend on the places in that list.
+- **A new card, leader or battle goes at the end of its list in `src/content/codeNumbers.json`.** Never move or remove one there:
+  codes that people have sent each other depend on the places in those lists.
+- **A campaign battle is data** in `src/content/campaigns.json`. It needs a source for every fact in its scene and note, its id at
+  the end of `battles` in `codeNumbers.json`, a line in `CAMPAIGN.md`, and `npm run campaign` has to meet the target. A new kind
+  of rule goes into `SideRules`, `rulesInWords`, `checkCampaigns.ts` and `check.ts`, with a test in `tests/campaign.test.ts`.
 - **A new leader** also needs a biography with sources, a starter deck, a mark in `icons.tsx`, a colour in `styles.css` and
   `battle.css`, and `npm run learn`. `tests/decks.test.ts` checks that none is missing.
 - **Rule tests use `tests/fixture.ts`,** so balance changes to real cards never break them.
@@ -52,6 +55,8 @@ next. Scott's notes from testing go in `TODO.md`.
 - `npm run balance -- --games 2000`: computer against computer, as a report against the targets in `DESIGN.md` section 8.
   `--set rules.startingLife=25` tries a change without editing a file; `--players hard,normal` compares two levels;
   `--mirrors` plays every leader against the same leader, to see what going first is worth
+- `npm run campaign -- --games 1000 --levels normal`: how often the enemy wins each campaign battle. `--battles dunkirk,tobruk`
+  picks some, and `npm run headless -- --battle dunkirk --players normal,hard` prints one
 - `npm run learn`: works out `src/ai/weights.json` again from self-played games. Run it, twice over, after cards or rules
   change much
 - `npm run server` beside `npm run dev`: online play while developing. `npm run build && npm run build:server && npm run serve`
@@ -63,19 +68,20 @@ next. Scott's notes from testing go in `TODO.md`.
 
 - `src/engine/`: `types.ts` all shapes, `legal.ts` what is allowed, `play.ts` what happens, `view.ts` what each player
   sees, `preview.ts` what a command would do, `game.ts` the way in
-- `src/content/`: leaders, biographies, cards, starter decks, keywords and rule numbers; `check.ts` finds mistakes in them
+- `src/content/`: leaders, biographies, cards, starter decks, keywords, campaigns and rule numbers; `check.ts` and
+  `checkCampaigns.ts` find mistakes in them
 - `src/ai/`: computer players. `planner.ts` plans a whole turn (Easy, Normal, Hard), `judge.ts` says how good a position is
   with the learned numbers in `weights.json`, `simplePlayer.ts` is the milestone 2 player, kept to measure against
 - `src/game/`: client logic with no React. `battle.ts` one battle as the screen sees it, `playback.ts` events into
   animation frames, `stage.ts` shows them one after another, `saves.ts` the battle kept in the browser, `decks.ts` the player's own decks, `deckCode.ts` a deck as a
-  short code, `log.ts` the battle log, `record.ts` a game as text and
+  short code, `progress.ts` which campaign battles were won, `log.ts` the battle log, `record.ts` a game as text and
   back, `opponent.ts` the computer player in its web worker,
   `bench.ts` the test bench and its odd cases. `online/`: `protocol.ts` every message, `session.ts` the connection and the seat,
   `onlineBattle.ts` a battle on a server with the same face as `battle.ts`
 - `src/server/`: `match.ts` two seats and a game, `lobby.ts` rooms, keys and the clock, `store.ts` matches on disk, `app.ts`
   pages and sockets, `main.ts` the settings. `server/` has the Dockerfile and the hosting notes
 - `src/runner/`: headless games, the balance report, learning and the crowd
-- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `online/` making and
+- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `campaign/` the map, `online/` making and
   joining games, `Picks.tsx` choosing a leader and deck, `address.ts` which
   screen is open, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
   and updating

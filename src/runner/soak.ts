@@ -1,11 +1,11 @@
 /**
- * Plays many random games and checks every step of each. The work is split over half the machine's cores.
+ * Plays many random games, every fourth one a campaign battle, and checks every step of each. The work is split over half the machine's cores.
  *   npm run soak -- --games 10000 --from 1 --jobs 6
  */
 import { parseArgs } from 'node:util';
 import { content } from '../content';
 import { gameChecker } from './check';
-import { playersFor } from './decks';
+import { gameFor } from './decks';
 import { runGame } from './runGame';
 import { inShares, usualJobs, wholeNumber } from './shares';
 
@@ -20,9 +20,9 @@ interface Tally {
 function playGames(from: number, games: number): Tally {
   const tally: Tally = { turns: [], first: 0, second: 0, draw: 0, attrition: 0 };
   for (let seed = from; seed < from + games; seed++) {
-    const players = playersFor(seed);
+    const { players, special } = gameFor(seed);
     try {
-      const final = runGame({ seed, players, content, onStep: gameChecker(players, content) });
+      const final = runGame({ seed, players, special, content, onStep: gameChecker(players, content, special) });
       tally.turns.push(final.turn);
       const winner = final.result!.winner;
       tally[winner === 'draw' ? 'draw' : winner === final.first ? 'first' : 'second']++;

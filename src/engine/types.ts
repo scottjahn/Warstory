@@ -25,6 +25,8 @@ export type Duration = 'forGood' | 'thisTurn' | 'untilYourNextTurn';
 export interface Discount {
   amount: number;
   type?: UnitType;
+  /** For every unit it fits, and never used up. Only a battle's own rules give one. */
+  always?: true;
 }
 
 /** Something that must be true for an effect or an always-on effect to work, seen from the player it belongs to. */
@@ -197,7 +199,39 @@ export interface PlayerState {
   nextCard: number;
 }
 
-export type EndReason = 'life' | 'concede' | 'timeout';
+/* ---------- Battles with rules of their own ---------- */
+
+/** What is different for one side. Everything left out is as in any other game. */
+export interface SideRules {
+  /** Shown instead of the leader's name, for an enemy who was not led by them. */
+  name?: string;
+  /** Life at the start, which is also the most there can be. */
+  life?: number;
+  /** The most Supply there can be, instead of the usual number. */
+  maxSupply?: number;
+  /** Units in play from the start, from left to right. They can attack on the first turn. */
+  units?: { card: string; keywords?: Keyword[] }[];
+  /** Units of a type get these keywords as they arrive, also the ones in play from the start. */
+  gives?: { type: TypeGroup; keywords: Keyword[] }[];
+  /** Units of a type cost this much less, all through the battle. */
+  cheaper?: { type: UnitType; amount: number }[];
+  /** Draws a card on the first of its turns and then on every second, third... one, instead of on each. */
+  drawsEvery?: number;
+  /** Wins as soon as the enemy has ended this many turns. */
+  holdsFor?: number;
+  /** The deck may hold any number of copies of a card, and more or fewer cards than usual. */
+  anyDeck?: true;
+}
+
+/** A battle from a campaign. Both players know all of it, and it never changes while the battle goes on. */
+export interface BattleRules {
+  /** Who goes first, instead of tossing a coin. */
+  first?: Seat;
+  sides: [SideRules, SideRules];
+}
+
+/** `held` is for a side that only had to hold out long enough. */
+export type EndReason = 'life' | 'concede' | 'timeout' | 'held';
 export interface Result {
   winner: Seat | 'draw';
   reason: EndReason;
@@ -214,6 +248,8 @@ export interface GameState {
   players: [PlayerState, PlayerState];
   nextUnit: number;
   result: Result | null;
+  /** Left out in an ordinary game. */
+  special?: BattleRules;
 }
 
 /* ---------- Commands and events ---------- */
@@ -240,6 +276,8 @@ export type GameEvent =
   | { type: 'cardDrawn'; seat: Seat; card: HandCard | null }
   | { type: 'cardGiven'; seat: Seat; card: HandCard | null }
   | { type: 'cardDiscarded'; seat: Seat; card: string }
+  /** The battle's own rules give no card this turn. */
+  | { type: 'drawMissed'; seat: Seat }
   /** `id` is the card's id in hand, or null when the viewer may not know it. */
   | { type: 'cardPlayed'; seat: Seat; id: string | null; card: string; cost: number; target: TargetId | null }
   | { type: 'unitDeployed'; seat: Seat; unit: string; card: string; slot: number }
@@ -329,6 +367,7 @@ export interface PlayerView {
   you: OwnSide;
   opponent: PublicSide;
   result: Result | null;
+  special?: BattleRules;
 }
 
 export type { RngState };

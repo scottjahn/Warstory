@@ -2,7 +2,7 @@
  * How good a position looks: each side's board, life and hand are measured, and every measure has a weight. The weights
  * were learned from who went on to win in thousands of games of the computer against itself; see `npm run learn`.
  */
-import { costOf, isSuppressed, unitStats, type Content, type GameState, type Keyword, type PlayerState, type Seat } from '../engine';
+import { costOf, isSuppressed, otherSeat, turnsToHold, unitStats, type Content, type GameState, type Keyword, type PlayerState, type Seat } from '../engine';
 import weights from './weights.json';
 
 const KEYWORDS: Keyword[] = ['blitz', 'guard', 'ambush', 'bombard', 'overrun', 'armor1', 'armor2', 'dugIn', 'concealed'];
@@ -115,6 +115,16 @@ export function measure(state: GameState, content: Content): { toMove: number[];
 
 const WIN = 1e6;
 
+/**
+ * Against a side that only has to hold out, time is short: the fewer turns are left, the more each point of its life
+ * counts. Of the numbers tried at Dunkirk this one won most for Hard: 28% of games, against 17% without it.
+ */
+const URGENCY = 0.5;
+function heldBack(state: GameState, seat: Seat): number {
+  const left = turnsToHold(state, seat);
+  return left === undefined ? 0 : (URGENCY * state.players[seat].life) / Math.max(1, left);
+}
+
 /** How the start of a turn looks to one player. Positive is good. A quick win counts for more than a slow one. */
 export function judge(state: GameState, seat: Seat, w: Weights, content: Content): number {
   if (state.result) return state.result.winner === seat ? WIN - state.turn : state.result.winner === 'draw' ? -WIN / 2 : -WIN + state.turn;
@@ -123,5 +133,5 @@ export function judge(state: GameState, seat: Seat, w: Weights, content: Content
   const other = (w.leaders[state.players[state.active === 0 ? 1 : 0].leader] ?? w.base).waiting;
   let score = 0;
   for (let i = 0; i < toMove.length; i++) score += toMove[i] * own[i] - waiting[i] * other[i];
-  return state.active === seat ? score : -score;
+  return (state.active === seat ? score : -score) + heldBack(state, seat) - heldBack(state, otherSeat(seat));
 }

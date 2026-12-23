@@ -34,7 +34,7 @@ units and battle effects behind these elements, which keep the numbers, the touc
 | Folder | Contents | May import |
 | --- | --- | --- |
 | `src/engine/` | Rules, seeded random numbers, what each player may see | nothing outside itself |
-| `src/content/` | Leaders, biographies, cards, keywords, starter decks and rule numbers, with a checker | `engine` types |
+| `src/content/` | Leaders, biographies, cards, keywords, starter decks, campaigns and rule numbers, with checkers | `engine` types |
 | `src/ai/` | Computer players | `engine` |
 | `src/game/` | Battles on this device, saved decks, autosave, the battle log. `online/` is the browser's side of online play. No React | `engine`, `content`, `ai` |
 | `src/ui/` | React screens and styles | `engine`, `content`, `ai`, `game` |
@@ -60,7 +60,8 @@ interface GameState {
   active: Seat;
   players: [PlayerState, PlayerState];
   nextUnit: number;
-  result: null | { winner: Seat | 'draw'; reason: 'life' | 'concede' | 'timeout' };
+  result: null | { winner: Seat | 'draw'; reason: 'life' | 'concede' | 'timeout' | 'held' };
+  special?: BattleRules;     // a campaign battle's own rules, missing in any other game
 }
 
 type Command =
@@ -71,7 +72,7 @@ type Command =
   | { type: 'endTurn' }
   | { type: 'concede'; timeout?: true };     // only the server says that time ran out
 
-createGame({ seed, players }, content): { state, events }
+createGame({ seed, players, special }, content): { state, events }
 apply(state, seat, command, content): { state, events } | { error: RuleError }
 validate(view, command, content): RuleError | null   // why a button is disabled
 legalCommands(view, content): Command[]     // for the AI and for lighting up targets
@@ -125,6 +126,20 @@ or taken away when units come and go.
 
 New cards made from these parts need no code. A new part needs a test. The content checker rejects unknown keywords,
 missing cards, illegal starter decks, card text that has no matching effect, and effects the text does not mention.
+
+### Battles with rules of their own
+
+A campaign battle is a row in `src/content/campaigns.json`: texts, sources, a place on the map, the enemy's deck, and
+`rules`. Those are part of the game's state and of both players' views, so the computer player, previews, saves and copied
+games follow them without knowing about campaigns.
+
+```json
+"rules": { "first": 1, "sides": [{ "holdsFor": 8, "life": 20 }, { "units": [{ "card": "armored-car" }] }] }
+```
+
+`SideRules` in `types.ts` lists what a side can have. The sentences about them on the screen are made by `rulesInWords` from
+the same data. `checkCampaigns.ts` rejects unknown rules and cards, illegal decks, missing sources, and buttons that would
+be too close together on a phone.
 
 ### Hidden information
 
@@ -282,7 +297,10 @@ warstory.example.com {
   other's decks, and it leaves alone anything in the list it does not understand.
 - **Deck codes** (`src/game/deckCode.ts`) hold a version, the leader, the cards by number and a check for typing mistakes.
   The numbers are the places in `src/content/codeNumbers.json`, so that list only ever grows at the end.
-- `src/ui/address.ts` keeps the open screen in the page's address (`#leader/rommel`, `#deck/rommel/<id>`).
+- **Campaign progress** (`src/game/progress.ts`) is the hardest level each battle was won at. Its codes share the letters and
+  the check of deck codes (`codeLetters.ts`), with two bits for each battle in the order of `codeNumbers.json`.
+- `src/ui/address.ts` keeps the open screen in the page's address (`#leader/rommel`, `#deck/rommel/<id>`,
+  `#campaign/churchill/tobruk`).
 
 ## 8. Testing
 
@@ -290,7 +308,7 @@ warstory.example.com {
 | --- | --- |
 | **Rule tests** | Each rule and keyword, on a small fixed set of test cards, so changing real cards never breaks them |
 | **Card tests** | Every real card does what its text says |
-| **Random play** | 10,000 games of random legal commands: no crash, no illegal state, every game ends |
+| **Random play** | 10,000 games of random legal commands, every fourth one a campaign battle: no crash, no illegal state, every game ends |
 | **Replay** | A recorded game replays to exactly the same end |
 | **Secrecy** | Changing hidden cards never changes what the opponent receives |
 | **Screens** | A whole game played through the real interface in jsdom |

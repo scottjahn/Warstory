@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
+import { LEVELS, type Level } from '../ai/planner';
 import { content } from '../content';
 import { deckProblems } from '../engine';
 import type { SavedDeck } from '../game/decks';
 import { NATION_MARKS } from './icons';
+
+export const LEVEL_NAMES: Record<Level, string> = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 
 const leaders = Object.values(content.leaders);
 export const lastName = (id: string): string => content.leaders[id].name.split(' ').at(-1)!;
@@ -18,6 +21,22 @@ export function LeaderPick({ label, value, onPick }: { label: string; value: str
             <span className="mark">{NATION_MARKS[l.id]}</span>
             <span className="who">{lastName(l.id)}</span>
             <span className="nation">{l.nation}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function LevelPick({ value, onPick }: { value: Level; onPick: (level: Level) => void }) {
+  return (
+    <fieldset>
+      <legend>Difficulty</legend>
+      <div className="levels">
+        {LEVELS.map((l) => (
+          <label key={l} className={value === l ? 'chosen' : ''}>
+            <input type="radio" name="Difficulty" value={l} checked={value === l} onChange={() => onPick(l)} />
+            {LEVEL_NAMES[l]}
           </label>
         ))}
       </div>

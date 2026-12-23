@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { content } from '../../content';
-import { attackBar, costOf, directiveDamage, leaderTarget, legalCommands, otherSeat, preview, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
+import { rulesInWords, type CampaignBattle } from '../../content/campaigns';
+import { attackBar, costOf, directiveDamage, leaderTarget, legalCommands, otherSeat, preview, sideRules, turnsToHold, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
 import type { Battle } from '../../game/battle';
 import type { Room } from '../../game/online/protocol';
 import { TYPE_NAMES } from '../../content/keywords';
+import { History } from '../campaign/History';
 import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
 import { Clock, TimeWarning } from '../online/Clock';
 import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
@@ -28,6 +30,8 @@ const commandsFor = (source: Source | null, commands: Command[]): Command[] =>
   commands.filter((c) => (c.type === 'play' ? source === `card:${c.card}` : c.type === 'attack' ? source === `unit:${c.unit}` : c.type === 'directive' && source === 'directive'));
 
 const lastName = (leader: string): string => content.leaders[leader].name.split(' ').at(-1)!;
+/** Some enemies in a campaign were not led by the leader whose cards they use. */
+const enemyName = (view: PlayerView): string => sideRules(view, otherSeat(view.seat)).name ?? lastName(view.opponent.leader);
 
 /** Moves an attacking unit to its target and back. */
 function lunge(root: HTMLElement | null, events: GameEvent[]): void {
@@ -56,16 +60,24 @@ export interface OnlineStatus {
 /** Someone playing online, by name if they gave one. */
 const nameOf = ({ opponent }: Room): string => opponent?.name || 'The other player';
 
+/** What a campaign battle has besides the game itself. */
+export interface Story {
+  battle: CampaignBattle;
+  /** The battle to go on to, or undefined when all have been won. */
+  next: () => CampaignBattle | undefined;
+}
+
 interface Props {
   battle: Battle;
   online?: OnlineStatus;
+  story?: Story;
   onLeave: () => void;
   onAgain: () => void;
   /** Where leaving goes, for a battle that is not saved. */
   exit?: string;
 }
 
-export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) {
+export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: Props) {
   const { view, events, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
   const [selection, setSelection] = useState<Selection>(null);
   /** One of the player's own units, about to be hit by their own card if they tap it again. */
@@ -183,6 +195,7 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
     const aimed = aims.has(id);
     const outcome = outcomeFor(id);
     const { directive } = content.leaders[side.leader];
+    const name = mine ? lastName(side.leader) : enemyName(view);
     const canUse = mine && commands.some((c) => c.type === 'directive');
     const hurt = events.some((e) => e.type === 'damaged' && e.target === id);
     const using = events.some((e) => e.type === 'directiveUsed' && e.seat === seat);
@@ -191,13 +204,13 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
         <button
           type="button"
           className={['leader', aimed && 'aim', marked === id && 'marked', hurt && 'shaken'].filter(Boolean).join(' ')}
-          aria-label={targetLabel(`${mine ? 'You' : 'Enemy leader'}, ${lastName(side.leader)}, ${side.life} life`, aimed, outcome, id, attacker)}
+          aria-label={targetLabel(`${mine ? 'You' : 'Enemy leader'}, ${name}, ${side.life} life`, aimed, outcome, id, attacker)}
           data-target={id}
           data-look={`leader:${side.leader}`}
           onClick={() => tap(id, { kind: 'leader', mine })}
         >
           <span className="mark">{NATION_MARKS[side.leader]}</span>
-          <span className="who">{lastName(side.leader)}</span>
+          <span className="who">{name}</span>
           <span className="life">
             {ICONS.life}
             {side.life}
@@ -212,8 +225,12 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
           </span>
           {side.discounts.length > 0 && (
             <span className="waiting">
-              {side.discounts.map(({ amount, type }) => (
-                <span key={type ?? 'any'} className={events.some((e) => e.type === 'discountWaiting' && e.seat === seat && e.discount.type === type) ? 'buffed' : ''} aria-label={`Next ${type ? TYPE_NAMES[type] : 'unit'} costs ${amount} less`}>
+              {side.discounts.map(({ amount, type, always }) => (
+                <span
+                  key={`${type ?? 'any'}${always ? ', always' : ''}`}
+                  className={!always && events.some((e) => e.type === 'discountWaiting' && e.seat === seat && e.discount.type === type) ? 'buffed' : ''}
+                  aria-label={always ? `${TYPE_NAMES[type!]} units cost ${amount} less` : `Next ${type ? TYPE_NAMES[type] : 'unit'} costs ${amount} less`}
+                >
                   {type && TYPE_ICONS[type]}
                   {`−${amount}`}
                 </span>
@@ -256,7 +273,7 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
       onPointerDownCapture={() => battle.hurry()}
       onKeyDown={(e) => e.key === 'Escape' && select(null)}
     >
-      <h1 className="sr-only">{`${lastName(you.leader)} against ${lastName(opponent.leader)}`}</h1>
+      <h1 className="sr-only">{`${lastName(you.leader)} against ${enemyName(view)}`}</h1>
       {bar(false)}
       {row(opponent.units, false)}
       <section className="desk" aria-label="Orders">
@@ -299,7 +316,7 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
 
       {online && <TimeWarning deadline={myTurn ? online.deadline : null} />}
 
-      {view.phase === 'swap' && !you.swapped && (online?.connected ?? true) && <Opening view={view} clock={online && <Clock deadline={online.deadline} />} onSwap={(cards) => act({ type: 'swap', cards })} />}
+      {view.phase === 'swap' && !you.swapped && (online?.connected ?? true) && <Opening view={view} battle={story?.battle.name} clock={online && <Clock deadline={online.deadline} />} onSwap={(cards) => act({ type: 'swap', cards })} />}
       {look && <CloseUp look={look} onClose={() => setLook(null)} />}
       {sheet === 'log' && (
         <LogSheet
@@ -313,11 +330,13 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
           onLeave={onLeave}
           exit={exit}
           copy={<CopyGame battle={battle} />}
-          about={online && `${nameOf(online.room)} leads ${lastName(opponent.leader)}.${over ? '' : ' The clock keeps running.'}`}
+          home={story ? 'Campaign map' : undefined}
+          title={story?.battle.name}
+          about={story ? rulesInWords(story.battle, content).join(' ') : online && `${nameOf(online.room)} leads ${enemyName(view)}.${over ? '' : ' The clock keeps running.'}`}
           offline={online && !online.connected}
         />
       )}
-      {over && !resultSeen && sheet === null && <ResultDialog view={view} copy={<CopyGame battle={battle} />} again={online ? <Rematch online={online} /> : <button type="button" className="primary" onClick={onAgain}>Play again</button>} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
+      {over && !resultSeen && sheet === null && <ResultDialog view={view} story={story} copy={<CopyGame battle={battle} />} again={online ? <Rematch online={online} /> : <button type="button" className={story && view.result?.winner === view.seat ? '' : 'primary'} onClick={onAgain}>Play again</button>} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
     </div>
   );
 }
@@ -370,7 +389,10 @@ function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFi
       {card.name} <small>{[typeName(card), card.kind === 'unit' ? `${(now ?? card).strength}/${(now ?? card).toughness}` : ''].filter(Boolean).join(' ')}</small>
     </>
   );
-  const enemy = lastName(view.opponent.leader);
+  const enemy = enemyName(view);
+  /** In a battle that only has to be held, how much longer. */
+  const left = turnsToHold(view, view.seat);
+  const holding = left === undefined ? null : left === 1 ? `Hold out for 1 more enemy turn.` : `Hold out for ${left} more enemy turns.`;
 
   if (online && !online.connected && view.phase !== 'over') return note('No connection', 'Trying again. The game waits for you until your time runs out.');
   const played = events.find((e) => e.type === 'cardPlayed');
@@ -389,6 +411,8 @@ function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFi
     return note(content.cards[discarded.card].name, `${whose}, so this card is discarded.`);
   }
   if (events.some((e) => e.type === 'turnStarted')) return note(view.active === view.seat ? 'Your turn' : `${enemy}'s turn`, null, { big: true });
+  const missed = events.find((e) => e.type === 'drawMissed');
+  if (missed?.type === 'drawMissed') return note(missed.seat === view.seat ? 'No card this turn' : `${enemy} draws no card`, "One of this battle's own rules.");
 
   if (selection?.kind === 'card') {
     const held = view.you.hand.find((c) => c.id === selection.id);
@@ -435,8 +459,8 @@ function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFi
   if (view.phase === 'over') return note('The battle is over', null);
   const away = online?.room.opponent?.here === false ? 'They have lost the connection. The game goes on when they are back or their time runs out.' : null;
   if (view.phase === 'swap') return note(`Waiting for ${enemy}`, away ?? 'They are still choosing their opening cards.');
-  if (view.active !== view.seat) return note(`${enemy}'s turn`, away);
-  return note(<>Your turn <small>{`Turn ${view.turn}`}</small></>, online?.warned ? 'Your time ran out last turn. If it does again, you lose.' : 'Tap a card or a unit to see what it can do.');
+  if (view.active !== view.seat) return note(`${enemy}'s turn`, away ?? holding);
+  return note(<>Your turn <small>{`Turn ${view.turn}`}</small></>, online?.warned ? 'Your time ran out last turn. If it does again, you lose.' : holding ?? 'Tap a card or a unit to see what it can do.');
 }
 
 function DragLine({ drag, card, aiming }: { drag: { from: { x: number; y: number }; x: number; y: number }; card: Card | undefined; aiming: boolean }) {
@@ -468,25 +492,28 @@ function Rematch({ online: { connected, room, onRematch } }: { online: OnlineSta
   );
 }
 
-function ResultDialog({ view, copy, again, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; copy: ReactNode; again: ReactNode; onLeave: () => void; exit?: string; onLook: () => void }) {
+function ResultDialog({ view, story, copy, again, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; story?: Story; copy: ReactNode; again: ReactNode; onLeave: () => void; exit?: string; onLook: () => void }) {
   const { winner, reason } = view.result!;
   const won = winner === view.seat;
+  const next = story && won ? story.next() : undefined;
   const [title, text] =
     winner === 'draw'
       ? ['A draw', 'Both leaders fell at the same moment.']
       : won
-        ? ['Victory', `${lastName(view.opponent.leader)} ${{ life: 'was eliminated', concede: 'conceded', timeout: 'ran out of time twice in a row' }[reason]}.`]
-        : ['Defeat', reason === 'concede' ? 'You conceded.' : reason === 'timeout' ? 'Your time ran out twice in a row.' : `${lastName(view.opponent.leader)} won with ${view.opponent.life} life left.`];
+        ? ['Victory', reason === 'held' ? 'You held out long enough.' : `${enemyName(view)} ${{ life: 'was eliminated', concede: 'conceded', timeout: 'ran out of time twice in a row' }[reason]}.`]
+        : ['Defeat', reason === 'concede' ? 'You conceded.' : reason === 'timeout' ? 'Your time ran out twice in a row.' : reason === 'held' ? `${enemyName(view)} held out long enough.` : `${enemyName(view)} won with ${view.opponent.life} life left.`];
   return (
     <Dialog label={title} className={`result ${won ? 'won' : 'lost'}`}>
       <h2>{title}</h2>
       <p>{text}</p>
       <p>{view.turn === 1 ? 'Over in 1 turn.' : `${view.turn} turns between you.`}</p>
-      <footer>
+      {story && <History battle={story.battle} />}
+      <footer className={story ? 'pairs' : ''}>
+        {next && <button type="button" className="primary" onClick={onLeave}>{`On to ${next.name}`}</button>}
         {again}
         <button type="button" onClick={onLook}>Look at the board</button>
         {copy}
-        <button type="button" onClick={onLeave}>{exit}</button>
+        {!next && <button type="button" onClick={onLeave}>{story ? 'Campaign map' : exit}</button>}
       </footer>
     </Dialog>
   );

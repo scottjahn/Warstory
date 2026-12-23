@@ -31,10 +31,10 @@ export interface Biography {
 export const biographies: Record<string, Biography> = lives;
 
 /**
- * The number of a leader or card in a deck code is its place in these lists. New ones go at the end, and nothing is ever
- * moved or taken out, or the codes people have sent each other would turn into other decks.
+ * The number of a leader, card or campaign battle in a code is its place in these lists. New ones go at the end, and
+ * nothing is ever moved or taken out, or the codes people have sent each other would turn into something else.
  */
-export const codeNumbers: { leaders: string[]; cards: string[] } = numbers;
+export const codeNumbers: { leaders: string[]; cards: string[]; battles: string[] } = numbers;
 
 export interface Deck {
   name: string;

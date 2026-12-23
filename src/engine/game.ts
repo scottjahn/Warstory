@@ -1,10 +1,10 @@
 import { copyState } from './copy';
 import { deckProblems } from './deck';
 import { validate } from './legal';
-import { attack, draw, endTurn, finish, playCard, swapCards, useDirective, type Play } from './play';
+import { arrive, attack, draw, endTurn, finish, playCard, swapCards, useDirective, type Play } from './play';
 import { nextInt, seedRng, shuffle, type RngState } from './rng';
-import type { Command, Content, GameEvent, GameState, PlayerState, RuleError, Seat } from './types';
-import { otherSeat } from './units';
+import type { BattleRules, Command, Content, GameEvent, GameState, PlayerState, RuleError, Seat } from './types';
+import { mostLife, otherSeat, sideRules } from './units';
 import { viewFor } from './view';
 
 export interface PlayerSetup {
@@ -24,25 +24,31 @@ export interface Step {
  */
 export type Seed = number | RngState;
 
-/** Shuffles both decks, tosses the coin and deals the opening hands. Throws if a deck is not legal. */
-export function createGame(setup: { seed: Seed; players: [PlayerSetup, PlayerSetup] }, content: Content): Step {
+/**
+ * Shuffles both decks, tosses the coin and deals the opening hands. Throws if a deck is not legal. `special` is for a
+ * battle with rules of its own.
+ */
+export function createGame(setup: { seed: Seed; players: [PlayerSetup, PlayerSetup]; special?: BattleRules }, content: Content): Step {
   const { rules } = content;
-  for (const { leader, deck } of setup.players) {
-    const problems = deckProblems(deck, leader, content);
+  const { special } = setup;
+  for (const [seat, { leader, deck }] of setup.players.entries()) {
+    const problems = deckProblems(deck, leader, content, special?.sides[seat].anyDeck);
     if (problems.length > 0) throw new Error(`Illegal deck: ${problems.join(' ')}`);
   }
   const rng: RngState = typeof setup.seed === 'number' ? seedRng(setup.seed) : [...setup.seed];
-  const first = nextInt(rng, 0, 1) as Seat;
-  const player = ({ leader, deck }: PlayerSetup): PlayerState => {
+  const toss = nextInt(rng, 0, 1) as Seat;
+  const first = special?.first ?? toss;
+  const player = (seat: Seat): PlayerState => {
+    const { leader, deck } = setup.players[seat];
     const shuffled = [...deck];
     shuffle(rng, shuffled);
     return {
       leader,
-      life: rules.startingLife,
+      life: mostLife(setup, seat, content),
       supply: 0,
       maxSupply: 0,
       directiveUsed: false,
-      discounts: [],
+      discounts: (sideRules(setup, seat).cheaper ?? []).map(({ type, amount }) => ({ amount, type, always: true })),
       attrition: 0,
       lostUnitOn: 0,
       swapped: false,
@@ -59,14 +65,16 @@ export function createGame(setup: { seed: Seed; players: [PlayerSetup, PlayerSet
     turn: 0,
     first,
     active: first,
-    players: [player(setup.players[0]), player(setup.players[1])],
+    players: [player(0), player(1)],
     nextUnit: 1,
     result: null,
+    ...(special ? { special } : {}),
   };
   const play: Play = { state, events: [], content };
   for (const [order, seat] of [first, otherSeat(first)].entries()) {
     for (let i = 0; i < rules.openingHand[order]; i++) draw(play, seat);
   }
+  for (const seat of [0, 1] as Seat[]) for (const { card, keywords } of sideRules(state, seat).units ?? []) arrive(play, seat, card, state.players[seat].units.length, keywords);
   return { state, events: play.events };
 }
 

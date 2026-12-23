@@ -12,6 +12,8 @@ export interface SavedBattle {
   level: Level;
   /** Missing in battles that began in an older version, or on the test bench. */
   record?: GameRecord;
+  /** The id of a campaign battle. Missing in any other. */
+  campaign?: string;
 }
 
 export type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;

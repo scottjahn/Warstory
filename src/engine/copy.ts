@@ -6,7 +6,8 @@ const copyPlayer = (player: PlayerState): PlayerState => ({ ...player, discounts
 
 /**
  * A copy that can be changed without touching the original. Written out because computer players copy the game thousands
- * of times for each move, and `structuredClone` takes about fifty times as long.
+ * of times for each move, and `structuredClone` takes about fifty times as long. A battle's own rules never change, so
+ * copies share them.
  */
 export function copyState(state: GameState): GameState {
   return { ...state, rng: [...state.rng], players: [copyPlayer(state.players[0]), copyPlayer(state.players[1])], result: state.result && { ...state.result } };

@@ -830,6 +830,10 @@
   display: grid;
   gap: 0.6rem;
 }
+/* After a campaign battle there is history to read above the buttons, so they take less height */
+.result footer.pairs {
+  grid-template-columns: 1fr 1fr;
+}
 /* A phone on its side has the width for more in a row, but not the height for more rows */
 @media (max-height: 450px) {
   .opening {
@@ -840,6 +844,17 @@
   }
   .result footer {
     grid-template-columns: 1fr 1fr;
+  }
+  .result:has(.history) {
+    width: min(100%, 44rem);
+    padding-bottom: 0;
+  }
+  .result footer.pairs {
+    grid-template-columns: repeat(4, 1fr);
+    position: sticky;
+    bottom: 0;
+    padding: 0.5rem 0 0.9rem;
+    background: var(--ground);
   }
 }
 .result h2 {

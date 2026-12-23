@@ -5,10 +5,11 @@ import { NATION_MARKS } from '../icons';
 import { FullCard } from './cards';
 import { Dialog } from './Dialog';
 
-/** The coin toss, and the one chance to swap opening cards. */
-export function Opening({ view, clock, onSwap }: { view: PlayerView; clock?: ReactNode; onSwap: (cards: string[]) => void }) {
+/** Who goes first, by the toss of a coin or a battle's own rules, and the one chance to swap opening cards. */
+export function Opening({ view, battle, clock, onSwap }: { view: PlayerView; battle?: string; clock?: ReactNode; onSwap: (cards: string[]) => void }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const first = view.first === view.seat;
+  const turn = first ? 'You go first' : 'You go second';
   const winner = first ? view.you.leader : view.opponent.leader;
   const toggle = (id: string) => setChosen((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
   return (
@@ -16,8 +17,8 @@ export function Opening({ view, clock, onSwap }: { view: PlayerView; clock?: Rea
       <header>
         <span className="coin">{NATION_MARKS[winner]}</span>
         <div>
-          <h2>{first ? 'You go first' : 'You go second'}</h2>
-          <p>{first ? 'Tap any cards you would rather swap.' : 'You get an extra card and a Reserve Crate. Tap any cards you would rather swap.'}</p>
+          <h2>{battle ?? turn}</h2>
+          <p>{`${battle ? `${turn}. ` : ''}${first ? '' : 'You get an extra card and a Reserve Crate. '}Tap any cards you would rather swap.`}</p>
         </div>
         {clock}
       </header>

@@ -1,4 +1,5 @@
 /** A battle as text: the log for people, and one line from which the whole game can be played again move by move. */
+import { findBattle } from '../content/campaigns';
 import { apply, createGame, type Command, type Content, type PlayerSetup, type Seat, type Step } from '../engine';
 
 /** Everything needed to play a game again: how it began, and every command since. */
@@ -6,6 +7,8 @@ export interface GameRecord {
   seed: number;
   players: [PlayerSetup, PlayerSetup];
   moves: string[];
+  /** The id of a campaign battle, whose rules it was played by. */
+  campaign?: string;
 }
 
 /** `0Pc4>u5@2`: whose move, what it is, and its details. */
@@ -64,7 +67,7 @@ function readDeck(text: string): PlayerSetup {
 /** The text that "Copy this game" copies. */
 export function gameText(title: string, log: string[], record: GameRecord | undefined): string {
   const lines = log.map((line) => (line.startsWith('# ') ? `\n${line.slice(2)}` : line));
-  const replay = record ? ['', `${MARK} ${[record.seed, ...record.players.map(deckText), record.moves.join(' ')].join('; ')}`] : [];
+  const replay = record ? ['', `${MARK} ${[`${record.seed}${record.campaign ? `@${record.campaign}` : ''}`, ...record.players.map(deckText), record.moves.join(' ')].join('; ')}`] : [];
   return [title, ...lines, ...replay].join('\n');
 }
 
@@ -72,13 +75,16 @@ export function gameText(title: string, log: string[], record: GameRecord | unde
 export function readGame(text: string): GameRecord {
   const line = text.split(/\r?\n/).find((l) => l.includes(MARK));
   if (!line) throw new Error(`There is no line that starts with "${MARK}"`);
-  const [seed, first, second, moves] = line.slice(line.indexOf(MARK) + MARK.length).split(';').map((part) => part.trim());
-  return { seed: Number(seed), players: [readDeck(first), readDeck(second)], moves: moves ? moves.split(' ') : [] };
+  const [start, first, second, moves] = line.slice(line.indexOf(MARK) + MARK.length).split(';').map((part) => part.trim());
+  const [seed, campaign] = start.split('@');
+  return { seed: Number(seed), ...(campaign ? { campaign } : {}), players: [readDeck(first), readDeck(second)], moves: moves ? moves.split(' ') : [] };
 }
 
 /** Plays a recorded game again. It has to be the same version of the game, or the moves may no longer be possible. */
 export function* replay(record: GameRecord, content: Content): Generator<Step & { move: string | null }> {
-  let step = createGame(record, content);
+  const found = findBattle(record.campaign);
+  if (record.campaign && !found) throw new Error(`There is no battle "${record.campaign}"`);
+  let step = createGame({ ...record, special: found?.battle.rules }, content);
   yield { ...step, move: null };
   for (const move of record.moves) {
     const { seat, command } = readMove(move);

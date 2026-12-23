@@ -149,7 +149,7 @@ button small {
 
 .leaders {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -168,8 +168,8 @@ button small {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: 0.6rem;
-  padding: 0.35rem 0.6rem;
+  column-gap: 0.5rem;
+  padding: 0.35rem 0.45rem;
   border: 2px solid var(--edge);
   border-radius: 4px;
   background: var(--ground-2);

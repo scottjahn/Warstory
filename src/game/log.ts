@@ -1,12 +1,13 @@
 import { KEYWORDS, TYPE_NAMES } from '../content/keywords';
-import { isSuppressed, leaderTarget, otherSeat, unitStats, type Content, type Duration, type GameEvent, type GameState, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
+import { isSuppressed, leaderTarget, otherSeat, sideRules, unitStats, type BattleRules, type Content, type Duration, type GameEvent, type GameState, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
 
 /** The part of a game the log needs. A GameState fits as it is; `sidesOf` makes one from a view. */
 export interface Sides {
   players: [{ leader: string; units: Unit[] }, { leader: string; units: Unit[] }];
+  special?: BattleRules;
 }
 
-export const sidesOf = (view: PlayerView): Sides => ({ players: view.seat === 0 ? [view.you, view.opponent] : [view.opponent, view.you] });
+export const sidesOf = (view: PlayerView): Sides => ({ players: view.seat === 0 ? [view.you, view.opponent] : [view.opponent, view.you], special: view.special });
 
 const SEATS: Seat[] = [0, 1];
 
@@ -16,8 +17,10 @@ const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
 /** How the log ends a sentence about a bonus. */
 const LASTS: Record<Duration, string> = { forGood: '', thisTurn: ' this turn', untilYourNextTurn: ' for a turn' };
 
-/** A leader's last name, with the player's number when both sides have the same leader. */
+/** A leader's last name, with the player's number when both sides have the same leader. Some enemies have a name of their own. */
 export function sideName(state: Sides, seat: Seat, content: Content): string {
+  const own = sideRules(state, seat).name;
+  if (own) return own;
   const name = content.leaders[state.players[seat].leader].name.split(' ').at(-1)!;
   return state.players[0].leader === state.players[1].leader ? `${name} ${seat + 1}` : name;
 }
@@ -60,6 +63,8 @@ export function describeEvents(events: GameEvent[], before: Sides, after: Sides,
         return [`${side(e.seat)} is given ${e.card ? cardName(e.card.card) : 'a card'}.`];
       case 'cardDiscarded':
         return [`${side(e.seat)}'s hand is full: ${cardName(e.card)} is discarded.`];
+      case 'drawMissed':
+        return [`${side(e.seat)} draws no card this turn.`];
       case 'cardPlayed':
         return [`${side(e.seat)} plays ${cardName(e.card)} (${e.cost})${on(e.target)}.`];
       case 'unitDeployed':
@@ -109,6 +114,7 @@ export function describeEvents(events: GameEvent[], before: Sides, after: Sides,
         return [`${side(e.seat)} ends the turn.`];
       case 'gameOver':
         if (e.result.winner === 'draw') return ['Both leaders fall. The game is a draw.'];
+        if (e.result.reason === 'held') return [`${side(e.result.winner)} has held out long enough and wins.`];
         return [`${side(e.result.winner)} wins: ${side(otherSeat(e.result.winner))} ${{ life: 'is eliminated', concede: 'concedes', timeout: 'runs out of time' }[e.result.reason]}.`];
     }
   });

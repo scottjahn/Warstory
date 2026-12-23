@@ -3,10 +3,11 @@
  * React in it. `online/onlineBattle.ts` offers the same face for a game on a server.
  */
 import type { Level } from '../ai/planner';
-import { apply, createGame, eventsFor, seedRng, viewFor, type Command, type Content, type PlayerSetup, type RuleError, type Seat, type Step } from '../engine';
+import { apply, createGame, eventsFor, seedRng, viewFor, type BattleRules, type Command, type Content, type PlayerSetup, type RuleError, type Seat, type Step } from '../engine';
 import { describeStep } from './log';
 import type { Opponent } from './opponent';
 import { framesFor } from './playback';
+import { addProgress } from './progress';
 import { moveText, type GameRecord } from './record';
 import { saveBattle, type SavedBattle, type Storage } from './saves';
 import { newStage, type BattleSnapshot } from './stage';
@@ -24,6 +25,8 @@ export interface Battle {
   record(): GameRecord | undefined;
   /** Missing when the opponent is a person. */
   level?: Level;
+  /** The id of a campaign battle. */
+  campaign?: string;
 }
 
 export interface BattleOptions {
@@ -37,13 +40,23 @@ export interface BattleOptions {
 /** The least time each of the computer's actions takes, so a person can follow. */
 const THINKING = 400;
 
-export function newBattle({ seed, players, human, level = 'normal' }: { seed: number; players: [PlayerSetup, PlayerSetup]; human: Seat; level?: Level }, options: BattleOptions): Battle {
-  const { state } = createGame({ seed, players }, options.content);
-  return openBattle({ state, human, log: [], level, record: { seed, players, moves: [] } }, options);
+interface NewBattle {
+  seed: number;
+  players: [PlayerSetup, PlayerSetup];
+  human: Seat;
+  level?: Level;
+  /** For a campaign battle, its id and its own rules. */
+  campaign?: { id: string; rules: BattleRules };
+}
+
+export function newBattle({ seed, players, human, level = 'normal', campaign }: NewBattle, options: BattleOptions): Battle {
+  const { state } = createGame({ seed, players, special: campaign?.rules }, options.content);
+  const story = campaign ? { campaign: campaign.id } : {};
+  return openBattle({ state, human, log: [], level, record: { seed, players, moves: [], ...story }, ...story }, options);
 }
 
 export function openBattle(saved: SavedBattle, { content, opponent, storage, pace = 'normal' }: BattleOptions): Battle {
-  const { human, level } = saved;
+  const { human, level, campaign } = saved;
   const computer: Seat = human === 0 ? 1 : 0;
   let { state, log, record } = saved;
   // The computer's own dice, not the game's. They only settle ties between equally good moves.
@@ -62,7 +75,9 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
     log = [...log, ...describeStep(events, before, after, content)];
     state = step.state;
     record = record && { ...record, moves: [...record.moves, moveText(seat, command)] };
-    saveBattle({ state, human, log, level, record }, storage);
+    // At the same moment as the save goes, so that a page closed too soon cannot lose the victory.
+    if (campaign && state.result?.winner === human) addProgress({ [campaign]: level }, storage);
+    saveBattle({ state, human, log, level, record, ...(campaign ? { campaign } : {}) }, storage);
     if (pace === 'normal') stage.add(framesFor(before, after, events));
   }
 
@@ -150,5 +165,6 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
     },
     record: () => record,
     level,
+    campaign,
   };
 }

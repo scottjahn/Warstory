@@ -1,0 +1,161 @@
+[
+  {
+    "leader": "churchill",
+    "map": { "west": -17, "east": 35, "north": 57, "south": 28.5 },
+    "battles": [
+      {
+        "id": "dunkirk",
+        "name": "Dunkirk",
+        "when": "May and June 1940",
+        "place": [51.05, 2.4],
+        "badge": [54.2, 10],
+        "scene": [
+          "The army Britain sent to France is trapped around Dunkirk with its back to the sea. The navy hopes to bring 45,000 men home in two days, before the enemy closes the port.",
+          "Every hour the rearguard holds, more ships get through."
+        ],
+        "rules": {
+          "first": 1,
+          "sides": [
+            { "holdsFor": 8, "life": 20, "units": [{ "card": "machine-gun-nest" }] },
+            { "life": 30, "units": [{ "card": "armored-car" }, { "card": "armored-car" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "armored-car": 2, "panzergrenadiers": 2, "captured-fuel": 2, "panzer-iii": 2, "relentless-advance": 2, "88-mm-gun": 2, "stuka": 2,
+            "motorcycle-scout": 2, "light-tank": 2, "medium-tank": 2, "field-officer": 2, "forced-march": 1, "strafing-run": 2, "sharpshooter": 2,
+            "artillery-barrage": 1, "combat-engineers": 2
+          }
+        },
+        "note": "Between 26 May and 4 June 1940, 338,226 Allied soldiers were brought across the Channel. Nearly all their tanks, guns and vehicles stayed behind. Rommel's division was not at Dunkirk itself. It was at Lille, where 40,000 French soldiers held out until 31 May and kept seven German divisions away from the beaches. Churchill warned Parliament that \"wars are not won by evacuations\".",
+        "sources": [
+          { "name": "Dunkirk evacuation, Wikipedia", "url": "https://en.wikipedia.org/wiki/Dunkirk_evacuation" },
+          { "name": "7th Panzer Division, Wikipedia", "url": "https://en.wikipedia.org/wiki/7th_Panzer_Division_(Wehrmacht)" }
+        ]
+      },
+      {
+        "id": "britain",
+        "name": "Battle of Britain",
+        "when": "July to October 1940",
+        "place": [51.3, 0.3],
+        "badge": [54.2, -10],
+        "scene": [
+          "France has fallen, and the German air force wants to break the Royal Air Force. Its bombers now fly from just across the Channel.",
+          "But radar stations along the coast see them coming, and the fighters are waiting."
+        ],
+        "rules": {
+          "sides": [
+            { "units": [{ "card": "spitfire-squadron" }], "gives": [{ "type": "air", "keywords": ["ambush"] }] },
+            { "name": "Luftwaffe", "cheaper": [{ "type": "air", "amount": 1 }], "anyDeck": true }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": { "fighter-patrol": 6, "stuka": 6, "medium-bomber": 6, "strafing-run": 3, "air-strike": 3, "requisition": 2, "direct-hit": 2, "smoke-screen": 2 }
+        },
+        "note": "The battle is counted from 10 July to 31 October 1940. The Royal Air Force lost 1,744 aircraft and the German side 1,977. The Luftwaffe never won control of the air, so Hitler put off the invasion of Britain and in the end gave it up. The bombing of British cities by night, the Blitz, went on until May 1941.",
+        "sources": [{ "name": "Battle of Britain, Wikipedia", "url": "https://en.wikipedia.org/wiki/Battle_of_Britain" }]
+      },
+      {
+        "id": "tobruk",
+        "name": "Tobruk",
+        "when": "April to December 1941",
+        "place": [32.1, 24],
+        "badge": [37, 18.5],
+        "scene": [
+          "Rommel has driven the British out of Libya, all but the port of Tobruk. Its garrison, most of them Australians, is surrounded.",
+          "Everything they need has to come by ship, past the enemy's aircraft. It never comes often enough."
+        ],
+        "rules": {
+          "sides": [
+            { "drawsEvery": 2, "units": [{ "card": "machine-gun-nest" }, { "card": "entrenched-infantry" }] },
+            {}
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "armored-car": 2, "panzergrenadiers": 2, "captured-fuel": 2, "panzer-iii": 2, "relentless-advance": 2, "88-mm-gun": 2, "stuka": 2, "afrika-korps": 2,
+            "motorcycle-scout": 2, "light-tank": 1, "medium-tank": 2, "field-officer": 1, "forced-march": 1, "strafing-run": 2, "sharpshooter": 2,
+            "artillery-barrage": 1, "medium-bomber": 2
+          }
+        },
+        "note": "Tobruk was cut off in April 1941. British and Australian ships kept it supplied, the \"Tobruk ferry\", and 26 of them were lost. The Nazi broadcaster Lord Haw-Haw called the defenders rats, so they proudly called themselves the Rats of Tobruk. Most of the Australians were relieved by ship from August to October, and at the end of the year the Eighth Army broke the siege.",
+        "sources": [
+          { "name": "Tobruk, Australian War Memorial", "url": "https://www.awm.gov.au/encyclopedia/tobruk" },
+          { "name": "Siege of Tobruk, Wikipedia", "url": "https://en.wikipedia.org/wiki/Siege_of_Tobruk" }
+        ]
+      },
+      {
+        "id": "alamein",
+        "name": "El Alamein",
+        "when": "October and November 1942",
+        "place": [30.85, 28.95],
+        "badge": [36.5, 30.5],
+        "scene": [
+          "Rommel's army stands in Egypt behind deep minefields. Its fuel has to cross the sea, and tanker after tanker is sunk.",
+          "The Eighth Army has twice as many tanks. Now it has to get through."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "units": [{ "card": "desert-rats" }, { "card": "matilda-ii" }, { "card": "desert-rats" }] },
+            { "maxSupply": 5, "units": [{ "card": "machine-gun-nest", "keywords": ["dugIn"] }, { "card": "88-mm-gun" }, { "card": "entrenched-infantry" }] }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "armored-car": 2, "panzergrenadiers": 2, "captured-fuel": 2, "devils-gardens": 2, "panzer-iii": 2, "relentless-advance": 2, "88-mm-gun": 2, "stuka": 2,
+            "afrika-korps": 2, "motorcycle-scout": 1, "light-tank": 1, "medium-tank": 2, "field-officer": 1, "strafing-run": 1, "sharpshooter": 1,
+            "machine-gun-nest": 2, "entrenched-infantry": 2, "anti-tank-gun": 1
+          }
+        },
+        "note": "The battle began on 23 October 1942, with 195,000 Allied soldiers against 116,000 Germans and Italians. Rommel was ill in Germany and came back two days later, to an army with fuel for about three days. On 4 November his line broke. The Allies lost 13,560 men killed, wounded or missing, and the other side at least three times as many.",
+        "sources": [
+          { "name": "Second Battle of El Alamein, Wikipedia", "url": "https://en.wikipedia.org/wiki/Second_Battle_of_El_Alamein" },
+          { "name": "Battle of Alamein, National Army Museum", "url": "https://www.nam.ac.uk/explore/battle-alamein" }
+        ]
+      },
+      {
+        "id": "normandy",
+        "name": "Normandy",
+        "when": "June 1944",
+        "place": [49.35, -0.8],
+        "badge": [46.3, -8],
+        "scene": [
+          "Nearly 7,000 ships and boats lie off the coast of France. For months Rommel has covered the beaches with bunkers, mines and obstacles.",
+          "The guns of the fleet have to open the way ashore."
+        ],
+        "rules": {
+          "first": 0,
+          "sides": [
+            { "units": [{ "card": "destroyer" }, { "card": "cruiser" }] },
+            {
+              "units": [
+                { "card": "machine-gun-nest", "keywords": ["dugIn"] },
+                { "card": "veteran-infantry", "keywords": ["dugIn"] },
+                { "card": "veteran-infantry", "keywords": ["dugIn"] },
+                { "card": "machine-gun-nest", "keywords": ["dugIn"] }
+              ]
+            }
+          ]
+        },
+        "enemy": {
+          "leader": "rommel",
+          "deck": {
+            "panzergrenadiers": 2, "captured-fuel": 2, "devils-gardens": 1, "panzer-iii": 2, "relentless-advance": 1, "88-mm-gun": 2, "stuka": 2, "tiger-i": 1,
+            "medium-tank": 2, "field-officer": 1, "strafing-run": 1, "sharpshooter": 2, "artillery-barrage": 2, "heavy-tank": 2,
+            "entrenched-infantry": 2, "anti-tank-gun": 1, "veteran-infantry": 2, "torpedo-boat": 2
+          }
+        },
+        "note": "On 6 June 1944 about 156,000 Allied soldiers landed in Normandy, by sea and from the air. HMS Warspite was among the ships that shelled the defences. At least 10,000 men were killed, wounded or missing that day. Rommel was in Germany for his wife's birthday. On 12 June the five beaches were joined into one.",
+        "sources": [
+          { "name": "Normandy landings, Wikipedia", "url": "https://en.wikipedia.org/wiki/Normandy_landings" },
+          { "name": "D-Day, National Army Museum", "url": "https://www.nam.ac.uk/explore/dday" }
+        ]
+      }
+    ]
+  }
+]

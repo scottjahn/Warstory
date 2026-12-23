@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { biographies, content, starterDecks } from '../../content';
 import { deckProblems, type Leader } from '../../engine';
-import { deckText, readDeckCode, type SharedDeck } from '../../game/deckCode';
+import { deckText, readDeckCode } from '../../game/deckCode';
 import { freeName, type DeckBox, type SavedDeck } from '../../game/decks';
-import { goUp, open } from '../address';
+import { cameFrom, goUp, open } from '../address';
 import { Dialog } from '../battle/Dialog';
 import { CopyText } from '../CopyText';
 import { NATION_MARKS } from '../icons';
+import { PasteCode } from '../PasteCode';
 
 const SIDES: Record<Leader['side'], string> = { allies: 'Allies', axis: 'Axis', coBelligerent: 'Co-belligerent' };
 const { deckSize } = content.rules;
@@ -17,6 +18,8 @@ export function LeaderPage({ leader, decks, box }: { leader: string; decks: Save
   const { name, nation, side, directive } = content.leaders[leader];
   const { years, role, style, text } = biographies[leader];
   const mine = decks.filter((deck) => deck.leader === leader);
+  // The campaign leads here too.
+  const home = cameFrom().startsWith('#campaign/') ? cameFrom() : '';
 
   /** Keeps a new deck and opens it. */
   const build = (cards: string[], wanted?: string, whose = leader) => open(`#deck/${whose}/${box.add({ leader: whose, name: freeName(whose, decks, wanted), cards })}`);
@@ -30,7 +33,7 @@ export function LeaderPage({ leader, decks, box }: { leader: string; decks: Save
   return (
     <main className={`menu-page leader-page you-${leader}`}>
       <header>
-        <button type="button" className="back" aria-label="Back to the main menu" onClick={() => goUp('')}>‹</button>
+        <button type="button" className="back" aria-label={`Back to the ${home ? 'campaign' : 'main menu'}`} onClick={() => goUp(home)}>‹</button>
         <span className="mark">{NATION_MARKS[leader]}</span>
         <div>
           <h1>{name}</h1>
@@ -75,7 +78,19 @@ export function LeaderPage({ leader, decks, box }: { leader: string; decks: Save
       </section>
 
       {sheet === 'starter' && <StarterSheet leader={leader} onClose={() => setSheet(null)} onCopy={() => build(starterDecks[leader].cards, starterDecks[leader].name)} />}
-      {sheet === 'code' && <CodeSheet onClose={() => setSheet(null)} onLoad={(shared) => build(shared.cards, shared.name, shared.leader)} />}
+      {sheet === 'code' && (
+        <PasteCode
+          title="Load a deck code"
+          hint="Paste the code here. It can be for any leader."
+          action="Load this deck"
+          onClose={() => setSheet(null)}
+          onRead={(text) => {
+            const read = readDeckCode(text);
+            if ('problem' in read) return read.problem;
+            build(read.deck.cards, read.deck.name, read.deck.leader);
+          }}
+        />
+      )}
     </main>
   );
 }
@@ -101,32 +116,6 @@ function StarterSheet({ leader, onClose, onCopy }: { leader: string; onClose: ()
         <CopyText label="Copy deck code" name="Deck code" text={() => deckText(name, leader, cards)} />
         <button type="button" onClick={onClose}>Close</button>
       </footer>
-    </Dialog>
-  );
-}
-
-function CodeSheet({ onClose, onLoad }: { onClose: () => void; onLoad: (deck: SharedDeck) => void }) {
-  const [text, setText] = useState('');
-  const [problem, setProblem] = useState('');
-  return (
-    <Dialog label="Load a deck code" className="deck-sheet" onClose={onClose}>
-      <h2>Load a deck code</h2>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const read = readDeckCode(text);
-          if ('problem' in read) setProblem(read.problem);
-          else onLoad(read.deck);
-        }}
-      >
-        <label htmlFor="deck-code">Paste the code here. It can be for any leader.</label>
-        <textarea id="deck-code" className="code-box" autoCapitalize="characters" autoComplete="off" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} />
-        {problem && <p role="alert" className="problem">{problem}</p>}
-        <footer>
-          <button type="submit" className="primary">Load this deck</button>
-          <button type="button" onClick={onClose}>Cancel</button>
-        </footer>
-      </form>
     </Dialog>
   );
 }

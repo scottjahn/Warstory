@@ -3,7 +3,7 @@
  * something that player cannot see.
  */
 import type { Ability, Command, Content, Effect, HandCard, PlayerView, RuleCode, RuleError, TargetGroup, TargetId, Unit } from './types';
-import { costOf, hasKeyword, isOfType, leaderTarget, otherSeat, unitCard, unitStats } from './units';
+import { costOf, hasKeyword, isOfType, leaderTarget, mostSupply, otherSeat, unitCard, unitStats } from './units';
 
 const refuse = (code: RuleCode, message: string): RuleError => ({ code, message });
 
@@ -59,16 +59,19 @@ export function attackBar(unit: Unit, view: PlayerView, content: Content): RuleE
 }
 
 /** Why an effect would be Supply thrown away, or null. Only for effects on the player's own side, which never surprise. */
-function waste(effect: Effect, { you }: PlayerView, { rules, cards }: Content): RuleError | null {
+function waste(effect: Effect, view: PlayerView, content: Content): RuleError | null {
+  const { you, seat } = view;
+  const { rules, cards } = content;
+  const most = mostSupply(view, seat, content);
   switch (effect.do) {
     case 'deploy':
       return you.units.length >= rules.boardLimit ? refuse('boardFull', `You already have ${rules.boardLimit} units in play.`) : null;
     case 'raiseMaxSupply':
-      return you.maxSupply >= rules.maxSupply ? refuse('pointless', `Your maximum Supply is already ${rules.maxSupply}.`) : null;
+      return you.maxSupply >= most ? refuse('pointless', `Your maximum Supply is already ${most}.`) : null;
     case 'discountHand':
       return you.hand.some((c) => cards[c.card]?.kind === 'unit') ? null : refuse('pointless', 'You have no units in your hand.');
     case 'discountNext':
-      return you.discounts.some((d) => d.type === effect.type && d.amount >= effect.amount) ? refuse('pointless', `Your next unit already costs ${effect.amount} less.`) : null;
+      return you.discounts.some((d) => !d.always && d.type === effect.type && d.amount >= effect.amount) ? refuse('pointless', `Your next unit already costs ${effect.amount} less.`) : null;
     default:
       return null;
   }

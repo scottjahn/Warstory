@@ -4,6 +4,7 @@ Notes from play testing, and requests for later. Milestones are in `MILESTONES.m
 
 ## Open
 
+- Play Churchill's five battles and agree the format in `CAMPAIGN.md`, with its draft for the other 25 (milestone 8)
 - Watch: Ambush may be too strong on defence (22 December 2026). The balance report says it is the 88 mm Gun and not Ambush:
   Spitfire Squadron has it too and is only average. The gun is weaker since version 0.4, so see whether it still feels unfair
 - Units become 3D models on the board when played, with the original card on mouseover (milestone 9)
@@ -11,6 +12,8 @@ Notes from play testing, and requests for later. Milestones are in `MILESTONES.m
 
 ## Done
 
+- 23 December 2026: Churchill's campaign, five battles with rules of their own, a map, and history after each battle. The
+  other leaders' battles wait until the format is agreed (`CAMPAIGN.md`)
 - 23 December 2026: all six leaders. Leaders start at 22 life and not 25, and the Reserve Crate gives a friendly unit +1/+2
   and not 1 Supply, so games are shorter and going first no longer helps too much. Churchill's and Rommel's starter decks
   changed too (`BALANCE.md`)

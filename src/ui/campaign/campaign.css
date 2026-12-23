@@ -1,0 +1,100 @@
+/* The campaign map and the battle that is picked on it. */
+.campaign-map {
+  position: relative;
+  /* Out to the edges of a phone, where every pixel between two buttons counts */
+  margin: 0 -1rem;
+  background: #26343b;
+  overflow: hidden;
+}
+.campaign-map svg {
+  width: 100%;
+  height: 100%;
+}
+.campaign-map polygon {
+  fill: #56604a;
+  stroke: #1b262b;
+  stroke-width: 0.12;
+  stroke-linejoin: round;
+}
+.campaign-map line {
+  stroke: var(--paper);
+  stroke-width: 0.12;
+}
+.campaign-map circle {
+  fill: var(--paper);
+}
+.campaign-map .chosen line {
+  stroke: var(--go);
+  stroke-width: 0.28;
+}
+.campaign-map .chosen circle {
+  fill: var(--go);
+}
+.menu-page .campaign-map .badge {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--mine);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.menu-page .campaign-map .badge.won {
+  background: var(--paper);
+  color: var(--ink);
+}
+/* A second mark for a battle that was won, since colour alone is not enough */
+.campaign-map .badge.won::after {
+  content: '\2713';
+  position: absolute;
+  right: -0.35rem;
+  top: -0.35rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--go);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+.menu-page .campaign-map .badge[aria-pressed='true'] {
+  border-color: var(--go);
+  box-shadow: 0 0 0 3px var(--go);
+}
+
+.campaign-page h3,
+.history h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.campaign-page .when {
+  color: var(--muted);
+}
+.battle-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+.battle-rules li {
+  padding: 0.4rem 0.6rem;
+  border-left: 0.3rem solid var(--signal);
+  background: var(--ground-2);
+}
+.history a {
+  color: var(--go);
+}
+.history .sources {
+  font-size: 0.9375rem;
+}
+.result .history {
+  display: grid;
+  gap: 0.3rem;
+  text-align: left;
+}

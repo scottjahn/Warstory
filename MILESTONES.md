@@ -232,6 +232,8 @@ battle in progress as they were.
 
 ## 8. WW2 campaign
 
+*First part built 23 December 2026: everything but the other 25 battles.*
+
 **Build**
 - Campaign map, short scenes, and a history note after each battle
 - Battle rules as data: starting units, changed Supply or life, other ways to win
@@ -239,11 +241,17 @@ battle in progress as they were.
 - Progress saved on the device; copy it to another as a code
 
 **You test**
-1. Play Churchill's five battles. We agree the format before the other 25 are written.
+1. Play Churchill's five battles. We agree the format, which is described in `CAMPAIGN.md`, before the other 25 are written.
 2. Then try the first and last battle of each other leader.
 
 **Done when** every battle can be won, Normal difficulty wins against a starter deck 30% to 60% of the time in test runs,
 and every history note has a source.
+
+**Measured for the first part** (23 December 2026, version 0.7.1): Normal wins 36% to 47% of Churchill's battles against his
+starter deck, 1,000 games each; Hard wins 50% to 66% and Easy 3% to 17%. In 10,000 random games, a quarter of them campaign
+battles, no rule was broken. Of 63 mistakes planted in the new code, the tests catch all 63. An installed copy went from
+version 0.7.0 to 0.7.1 with its deck and its battle in progress as they were, and battles were won in it without a
+connection.
 
 ## 9. Units in 3D
 

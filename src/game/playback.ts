@@ -4,8 +4,8 @@
  */
 import { freshUnit, UNKNOWN, type Discount, type GameEvent, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
 
-/** Discounts for another kind of unit than this one. There is only ever one waiting for each. */
-const other = ({ type }: Discount) => (d: Discount) => d.type !== type;
+/** Discounts for another kind of unit than this one, or that are never used up. There is only ever one waiting for each. */
+const other = ({ type }: Discount) => (d: Discount) => d.always || d.type !== type;
 
 /** The view after one event. Applying every event of a step in order gives exactly the view at the end of it. */
 export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
@@ -94,6 +94,7 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
     case 'cardsSwapped':
     case 'ambushed':
     case 'pickedAtRandom':
+    case 'drawMissed':
       return view;
   }
 }
@@ -130,6 +131,7 @@ const LENGTH: Partial<Record<Look, number>> = {
   directiveUsed: 380,
   cardDrawn: 260,
   cardDiscarded: 900,
+  drawMissed: 900,
   turnStarted: 700,
 };
 

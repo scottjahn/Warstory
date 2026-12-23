@@ -24,6 +24,7 @@ export function imagine(view: PlayerView): GameState {
     players: view.seat === 0 ? [own, other] : [other, own],
     nextUnit: 1_000_000,
     result: view.result,
+    ...(view.special ? { special: view.special } : {}),
   };
 }
 

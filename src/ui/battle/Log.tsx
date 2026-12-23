@@ -25,23 +25,27 @@ interface LogSheetProps {
   onLeave: () => void;
   /** Where leaving goes, for a battle that is not saved. */
   exit?: string;
+  /** Where leaving goes once the battle is over. */
+  home?: string;
   copy: ReactNode;
-  /** Who the opponent is, in an online game. */
+  /** The name of a campaign battle. */
+  title?: string;
+  /** Who the opponent is in an online game, or the rules of a campaign battle. */
   about?: string;
   /** There is no connection to a server that needs to know. */
   offline?: boolean;
 }
 
-export function LogSheet({ log, over, onClose, onConcede, onLeave, exit, copy, about, offline = false }: LogSheetProps) {
+export function LogSheet({ log, over, onClose, onConcede, onLeave, exit, home = 'Main menu', copy, title = 'Battle log', about, offline = false }: LogSheetProps) {
   const [sure, setSure] = useState(false);
   return (
     <Dialog label="Battle log" className="log-sheet" onClose={onClose}>
-      <h2>Battle log</h2>
+      <h2>{title}</h2>
       {about && <p>{about}</p>}
       <LogLines log={log} />
       <footer>
         <button type="button" className="primary" onClick={onClose}>Back to battle</button>
-        <button type="button" onClick={onLeave}>{exit ?? (over ? 'Main menu' : 'Save and leave')}</button>
+        <button type="button" onClick={onLeave}>{exit ?? (over ? home : 'Save and leave')}</button>
         {copy}
         {!over && (
           <button type="button" className="danger" disabled={offline} onClick={() => (sure ? onConcede() : setSure(true))}>

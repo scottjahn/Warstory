@@ -8,7 +8,7 @@ import { newBattle, openBattle, type Battle, type BattleOptions } from '../src/g
 import type { Question } from '../src/game/opponentWorker';
 import { applyEvent, framesFor } from '../src/game/playback';
 import { loadBattle, saveBattle, type SavedBattle, type Storage } from '../src/game/saves';
-import { playersFor } from '../src/runner/decks';
+import { gameFor } from '../src/runner/decks';
 import { runGame } from '../src/runner/runGame';
 import { actWith } from './fixture';
 import { oldDeck } from './oldDecks';
@@ -37,7 +37,7 @@ describe('events', () => {
     for (let seed = 1; seed <= 120; seed++) {
       runGame({
         seed,
-        players: playersFor(seed),
+        ...gameFor(seed),
         content,
         onStep: ({ state, events }, before) => {
           if (before.phase === 'swap') return;

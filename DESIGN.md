@@ -228,17 +228,28 @@ where you were. When the timer runs out your turn ends as it stands, and missing
 choose their opening cards at the same time, against one timer; whoever runs out keeps theirs, which does not count as a missed
 turn. In a quick match neither player sees the other's name.
 
-**Campaign.** Five battles per leader, each with one rule that captures the event. Churchill's as an example:
+**Campaign.** Five battles per leader, each with rules that capture the event. Churchill's as an example:
 
 | Battle | Special rule |
 | --- | --- |
-| 1. Dunkirk, 1940 | Win by surviving 8 turns. |
+| 1. Dunkirk, 1940 | Win by holding out for 8 enemy turns. |
 | 2. Battle of Britain, 1940 | The enemy's Air units cost 1 less; yours have Ambush. |
-| 3. Tobruk, 1941 | You start with two Guards in play and draw no card on even turns. |
+| 3. Tobruk, 1941 | You start with two Guards in play and draw a card only on every second turn. |
 | 4. El Alamein, 1942 | The enemy starts with a strong board but has at most 5 Supply. |
 | 5. Normandy, 1944 | Naval units are in play for you; the enemy has a line of Dug In units. |
 
-Before each battle there is a short scene, and after it a short note on what really happened.
+Before each battle there is a short scene, and after it a short note on what really happened. Nothing is locked, and any
+deck of that leader will do. The full rules of each battle, and the format, are in [`CAMPAIGN.md`](CAMPAIGN.md).
+
+How a battle's own rules work, exactly:
+
+- **Holding out** is won at the end of the enemy's last turn. A leader who falls during that turn has still lost.
+- **Units in play from the start** can attack on their side's first turn. They do not come out of the deck.
+- **A keyword given to a type** goes to every unit of that type as it comes into play, whether from hand, from the start or
+  through a card. After a return to hand the unit gets it again.
+- **A type that always costs less** adds up with other discounts, and a unit still never costs less than 1.
+- **Drawing only on every second turn** starts with a card on the first turn. A turn without a draw does no Attrition damage.
+- **Starting life** and **the most Supply** are limits too: nothing restores or raises past them.
 
 ## 7. Screens
 

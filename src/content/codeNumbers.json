@@ -17,5 +17,6 @@
     "submarine-i-19", "yukikaze", "decisive-battle", "dawn-raid", "carrier-akagi", "yamato",
     "ski-patrol", "molotov-cocktail", "lotta-svard-medics", "mannerheim-line", "sissi-rangers", "motti-tactics",
     "brewster-squadron", "captured-t-26", "deep-winter", "simo-hayha"
-  ]
+  ],
+  "battles": ["dunkirk", "britain", "tobruk", "alamein", "normandy"]
 }

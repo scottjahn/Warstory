@@ -1,7 +1,28 @@
-import type { Card, Condition, Content, Discount, HandCard, Keyword, Seat, TargetId, TypeGroup, Unit, UnitCard } from './types';
+import type { BattleRules, Card, Condition, Content, Discount, HandCard, Keyword, Seat, SideRules, TargetId, TypeGroup, Unit, UnitCard } from './types';
 
 export const otherSeat = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
 export const leaderTarget = (seat: Seat): TargetId => `leader${seat}`;
+
+/** What a battle's own rules say about one side. Nothing in an ordinary game. */
+export const sideRules = (game: { special?: BattleRules }, seat: Seat): SideRules => game.special?.sides[seat] ?? {};
+/** The most life and Supply a side can have. */
+export const mostLife = (game: { special?: BattleRules }, seat: Seat, { rules }: Content): number => sideRules(game, seat).life ?? rules.startingLife;
+export const mostSupply = (game: { special?: BattleRules }, seat: Seat, { rules }: Content): number => sideRules(game, seat).maxSupply ?? rules.maxSupply;
+/** Turns are counted for both players together; this is how many a player has had when one of theirs has this number. */
+export const ownTurn = (turn: number): number => Math.ceil(turn / 2);
+
+/**
+ * How many more turns the enemy has to end before a side has held out, counting the one going on now. Undefined for a
+ * side that has to win some other way.
+ */
+export function turnsToHold(game: { special?: BattleRules; turn: number; first: Seat }, seat: Seat): number | undefined {
+  const { holdsFor } = sideRules(game, seat);
+  if (holdsFor === undefined) return undefined;
+  // The enemy's turns are the odd ones if they went first.
+  const begun = game.first === seat ? Math.floor(game.turn / 2) : Math.ceil(game.turn / 2);
+  const theirs = game.turn > 0 && (game.turn % 2 === 1) === (game.first !== seat);
+  return Math.max(0, holdsFor - begun + (theirs ? 1 : 0));
+}
 
 export function unitCard(unit: Unit, content: Content): UnitCard {
   const card = content.cards[unit.card];

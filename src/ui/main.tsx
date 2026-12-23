@@ -8,6 +8,7 @@ import './styles.css';
 import './battle/battle.css';
 import './decks/decks.css';
 import './online/online.css';
+import './campaign/campaign.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -32,6 +32,7 @@ export function viewFor(state: GameState, seat: Seat): PlayerView {
     you: { ...publicSide(you), hand: you.hand },
     opponent: publicSide(state.players[otherSeat(seat)]),
     result: state.result,
+    ...(state.special ? { special: state.special } : {}),
   };
 }
 

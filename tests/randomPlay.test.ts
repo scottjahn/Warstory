@@ -4,12 +4,12 @@ import { content } from '../src/content';
 import { describeEvents } from '../src/game/log';
 import { apply, createGame, eventsFor, leaderTarget, legalCommands, otherSeat, validate, viewFor, type Command, type GameState, type PlayerSetup, type PlayerView, type Seat, type Step } from '../src/engine';
 import { gameChecker } from '../src/runner/check';
-import { playersFor, starter } from '../src/runner/decks';
+import { gameFor, starter } from '../src/runner/decks';
 import { runGame, type GameOptions } from '../src/runner/runGame';
 
 const players: [PlayerSetup, PlayerSetup] = [starter('churchill'), starter('rommel')];
-/** One game, with starter decks or any legal decks depending on the seed. */
-const play = (seed: number, onStep?: GameOptions['onStep']) => runGame({ seed, players: playersFor(seed), content, onStep });
+/** One game, with starter decks, any legal decks or the rules of a campaign battle depending on the seed. */
+const play = (seed: number, onStep?: GameOptions['onStep']) => runGame({ seed, ...gameFor(seed), content, onStep });
 const seeds = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 function freeze<T>(value: T): T {
@@ -22,7 +22,10 @@ function freeze<T>(value: T): T {
 
 describe('random games', () => {
   it('break no rule, and all end', () => {
-    for (const seed of seeds(300)) expect(play(seed, gameChecker(playersFor(seed), content)).result, `seed ${seed}`).not.toBeNull();
+    for (const seed of seeds(300)) {
+      const { players, special } = gameFor(seed);
+      expect(play(seed, gameChecker(players, content, special)).result, `seed ${seed}`).not.toBeNull();
+    }
   });
 
   it('would be caught if they did', () => {

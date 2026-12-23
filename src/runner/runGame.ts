@@ -1,5 +1,5 @@
 import { randomCommand } from '../ai/randomPlayer';
-import { apply, createGame, seedRng, viewFor, type Command, type Content, type GameState, type PlayerSetup, type PlayerView, type RngState, type Seat, type Step } from '../engine';
+import { apply, createGame, seedRng, viewFor, type BattleRules, type Command, type Content, type GameState, type PlayerSetup, type PlayerView, type RngState, type Seat, type Step } from '../engine';
 
 /** Chooses a command from what one player can see. */
 export type Policy = (view: PlayerView, content: Content, rng: RngState) => Command;
@@ -7,6 +7,7 @@ export type Policy = (view: PlayerView, content: Content, rng: RngState) => Comm
 export interface GameOptions {
   seed: number;
   players: [PlayerSetup, PlayerSetup];
+  special?: BattleRules;
   content: Content;
   /** Who plays each seat; random players if left out. */
   policies?: [Policy, Policy];
@@ -18,8 +19,8 @@ export interface GameOptions {
 const MAX_COMMANDS = 20_000;
 
 /** Plays one whole game and returns how it ended. */
-export function runGame({ seed, players, content, policies = [randomCommand, randomCommand], onStep }: GameOptions): GameState {
-  const deal = createGame({ seed, players }, content);
+export function runGame({ seed, players, special, content, policies = [randomCommand, randomCommand], onStep }: GameOptions): GameState {
+  const deal = createGame({ seed, players, special }, content);
   let state = deal.state;
   onStep?.(deal, state, null);
   // The players' own dice, kept apart from the game's.

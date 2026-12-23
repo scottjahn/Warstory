@@ -1,7 +1,7 @@
 {
   "name": "warstory",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Warstory - a card battle game between leaders from history",
   "type": "module",
   "scripts": {
@@ -17,6 +17,7 @@
     "headless": "tsx src/runner/headless.ts",
     "soak": "tsx src/runner/soak.ts",
     "balance": "tsx src/runner/balance.ts",
+    "campaign": "tsx src/runner/campaign.ts",
     "crowd": "tsx src/runner/crowd.ts",
     "learn": "tsx src/runner/learn.ts"
   },
