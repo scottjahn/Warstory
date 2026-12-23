@@ -60,7 +60,12 @@ export function termIcon(term: Term): ReactNode {
   return keyword ? KEYWORD_ICONS[keyword] : null;
 }
 
-/** The marks the two nations painted on their vehicles. */
+const STAR = 'M12 2.200l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z';
+
+/**
+ * The marks the nations painted on their vehicles. Finland has the cross of its flag, because its forces marked theirs with
+ * a swastika until 1945.
+ */
 export const NATION_MARKS: Record<string, ReactNode> = {
   churchill: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -73,6 +78,29 @@ export const NATION_MARKS: Record<string, ReactNode> = {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path fill="#f3ead2" d="M7.500 1h9v6.500H23v9h-6.500V23h-9v-6.500H1v-9h6.500z" />
       <path fill="#1b1b1b" d="M9.700 1h4.600v8.700H23v4.600h-8.700V23H9.700v-8.700H1V9.700h8.700z" />
+    </svg>
+  ),
+  roosevelt: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#1f3d6b" />
+      <path fill="#f3ead2" d={STAR} />
+    </svg>
+  ),
+  zhukov: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#c8372a" stroke="#f3ead2" strokeWidth="1.600" strokeLinejoin="round" d={STAR} />
+    </svg>
+  ),
+  yamamoto: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#f3ead2" />
+      <circle cx="12" cy="12" r="8.800" fill="#b8352a" />
+    </svg>
+  ),
+  mannerheim: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#f3ead2" d="M1 4.500h22v15H1z" />
+      <path fill="#1f4f93" d="M7 4.500h4v5.500h12v4H11v5.500H7V14H1v-4h6z" />
     </svg>
   ),
 };

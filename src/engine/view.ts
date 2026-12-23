@@ -9,6 +9,7 @@ function publicSide(player: PlayerState) {
     supply: player.supply,
     maxSupply: player.maxSupply,
     directiveUsed: player.directiveUsed,
+    discounts: player.discounts,
     attrition: player.attrition,
     lostUnitOn: player.lostUnitOn,
     swapped: player.swapped,
@@ -34,12 +35,16 @@ export function viewFor(state: GameState, seat: Seat): PlayerView {
   };
 }
 
-/** The same events, without the names of cards the other player drew or which card in their hand they played. */
+/**
+ * The same events, without the names of cards the other player drew, which card in their hand they played, or how many
+ * units they hold.
+ */
 export function eventsFor(events: GameEvent[], seat: Seat): GameEvent[] {
   return events.map((event) => {
     if ((event.type === 'cardDrawn' || event.type === 'cardGiven') && event.seat !== seat) return { ...event, card: null };
     if (event.type === 'cardPlayed' && event.seat !== seat) return { ...event, id: null };
     if (event.type === 'returned' && event.seat !== seat) return { ...event, held: null };
+    if (event.type === 'handDiscounted' && event.seat !== seat) return { ...event, cards: null };
     return event;
   });
 }

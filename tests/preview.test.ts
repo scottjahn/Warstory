@@ -4,7 +4,7 @@ import { fixture, table } from './fixture';
 
 const see = (...sides: Parameters<typeof table>) => viewFor(table(...sides), 0);
 
-const change = (what: Partial<Change>): Change => ({ damage: 0, restored: 0, destroyed: false, blocked: false, suppressed: false, ...what });
+const change = (what: Partial<Change>): Change => ({ damage: 0, restored: 0, destroyed: false, blocked: false, suppressed: false, weakened: 0, ...what });
 
 describe('a preview', () => {
   it('shows the damage each way, and who falls', () => {
@@ -26,6 +26,13 @@ describe('a preview', () => {
     expect(preview(see({ hand: ['strike'] }, { units: ['digger'] }), { ...play, target: 'b1' }, fixture)?.changes).toEqual({ b1: change({ blocked: true }) });
     expect(preview(see({ hand: ['pin'] }, { units: ['grunt'] }), { ...play, target: 'b1' }, fixture)?.changes).toEqual({ b1: change({ suppressed: true }) });
     expect(preview(see({ hand: ['demolish'] }, { units: ['grunt'] }), { ...play, target: 'b1' }, fixture)?.changes).toEqual({ b1: change({ destroyed: true }) });
+  });
+
+  it('shows Strength lost for a while, and damage to a unit and the leader together', () => {
+    const play = { type: 'play', card: 'h1', target: 'b1' } as const;
+    expect(preview(see({ hand: ['chill'] }, { units: ['grunt'] }), play, fixture)?.changes).toEqual({ b1: change({ weakened: 2 }) });
+    expect(preview(see({ hand: ['chill'] }, { units: ['heir'] }), play, fixture)?.changes, 'it has only 1 to lose').toEqual({ b1: change({ weakened: 1 }) });
+    expect(preview(see({ hand: ['raid'] }, { units: ['giant'] }), play, fixture)?.changes).toEqual({ b1: change({ damage: 3 }), leader1: change({ damage: 3 }) });
   });
 
   it('never guesses what chance will pick', () => {

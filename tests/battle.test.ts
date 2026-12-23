@@ -8,11 +8,12 @@ import { newBattle, openBattle, type Battle, type BattleOptions } from '../src/g
 import type { Question } from '../src/game/opponentWorker';
 import { applyEvent, framesFor } from '../src/game/playback';
 import { loadBattle, saveBattle, type SavedBattle, type Storage } from '../src/game/saves';
-import { playersFor, starter } from '../src/runner/decks';
+import { playersFor } from '../src/runner/decks';
 import { runGame } from '../src/runner/runGame';
 import { actWith } from './fixture';
+import { oldDeck } from './oldDecks';
 
-const players: [PlayerSetup, PlayerSetup] = [starter('churchill'), starter('rommel')];
+const players: [PlayerSetup, PlayerSetup] = [oldDeck('churchill'), oldDeck('rommel')];
 
 function memory(): Storage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -173,12 +174,13 @@ describe('saving', () => {
     playOn(start(9, { storage }), 25);
     const now = JSON.parse(storage.data.get('warstory.battle')!) as SavedBattle;
     expect(now.state.players.some((p) => p.units.length > 0)).toBe(true);
-    const old = structuredClone(now) as { level?: unknown; record?: unknown; state: { players: { lostUnitOn?: number; units: { suppressedOn?: number; lost?: unknown }[] }[] } };
+    const old = structuredClone(now) as { level?: unknown; record?: unknown; state: { players: { lostUnitOn?: number; discounts?: unknown; units: { suppressedOn?: number; lost?: unknown }[] }[] } };
     delete old.level;
     delete old.record;
     delete now.record;
     for (const player of old.state.players) {
       delete player.lostUnitOn;
+      delete player.discounts;
       for (const unit of player.units) {
         delete unit.suppressedOn;
         delete unit.lost;

@@ -81,16 +81,26 @@ export function balanceReport(records: GameRecord[], content: Content, changes: 
     }
   }
   const first = new Rate();
-  for (const r of records) first.add(r, r.first);
+  /** Two of the same leader: whoever goes first is all there is to compare. */
+  const mirrors = new Map<string, Rate>();
+  for (const r of records) {
+    first.add(r, r.first);
+    if (r.leaders[0] !== r.leaders[1]) continue;
+    if (!mirrors.has(r.leaders[0])) mirrors.set(r.leaders[0], new Rate());
+    mirrors.get(r.leaders[0])!.add(r, r.first);
+  }
+  // With more than two leaders a pairing may lean one way, as long as each leader comes out even over all of them.
+  const [low, high] = pairings.size > 1 ? [40, 60] : [45, 55];
   const turns = records.map((r) => Math.ceil(r.turns / 2)).sort((a, b) => a - b);
   const attrition = (100 * records.filter((r) => r.attrition).length) / records.length;
   parts.push(
     `## Against the targets\n\n${table(
       ['What', 'Measured', 'Target', ''],
       [
-        ...[...pairings].map(([key, rate]) => [key, rate, '45% to 55%', verdict(rate, 45, 55)] as string[]),
+        ...[...pairings].map(([key, rate]) => [key, rate, `${low}% to ${high}%`, verdict(rate, low, high)] as string[]),
         ...(pairings.size > 1 ? [...overall].map(([id, rate]) => [`${name(id)} overall`, rate, '45% to 55%', verdict(rate, 45, 55)] as string[]) : []),
         ['Going first', String(first), '47% to 53%', verdict(first, 47, 53)],
+        ...[...mirrors].map(([id, rate]) => [`Going first, both ${name(id)}`, String(rate), '', '']),
         ['Turns each, middle game', middle(turns), '7 to 10', middle(turns) >= 7 && middle(turns) <= 10 ? 'on target' : 'off target'],
         ['Games that reach Attrition', `${attrition.toFixed(1)}%`, 'under 2%', attrition < 2 ? 'on target' : 'off target'],
       ],

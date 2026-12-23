@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Plays battles through the real screens, finding everything by the names a screen reader would say. */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { content } from '../../src/content';
@@ -20,6 +20,7 @@ function press(pattern: RegExp): void {
 const show = (seed = 1) => render(<StrictMode><App pace="instant" seed={() => seed} /></StrictMode>);
 const desk = () => screen.getByRole('region', { name: 'Orders' });
 const saved = () => loadBattle(content, localStorage)!;
+const full = content.rules.startingLife;
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -70,7 +71,7 @@ function carryOn(set: { hand?: string[]; mine?: string[]; theirs?: string[]; sup
 }
 
 describe('a whole game', () => {
-  it.each([[1, 'Churchill'], [2, 'Rommel'], [3, 'Churchill']])('seed %i, leading as %s, can be played to its end', (seed, leader) => {
+  it.each([[1, 'Churchill'], [2, 'Rommel'], [3, 'Churchill'], [4, 'Roosevelt'], [5, 'Zhukov'], [6, 'Yamamoto'], [7, 'Mannerheim']])('seed %i, leading as %s, can be played to its end', (seed, leader) => {
     show(seed);
     const mine = screen.getByRole('group', { name: 'You lead' });
     fireEvent.click(within(mine).getByText(leader));
@@ -82,12 +83,12 @@ describe('a whole game', () => {
       takeTurn();
     }
     const result = screen.getByRole('dialog', { name: /^(Victory|Defeat|A draw)$/ });
-    expect(turns).toBeGreaterThan(5);
+    expect(turns).toBeGreaterThan(3);
     expect(loadBattle(content, localStorage), 'a finished battle is not offered again').toBeNull();
 
     fireEvent.click(within(result).getByRole('button', { name: 'Play again' }));
     expect(screen.getByRole('dialog', { name: 'Opening cards' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: `You, ${leader}, 25 life` })).toBeTruthy();
+    expect(screen.getByRole('button', { name: `You, ${leader}, ${full} life` })).toBeTruthy();
   });
 });
 
@@ -136,7 +137,7 @@ describe('before committing', () => {
     carryOn({ mine: ['light-tank'], theirs: ['rifle-squad'] });
     press(/^Your Light Tank/);
     expect(find(/^Target Enemy Rifle Squad.*: takes 3 and is destroyed, your unit takes 1$/)).toBeTruthy();
-    expect(find(/^Target Enemy leader, Rommel, 25 life: takes 3$/)).toBeTruthy();
+    expect(find(new RegExp(`^Target Enemy leader, Rommel, ${full} life: takes 3$`))).toBeTruthy();
   });
 
   it('only offers a unit with Guard while there is one', () => {
@@ -347,12 +348,62 @@ describe('the test bench', () => {
     press(/^Try "Overrun"$/);
     press(/^Your Desert Rats/);
     press(/^Target Enemy Rifle Squad/);
-    expect(find(/^Enemy leader, Rommel, 23 life/)).toBeTruthy();
+    expect(find(new RegExp(`^Enemy leader, Rommel, ${full - 2} life`))).toBeTruthy();
     expect(localStorage.getItem('warstory.battle')).toBe('mine');
     press(/^Battle log and menu$/);
     press(/^Back to the bench$/);
     expect(screen.getByRole('heading', { name: 'Test bench' })).toBeTruthy();
     expect(localStorage.getItem('warstory.battle')).toBe('mine');
+  });
+
+  const tryCase = (name: string) => {
+    open();
+    press(new RegExp(`^${name}$`));
+    press(new RegExp(`^Try "${name}"$`));
+  };
+  const spoken = (name: string) => document.querySelector(`[aria-label="${name}"]`);
+
+  it('shows a discount that is waiting, and what the cards in hand cost because of it', () => {
+    tryCase('A waiting discount');
+    press(/^Directive: Lend-Lease/);
+    press(/^Use$/);
+    expect(spoken('Next unit costs 2 less')).toBeTruthy();
+    expect(find(/^Heavy Tank, costs 4/)).toBeTruthy();
+    press(/^M4 Sherman, costs 1/);
+    press(/^Play$/);
+    expect(spoken('Next unit costs 2 less')).toBeNull();
+    expect(spoken('Next Tank costs 1 less')).toBeTruthy();
+    expect(find(/^Heavy Tank, costs 5/)).toBeTruthy();
+    press(/^Directive: Lend-Lease/);
+    expect(desk().textContent).toContain('You have already used your Directive this turn.');
+  });
+
+  it('marks the cards in hand that have just become cheaper, and no others', async () => {
+    carryOn({ hand: ['production-line', 'heavy-tank', 'air-strike'] });
+    cleanup();
+    render(<App seed={() => 1} />);
+    press(/^Carry on your battle/);
+    press(/^Production Line/);
+    press(/^Play$/);
+    const marked = () => [...document.querySelectorAll('.hand-card.buffed')].map(nameOf);
+    await waitFor(() => expect(marked()).toEqual([expect.stringMatching(/^Heavy Tank, costs 5/)]));
+  });
+
+  it('says how much Strength a target loses', () => {
+    tryCase('Until your next turn');
+    press(/^Directive: Whiteout/);
+    press(/^Target Enemy Veteran Infantry.*: loses 2 Strength$/);
+    expect(find(/^Enemy Veteran Infantry, Infantry, 0 Strength/)).toBeTruthy();
+    expect(document.querySelector('.strength.lowered')?.textContent).toBe('0');
+    press(/^Battle log and menu$/);
+    expect(screen.getByRole('dialog').textContent).toContain('Veteran Infantry gets −2 Strength for a turn.');
+  });
+
+  it('says how much damage your units add to your Directive', () => {
+    tryCase('More Directive damage');
+    press(/^Directive: Carrier Strike/);
+    expect(desk().textContent).toContain('Your units add 2 damage.');
+    expect(find(/^Target Enemy leader, Rommel, .*: takes 3$/)).toBeTruthy();
   });
 
   it('starts with the cards put on the table, against an enemy that only ends its turns', () => {
@@ -370,7 +421,7 @@ describe('the test bench', () => {
     expect(find(/^Air Strike/)).toBeTruthy();
     expect(find(/^Enemy leader, Rommel, 7 life/)).toBeTruthy();
     press(/^End turn$/);
-    expect(find(/^You, Churchill, 25 life/), 'the Cruiser stayed where it was').toBeTruthy();
+    expect(find(new RegExp(`^You, Churchill, ${full} life`)), 'the Cruiser stayed where it was').toBeTruthy();
   });
 
   it('offers no more cards than the rules allow', () => {
@@ -408,23 +459,23 @@ describe('dragging and holding', () => {
   it.each(['.counts', '.menu', '.bar'])('attacks the leader when let go anywhere on their bar: %s', (part) => {
     carryOn({ mine: ['light-tank'] });
     drag(find(/^Your Light Tank/)!, document.querySelector(part === '.bar' ? '.bar.theirs' : `.bar.theirs ${part}`)!);
-    expect(saved().state.players[1].life).toBe(22);
+    expect(saved().state.players[1].life).toBe(full - 3);
   });
 
   it('attacks the leader when their bar is tapped beside the name', () => {
     carryOn({ mine: ['light-tank'] });
     const counts = document.querySelector('.bar.theirs .counts')!;
     fireEvent.click(counts);
-    expect(saved().state.players[1].life).toBe(25);
+    expect(saved().state.players[1].life).toBe(full);
     press(/^Your Light Tank/);
     fireEvent.click(counts);
-    expect(saved().state.players[1].life).toBe(22);
+    expect(saved().state.players[1].life).toBe(full - 3);
   });
 
   it('does not attack the leader past a Guard, even on their bar', () => {
     carryOn({ mine: ['light-tank'], theirs: ['machine-gun-nest'] });
     drag(find(/^Your Light Tank/)!, document.querySelector('.bar.theirs')!);
-    expect(saved().state.players[1].life).toBe(25);
+    expect(saved().state.players[1].life).toBe(full);
   });
 
   it('deploys a unit by dragging it to the board', () => {

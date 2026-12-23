@@ -50,6 +50,8 @@ export interface BenchCase {
   /** What to do, and what the rules say should come of it. */
   doThis: string;
   expect: string;
+  /** Who you lead, if it matters. */
+  leader?: string;
   yours: BenchUnit[];
   hand?: string[];
   theirs: BenchUnit[];
@@ -159,9 +161,51 @@ export const BENCH_CASES: BenchCase[] = [
     hand: ['captured-fuel'],
     theirs: units('rifle-squad'),
   },
+  {
+    name: 'A waiting discount',
+    doThis: 'Use Lend-Lease, play M4 Sherman, and look at what the Heavy Tank costs.',
+    expect: 'The Sherman costs 1 instead of 3 and uses up Lend-Lease. It makes your next Tank cost 1 less, so the Heavy Tank costs 5.',
+    leader: 'roosevelt',
+    yours: [],
+    hand: ['m4-sherman', 'heavy-tank'],
+    theirs: [],
+  },
+  {
+    name: 'A full board',
+    doThis: 'Play Siberian Reserves, then try your Directive.',
+    expect: 'One Conscript finds room and the other two are lost. With 6 units in play the Directive is refused, so no Supply is wasted.',
+    leader: 'zhukov',
+    yours: units('t-34', 't-34', 't-34', 't-34', 't-34'),
+    hand: ['siberian-reserves'],
+    theirs: [],
+  },
+  {
+    name: 'More Directive damage',
+    doThis: 'Use Carrier Strike on the Medium Tank.',
+    expect: 'It deals 1, and 1 more for each carrier, in one hit of 3. Armor 1 stops 1 of that, so the tank takes 2.',
+    leader: 'yamamoto',
+    yours: units('carrier-akagi', 'carrier-akagi'),
+    theirs: units('medium-tank'),
+  },
+  {
+    name: 'Until your next turn',
+    doThis: 'Use Whiteout on the Veteran Infantry, then end your turn.',
+    expect: 'It has 0 Strength, so it cannot attack in the enemy turn. It has its 2 Strength back when your turn starts.',
+    leader: 'mannerheim',
+    yours: [],
+    theirs: units('veteran-infantry'),
+  },
+  {
+    name: 'Shooting while Concealed',
+    doThis: 'End your turn.',
+    expect: 'Simo Häyhä deals 2 damage to the Rifle Squad and destroys it. That is not an attack, so he stays Concealed.',
+    leader: 'mannerheim',
+    yours: units('simo-hayha'),
+    theirs: units('rifle-squad'),
+  },
 ];
 
-export function setupFor({ yours, hand = [], theirs, life }: BenchCase): BenchSetup {
+export function setupFor({ leader, yours, hand = [], theirs, life }: BenchCase): BenchSetup {
   const setup = emptyBench();
-  return { ...setup, you: { ...setup.you, units: yours, hand }, enemy: { ...setup.enemy, units: theirs, life: life ?? setup.enemy.life }, enemyPlays: true };
+  return { ...setup, you: { ...setup.you, leader: leader ?? setup.you.leader, units: yours, hand }, enemy: { ...setup.enemy, units: theirs, life: life ?? setup.enemy.life }, enemyPlays: true };
 }

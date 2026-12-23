@@ -2,7 +2,10 @@
  * Turns what happened in one step into a short run of frames to show one after another. The screen never works out for
  * itself what an event did: each frame carries the whole view as it stands at that moment.
  */
-import { freshUnit, UNKNOWN, type GameEvent, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
+import { freshUnit, UNKNOWN, type Discount, type GameEvent, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
+
+/** Discounts for another kind of unit than this one. There is only ever one waiting for each. */
+const other = ({ type }: Discount) => (d: Discount) => d.type !== type;
 
 /** The view after one event. Applying every event of a step in order gives exactly the view at the end of it. */
 export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
@@ -46,8 +49,9 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
       return change(seat, (side) => ({ life: side.life - lost, ...attrition }));
     }
     case 'buffed': {
-      const { strength, toughness, keywords, lasts } = event;
-      return changeUnit(event.unit, (u) => ({ buffs: [...u.buffs, { strength, toughness, keywords, lasts }], lost: u.lost.filter((k) => !keywords.includes(k)) }));
+      const { type: _, unit: id, ...buff } = event;
+      const { keywords } = buff;
+      return changeUnit(id, (u) => ({ buffs: [...u.buffs, buff], lost: u.lost.filter((k) => !keywords.includes(k)) }));
     }
     case 'keywordLost':
       return changeUnit(event.unit, (u) => ({ lost: [...u.lost, event.keyword] }));
@@ -63,6 +67,14 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
       }));
     case 'supplyGained':
       return change(event.seat, (side) => ({ supply: side.supply + event.amount }));
+    case 'maxSupplyRaised':
+      return change(event.seat, (side) => ({ maxSupply: side.maxSupply + event.amount }));
+    case 'handDiscounted':
+      return mine(event.seat) ? change(event.seat, () => ({ hand: view.you.hand.map((c) => (event.cards?.includes(c.id) ? { ...c, discount: (c.discount ?? 0) + event.amount } : c)) })) : view;
+    case 'discountWaiting':
+      return change(event.seat, (side) => ({ discounts: [...side.discounts.filter(other(event.discount)), event.discount] }));
+    case 'discountUsed':
+      return change(event.seat, (side) => ({ discounts: side.discounts.filter(other(event.discount)) }));
     case 'directiveUsed':
       return change(event.seat, (side) => ({ directiveUsed: true, supply: side.supply - event.cost }));
     case 'unitDestroyed':
@@ -73,7 +85,8 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
     }
     case 'turnStarted': {
       const next = change(event.seat, () => ({ supply: event.supply, maxSupply: event.supply, directiveUsed: false }));
-      return { ...next, turn: event.turn, active: event.seat };
+      const units = (list: Unit[]) => list.map((u) => ({ ...u, buffs: u.buffs.filter((b) => b.until !== event.turn) }));
+      return { ...next, you: { ...next.you, units: units(next.you.units) }, opponent: { ...next.opponent, units: units(next.opponent.units) }, turn: event.turn, active: event.seat };
     }
     case 'gameOver':
       return { ...view, phase: 'over', result: event.result };
@@ -108,6 +121,9 @@ const LENGTH: Partial<Record<Look, number>> = {
   buffed: 420,
   suppressed: 420,
   readied: 420,
+  maxSupplyRaised: 420,
+  handDiscounted: 420,
+  discountWaiting: 420,
   returned: 320,
   unitDestroyed: 320,
   unitDeployed: 320,

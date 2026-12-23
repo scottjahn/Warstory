@@ -186,8 +186,7 @@ they were. A deck code is about 42 letters long.
 - Dockerfile, GitHub Action to publish the image, hosting notes for Caddy
 
 **You test**
-1. Add the service to your compose file and Caddyfile (`server/README.md`), and open its address. The first time, make the
-   package public on GitHub.
+1. Add the service to your compose file and Caddyfile (`server/README.md`), and open its address.
 2. Tap "Play online", then "Make a game", and send yourself the link. Play a full game: phone on mobile data against a
    computer on Wi-Fi. Then ask for a rematch.
 3. Lock the phone for 30 seconds during a turn, then carry on.
@@ -206,9 +205,12 @@ card. Of 56 mistakes planted in the online code, the tests catch all 56.
 
 ## 7. All six leaders
 
+*Built 23 December 2026.*
+
 **Build**
 - Roosevelt, Zhukov, Yamamoto and Mannerheim: Directives and 10 cards each
-- The last actions they need: `changeCost` for units in hand, `raiseMaxSupply`, changes to a Directive
+- The last actions they need: `discountHand` and `discountNext`, `raiseMaxSupply`, Strength lost until your next turn, and
+  units that add to a Directive's damage
 - Starter decks and computer weights for each
 - Balance across all 15 pairings and 6 mirror matches
 
@@ -220,6 +222,13 @@ Leaders are added one at a time, in that order, and each is playable as soon as 
    the cards.
 
 **Done when** 1,000 games per pairing meet every target in `DESIGN.md` section 8.
+
+**Measured** (23 December 2026, details in `BALANCE.md`), in 15,000 games of the Hard computer player against itself:
+every leader wins 47% to 53%, the most one-sided pairing is Yamamoto against Mannerheim at 59/41, going first wins 49%,
+the middle game lasts 10 turns each, and 0.2% of games reach Attrition. This took 22 life and not 25, another Reserve
+Crate, two stronger cards for Mannerheim and new starter decks for everyone. Of 46 mistakes planted in the new rules,
+the tests catch all 44 that change anything. An installed copy went from version 0.6.0 to 0.7.0 with its deck and its
+battle in progress as they were.
 
 ## 8. WW2 campaign
 

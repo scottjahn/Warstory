@@ -189,7 +189,7 @@ describe('a deck that is not legal', () => {
   const broken: [string, string[], RegExp][] = [
     ['too few cards', fox.slice(1), /this one has 29/],
     ['too many cards', [...fox, 'rifle-squad'], /this one has 31/],
-    ['three of a card', ['light-tank', ...fox.slice(1)], /At most 2 of Light Tank/],
+    ['three of a card', ['stuka', 'stuka', 'stuka', ...fox.filter((card) => card !== 'stuka').slice(0, 27)], /At most 2 of Stuka/],
     ["another leader's card", ['home-guard', ...fox.slice(1)], /cannot use Home Guard/],
     ['a card that no longer exists', ['zeppelin', ...fox.slice(1)], /no card called "zeppelin"/],
   ];
@@ -367,7 +367,7 @@ describe('a new version of the game', () => {
     press(/^Leader and decks$/);
     press(/^Desert Fox/);
     press(/^Change a copy$/);
-    press(/^Take out Torpedo Boat$/);
+    press(/^Take out Stuka$/);
     press(/^Add Air Strike$/);
     press(/^Play with this deck$/);
     press(/^Start battle/);

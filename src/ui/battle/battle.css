@@ -25,11 +25,35 @@
 .you-rommel {
   --mine: var(--rommel);
 }
+.you-roosevelt {
+  --mine: var(--roosevelt);
+}
+.you-zhukov {
+  --mine: var(--zhukov);
+}
+.you-yamamoto {
+  --mine: var(--yamamoto);
+}
+.you-mannerheim {
+  --mine: var(--mannerheim);
+}
 .against-churchill {
   --theirs: var(--churchill);
 }
 .against-rommel {
   --theirs: var(--rommel);
+}
+.against-roosevelt {
+  --theirs: var(--roosevelt);
+}
+.against-zhukov {
+  --theirs: var(--zhukov);
+}
+.against-yamamoto {
+  --theirs: var(--yamamoto);
+}
+.against-mannerheim {
+  --theirs: var(--mannerheim);
 }
 
 /* Leader bars */
@@ -107,6 +131,32 @@
 }
 .bar.mine .supply b {
   color: var(--go);
+}
+
+/* What the next unit costs less. Two of them sit one above the other, to leave room for the leader's name. */
+.counts .waiting {
+  flex-direction: column;
+  align-items: stretch;
+}
+.waiting > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0 0.25rem;
+  border-radius: 3px;
+  background: var(--go);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.2;
+}
+@media (max-width: 340px) {
+  .bar:has(.waiting) .mark {
+    display: none;
+  }
+  .bar:has(.waiting) .leader {
+    grid-template-columns: 1fr;
+  }
 }
 
 .directive,
@@ -249,7 +299,8 @@
   bottom: 0;
   background: var(--signal-deep);
 }
-/* A damaged unit's Toughness turns from white on red to dark on yellow; a raised number is underlined. */
+/* A number that has gone down turns dark on yellow; a raised one is underlined. */
+.strength.lowered,
 .toughness.hurt {
   background: #f1b32c;
   color: var(--ink);
@@ -368,7 +419,8 @@
   line-height: 1.1;
   white-space: nowrap;
 }
-.forecast .gained {
+.forecast .gained,
+.forecast .weaker {
   background: var(--field);
 }
 .forecast .returned {

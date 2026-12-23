@@ -69,7 +69,7 @@ const plays: Record<string, (table: Table) => void> = {
   },
   'Returning a unit': ({ state, attempt }) => {
     attempt(play('c100', 'u1'));
-    expect(costOf(state().players[0].hand[0], content)).toBe(2);
+    expect(costOf(state().players[0].hand[0], [], content)).toBe(2);
     attempt(play('c200'));
     expect(state().players[0].units[0].damage).toBe(0);
   },
@@ -87,6 +87,38 @@ const plays: Record<string, (table: Table) => void> = {
     const reached = (card: string) => state().players[1].units.map((u) => u.id).filter((target) => !('error' in apply(state(), 0, play(card, target), content)));
     const [stuka, cruiser, ...land] = state().players[1].units.map((u) => u.id);
     expect([reached('c100'), reached('c101'), reached('c102')]).toEqual([[stuka], [cruiser], land]);
+  },
+  'A waiting discount': ({ state, attempt }) => {
+    const cost = (at: number) => costOf(state().players[0].hand[at], state().players[0].discounts, content);
+    attempt({ type: 'directive' });
+    expect(cost(0)).toBe(1);
+    attempt(play('c100'));
+    expect(cost(0)).toBe(5);
+  },
+  'A full board': ({ state, attempt }) => {
+    expect(attempt(play('c100'))).toBeNull();
+    expect(state().players[0].units.map((u) => u.card)).toEqual(['t-34', 't-34', 't-34', 't-34', 't-34', 'conscript']);
+    expect(attempt({ type: 'directive' })?.code).toBe('boardFull');
+    expect(state().players[0].supply).toBe(7);
+  },
+  'More Directive damage': ({ state, attempt }) => {
+    attempt({ type: 'directive', target: 'u3' });
+    expect(state().players[1].units[0].damage).toBe(2);
+  },
+  'Until your next turn': ({ state, attempt }) => {
+    const strength = () => unitStats(state().players[1].units[0], state().players[1].units, content).strength;
+    attempt({ type: 'directive', target: 'u1' });
+    attempt({ type: 'endTurn' });
+    expect(strength()).toBe(0);
+    const theirs = apply(state(), 1, attack('u1', 'leader0'), content);
+    expect('error' in theirs && theirs.error.code).toBe('noStrength');
+    const next = apply(state(), 1, { type: 'endTurn' }, content);
+    expect('state' in next && unitStats(next.state.players[1].units[0], next.state.players[1].units, content).strength).toBe(2);
+  },
+  'Shooting while Concealed': ({ state, attempt }) => {
+    attempt({ type: 'endTurn' });
+    expect(state().players[1].units).toEqual([]);
+    expect(unitStats(state().players[0].units[0], state().players[0].units, content).keywords).toEqual(['concealed']);
   },
   'A destroyed unit this turn': ({ state, attempt }) => {
     attempt(attack('u1', 'u2'));

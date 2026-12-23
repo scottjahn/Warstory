@@ -6,6 +6,7 @@ import { deckCode, deckText, readDeckCode } from '../src/game/deckCode';
 import { chosenDeck, deckBox, freeName, NAME_LENGTH, type SavedDeck } from '../src/game/decks';
 import { loadChoices, type Storage } from '../src/game/saves';
 import { randomDeck } from '../src/runner/decks';
+import { cardsOf, FIRST } from './oldDecks';
 
 const leaders = Object.keys(content.leaders);
 const sorted = (cards: string[]) => [...cards].sort();
@@ -50,15 +51,9 @@ describe('what fits in a deck', () => {
 });
 
 describe('deck codes', () => {
-  // Never change these: they are codes that people may have sent each other.
-  const FIRST = {
-    churchill: { code: 'WS-0400C10G2MFJCA8C0C2GW70Y40GJ69154WM690G', cards: 'home-guard*2 commandos*2 spitfire-squadron*2 desert-rats*2 matilda-ii*2 their-finest-hour*1 bletchley-park*2 lancaster-bomber*2 hms-warspite*1 machine-gun-nest*1 field-medic*2 veteran-infantry*2 air-strike*2 artillery-barrage*2 direct-hit*1 cruiser*1 flak-battery*2 anti-tank-gun*1' },
-    rommel: { code: 'WS-040GG0G7104H261F6C5GM3RV58NJRB9E60RK5011', cards: 'armored-car*2 panzergrenadiers*2 captured-fuel*2 devils-gardens*2 panzer-iii*2 relentless-advance*1 88-mm-gun*2 stuka*2 afrika-korps*2 tiger-i*1 motorcycle-scout*1 fighter-patrol*1 light-tank*2 medium-tank*2 field-officer*1 forced-march*1 strafing-run*2 sharpshooter*1 torpedo-boat*1' },
-  };
-
   it('from version 0.5 still give the same decks', () => {
     for (const [leader, { code, cards }] of Object.entries(FIRST)) {
-      const deck = cards.split(' ').flatMap((part) => Array<string>(Number(part.split('*')[1])).fill(part.split('*')[0]));
+      const deck = cardsOf(cards);
       expect(cardsIn(code), leader).toEqual({ leader, cards: expect.arrayContaining(deck) });
       expect(sorted(cardsIn(code).cards)).toEqual(sorted(deck));
     }
@@ -109,11 +104,16 @@ describe('deck codes', () => {
     expect(cardsIn(`WS-${code.slice(3).replaceAll('0', 'O').replaceAll('1', 'l')}`)).toEqual(cardsIn(code));
   });
 
-  it('are refused when any letter is wrong or missing', () => {
-    const code = deckCode('rommel', starterDecks.rommel.cards);
+  it.each(Object.values(FIRST))('are refused when any letter is wrong or missing ($code)', ({ code }) => {
     const wrong = 'Part of this code is missing or wrong. Copy it again, all of it.';
     for (let i = 3; i < code.length; i++) {
-      for (const letter of ['7', 'K', 'U']) if (code[i] !== letter) expect(problemWith(code.slice(0, i) + letter + code.slice(i + 1)), `${letter} at ${i}`).toBe(wrong);
+      for (const letter of ['7', 'K', 'U']) {
+        if (code[i] === letter) continue;
+        const read = readDeckCode(code.slice(0, i) + letter + code.slice(i + 1));
+        // The end of the last letter may be filling, which changes nothing about the deck.
+        if (i === code.length - 1 && 'deck' in read) expect(read).toEqual(readDeckCode(code));
+        else expect(read, `${letter} at ${i}`).toEqual({ problem: wrong });
+      }
       if (i > 11) expect(problemWith(code.slice(0, i)), `cut at ${i}`).toBe(wrong);
     }
     for (const nothing of ['', 'hello', 'WS-', 'WS-12']) expect(problemWith(nothing)).toMatch(/no deck code/);
@@ -221,6 +221,21 @@ describe('names for new decks', () => {
   ])('%s beside %j is "%s"', (wanted, others, name) => {
     expect(freeName('rommel', named(...others), wanted)).toBe(name);
     expect(name.length).toBeLessThanOrEqual(NAME_LENGTH);
+  });
+});
+
+describe('a leader', () => {
+  it('has a starter deck, weights for the computer player, a mark and colours', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { NATION_MARKS } = await import('../src/ui/icons');
+    const { default: weights } = await import('../src/ai/weights.json');
+    const [page, battle] = ['src/ui/styles.css', 'src/ui/battle/battle.css'].map((file) => readFileSync(file, 'utf8'));
+    for (const id of leaders) {
+      expect([starterDecks[id], NATION_MARKS[id], Object.keys(weights.leaders).includes(id)].every(Boolean), id).toBe(true);
+      expect(page, id).toMatch(new RegExp(`--${id}: #`));
+      expect(battle, id).toContain(`.you-${id} {`);
+      expect(battle, id).toContain(`.against-${id} {`);
+    }
   });
 });
 

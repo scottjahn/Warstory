@@ -4,5 +4,5 @@ export { canAdd, canUse, copiesAllowed, deckProblems } from './deck';
 export { attackBar, attackTargets, legalCommands, validate } from './legal';
 export { imagine, preview, UNKNOWN, type Outcome, type Change } from './preview';
 export { eventsFor, viewFor } from './view';
-export { costOf, freshUnit, hasKeyword, isOfType, isSuppressed, leaderTarget, otherSeat, unitCard, unitStats, type UnitStats } from './units';
+export { costOf, directiveDamage, discountFits, freshUnit, hasKeyword, isOfType, isSuppressed, leaderTarget, otherSeat, unitCard, unitStats, type UnitStats } from './units';
 export { nextInt, seedRng, shuffle } from './rng';

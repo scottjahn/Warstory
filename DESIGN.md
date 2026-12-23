@@ -1,6 +1,6 @@
 # Warstory: game design
 
-Status: agreed 21 December 2026. Every number here is untested until the balance runs in milestone 4.
+Status: agreed 21 December 2026. How the numbers measure up is in [`BALANCE.md`](BALANCE.md).
 
 | Document | What it covers |
 | --- | --- |
@@ -40,7 +40,7 @@ Agreed on 21 December 2026. The alternatives stay listed in case play testing ch
 | 7 | Is Supply capped? | **Yes, at 10** | No cap, or a lower one for shorter games |
 | 8 | Can units shield their leader? | **Yes, with the Guard keyword.** This bends your "any target" rule | No Guard: pure racing, and defensive leaders lose their identity |
 | 9 | Most units in play per side | **6**, the most that stay thumb-sized across a phone | 5 or 7 |
-| 10 | Starting life | **25** (30 until version 0.4) | 20 for faster games |
+| 10 | Starting life | **22** (30 until version 0.4, 25 until 0.7) | 20 for faster games |
 | 11 | Online play | **Live games** with a turn timer | Also turn-a-day games with notifications, as Accord has (on the later list) |
 | 12 | Can leaders from different eras fight? | **Yes**, once a second era exists | Keep eras apart |
 
@@ -49,9 +49,9 @@ Agreed on 21 December 2026. The alternatives stay listed in case play testing ch
 ### Setup
 
 - Each player brings a leader and a deck of exactly **30 cards**: at most 2 copies of a card, and 1 of an Elite card.
-- Leaders start at **25 life**, which is also the most they can have.
+- Leaders start at **22 life**, which is also the most they can have.
 - A coin flip decides who goes first. The first player draws 3 cards. The second draws 4 and also gets a **Reserve
-  Crate** (costs 0: gain 1 Supply this turn only) to make up for going second.
+  Crate** (costs 0: give a friendly unit +1/+2) to make up for going second.
 - Each player may swap any of their opening cards once.
 
 ### Your turn
@@ -118,10 +118,18 @@ These settle the cases that otherwise become bugs.
 - **Order of events:** damage is dealt, then all destroyed units leave together, then their Last Stands happen: the
   active player's first, in the order the units were deployed.
 - **Guard and Concealed together:** Guard does nothing while the unit is Concealed.
+- **Effects at the end of your turn** are not attacks, so they do not give a Concealed unit away.
 - **Bombard against Ambush:** Bombard wins, because the attacker takes no damage back.
 - **Dug In against Armor:** Dug In uses itself up on the whole hit.
 - **Gaining Blitz** does not let a unit attack twice in a turn.
 - **Cheaper cards:** nothing can take a card below 1 Supply (a card printed at 0 stays 0).
+- **"Your next unit costs less"** waits, for many turns if need be, for a unit you play from your hand. That unit uses it up
+  even if it saves nothing. Two of the same kind do not add up, but one for any unit and one for a Tank do.
+- **Making cards in hand cheaper** changes only the cards you hold at that moment, and does add up.
+- **A higher maximum Supply** gives nothing extra this turn, and never goes past 10.
+- **More Directive damage** is added to its one hit, so Armor counts once. Every unit that gives it counts.
+- **A card or Directive that could do nothing at all for your side** cannot be used: calling up a unit with no room for it, a
+  discount while the same one waits, a higher maximum at 10. Then nobody wastes Supply by accident.
 - **"This turn"** ends with the current turn. **"Until your next turn"** ends when your next turn starts.
 - **Toughness gained** adds to both current and maximum. Restoring life never goes above the maximum.
 - **Strength** never counts as less than 0, and a unit with 0 Strength cannot attack.
@@ -195,7 +203,8 @@ Churchill and Roosevelt, as heads of government, stand for their own countries.
 ### Handling the history
 
 - No swastikas, SS units or Rising Sun flags. Use the marks painted on the vehicles instead: the Balkenkreuz, the plain
-  red disc, stars and roundels.
+  red disc, stars and roundels. Finland's forces marked theirs with a swastika until 1945, so it has the blue cross of its
+  flag here.
 - No cards about atrocities, camps or attacks on civilians.
 - No living people as leaders, in any era. For modern settings use an invented leader.
 - Each leader and card has a short factual note, checked against a source before release.

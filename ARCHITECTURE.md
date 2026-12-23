@@ -117,7 +117,7 @@ or taken away when units come and go.
 
 | Part | Options needed for the first 92 cards |
 | --- | --- |
-| **Actions** | `damage`, `restore`, `destroy`, `draw`, `deploy`, `buff`, `giveKeyword`, `suppress`, `readyAgain`, `returnToHand`, `changeCost`, `gainSupply`, `raiseMaxSupply` |
+| **Actions** | `damage`, `restore`, `destroy`, `draw`, `deploy`, `buff`, `giveKeyword`, `suppress`, `readyAgain`, `returnToHand`, `discountHand`, `discountNext`, `gainSupply`, `raiseMaxSupply` |
 | **When** | played, `deploy`, `lastStand`, `endOfTurn`, always on (`aura`) |
 | **Who** | the chosen target, `all`, `random`, itself, a leader; narrowed by side and unit type |
 | **How long** | for good, this turn, until your next turn |

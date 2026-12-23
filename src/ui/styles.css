@@ -12,6 +12,10 @@
   --field: #2f5a45;
   --churchill: #2c4f74;
   --rommel: #8a6a2c;
+  --roosevelt: #525c2b;
+  --zhukov: #732c2c;
+  --yamamoto: #5b3f66;
+  --mannerheim: #465a66;
   color-scheme: dark;
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   font-size: 100%;
@@ -149,13 +153,23 @@ button small {
   gap: 0.5rem;
 }
 
+/* Room for three beside each other, so the whole menu fits a computer screen */
+@media (min-width: 640px) {
+  .menu-page {
+    max-width: 38rem;
+  }
+  .leaders {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .leaders label {
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 0.6rem;
-  padding: 0.6rem;
+  padding: 0.35rem 0.6rem;
   border: 2px solid var(--edge);
   border-radius: 4px;
   background: var(--ground-2);
@@ -214,6 +228,16 @@ button small {
 .leaders .nation {
   font-size: 0.9375rem;
   line-height: 1.1;
+}
+
+@media (max-width: 340px) {
+  .leaders label {
+    column-gap: 0.35rem;
+    padding-inline: 0.35rem;
+  }
+  .leaders .mark {
+    font-size: 1.75rem;
+  }
 }
 
 .menu-page button.news {

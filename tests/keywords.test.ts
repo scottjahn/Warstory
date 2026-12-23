@@ -1,13 +1,16 @@
 /** Every keyword, and every rule under "Fine print" in DESIGN.md. */
 import { describe, expect, it } from 'vitest';
-import { attackTargets, costOf, isSuppressed, seedRng, unitStats, viewFor, type GameState, type Seat } from '../src/engine';
-import { act, fixture, refusal, table } from './fixture';
+import { attackTargets, costOf, isSuppressed, seedRng, unitStats, viewFor, type Content, type Effect, type GameState, type OperationCard, type Seat, type UnitCard } from '../src/engine';
+import { act, actWith, fixture, refusal, table } from './fixture';
 
 const attack = (unit: string, target: string) => ({ type: 'attack', unit, target }) as const;
 const play = (target?: string, card = 'h1') => ({ type: 'play', card, target }) as const;
 const end = { type: 'endTurn' } as const;
 const damageTo = (state: GameState, id: string) => state.players.flatMap((p) => p.units).find((u) => u.id === id)?.damage ?? 'gone';
 const stats = (state: GameState, seat: Seat, i = 0) => unitStats(state.players[seat].units[i], state.players[seat].units, fixture);
+
+/** The test cards with one operation doing something else. */
+const instead = (id: string, ...effects: Effect[]): Content => ({ ...fixture, cards: { ...fixture.cards, [id]: { ...(fixture.cards[id] as OperationCard), play: { effects } } } });
 
 describe('Ambush', () => {
   it('hits first, and takes nothing back from an attacker it destroys', () => {
@@ -247,6 +250,13 @@ describe('end of turn', () => {
     expect(events.at(-1)?.type).toBe('gameOver');
   });
 
+  it('does not give a Concealed unit away', () => {
+    const hidden = { card: 'sniper', buffs: [{ strength: 0, toughness: 0, keywords: ['concealed' as const], lasts: 'forGood' as const }] };
+    const { state } = act(table({ units: [hidden] }, { units: ['grunt'] }), 0, end);
+    expect(damageTo(state, 'b1')).toBe(2);
+    expect(stats(state, 0).keywords).toEqual(['concealed']);
+  });
+
   it('still counts as that player\'s turn', () => {
     const { state, events } = act(table({ units: ['sniper'] }, { units: ['heir'] }), 0, end);
     expect(state.players[1].units).toEqual([]);
@@ -273,10 +283,10 @@ describe('returning a unit to hand', () => {
   it('makes it cheaper, but never less than 1', () => {
     const { state } = act(table({ hand: ['recall'], units: ['giant'], supply: 5 }), 0, play('a1'));
     expect(state.players[0].hand).toEqual([{ id: 'c100', card: 'giant', discount: 2 }]);
-    expect(costOf(state.players[0].hand[0], fixture)).toBe(3);
+    expect(costOf(state.players[0].hand[0], [], fixture)).toBe(3);
     expect(act(state, 0, { type: 'play', card: 'c100' }).state.players[0].supply).toBe(1);
-    expect(costOf({ id: 'x', card: 'grunt', discount: 2 }, fixture)).toBe(1);
-    expect(costOf({ id: 'x', card: 'crate', discount: 2 }, fixture)).toBe(0);
+    expect(costOf({ id: 'x', card: 'grunt', discount: 2 }, [], fixture)).toBe(1);
+    expect(costOf({ id: 'x', card: 'crate', discount: 2 }, [], fixture)).toBe(0);
   });
 
   it('discards what does not fit in the hand', () => {
@@ -328,6 +338,184 @@ describe('units made by effects', () => {
     const { state } = act(table({ hand: ['reinforce'], units: ['grunt', 'grunt'] }), 0, play());
     expect(state.players[0].units.map((u) => u.card)).toEqual(['grunt', 'grunt', 'heir']);
     expect(refusal(state, 0, attack('u1', 'leader1'))).toBe('justDeployed');
+  });
+});
+
+describe('a discount on the next unit', () => {
+  const costs = (state: GameState) => state.players[0].hand.map((c) => costOf(c, state.players[0].discounts, fixture));
+
+  it('waits through turns for a unit from the hand, and is used once', () => {
+    const { state } = act(table({ hand: ['lease', 'giant', 'giant', 'study'] }), 0, play());
+    expect(costs(state)).toEqual([3, 3, 1]);
+    const later = act(act(state, 0, end).state, 1, end).state;
+    expect(costs(later).slice(0, 3)).toEqual([3, 3, 1]);
+    const { state: used } = act(later, 0, play(undefined, 'h2'));
+    expect(used.players[0].supply).toBe(2);
+    expect(costs(used)[0]).toBe(5);
+    expect(used.players[0].discounts).toEqual([]);
+  });
+
+  it('is not used by operations, or by units that effects deploy', () => {
+    const { state } = act(table({ hand: ['lease', 'reinforce'] }), 0, play(), play(undefined, 'h2'));
+    expect(state.players[0].units).toHaveLength(2);
+    expect(state.players[0].discounts).toEqual([{ amount: 2 }]);
+  });
+
+  it('is used up by a unit too cheap to gain from it', () => {
+    const { state } = act(table({ hand: ['lease', 'grunt'] }), 0, play(), play(undefined, 'h2'));
+    expect(state.players[0]).toMatchObject({ supply: 3, discounts: [] });
+  });
+
+  it('for one type waits for that type, and adds to one for any unit', () => {
+    const { state } = act(table({ hand: ['tank-maker', 'lease', 'big-tank', 'grunt'] }), 0, play(), play(undefined, 'h2'));
+    expect(costs(state)).toEqual([2, 1]);
+    const { state: other } = act(state, 0, play(undefined, 'h4'));
+    expect(costs(other)).toEqual([4]);
+    expect(act(state, 0, play(undefined, 'h3')).state.players[0].discounts).toEqual([]);
+  });
+
+  it('of the same kind does not add up', () => {
+    const { state } = act(table({ hand: ['tank-maker', 'tank-maker'] }), 0, play(), play(undefined, 'h2'));
+    expect(state.players[0].discounts).toEqual([{ amount: 1, type: 'tank' }]);
+  });
+
+  it('gives way to a bigger one, but not to a smaller one', () => {
+    const lease = (amount: number, waiting: number) => {
+      const start = table({ hand: ['lease'], discounts: [{ amount: waiting }, { amount: 1, type: 'tank' }] });
+      return actWith(instead('lease', { do: 'discountNext', amount }, { do: 'draw', amount: 1 }), start, 0, play());
+    };
+    expect(lease(3, 2).state.players[0].discounts).toEqual([{ amount: 1, type: 'tank' }, { amount: 3 }]);
+    expect(lease(1, 2).state.players[0].discounts).toEqual([{ amount: 2 }, { amount: 1, type: 'tank' }]);
+    expect(lease(1, 2).events.some((e) => e.type === 'discountWaiting')).toBe(false);
+  });
+});
+
+describe('cheaper units in hand', () => {
+  it('are the ones there at that moment, for good, and it adds up', () => {
+    const { state } = act(table({ hand: ['factory', 'factory', 'giant', 'grunt', 'crate'], deck: ['giant', 'giant'] }), 0, play(), play(undefined, 'h2'), end);
+    const next = act(state, 1, end).state;
+    expect(next.players[0].hand.map((c) => costOf(c, [], fixture))).toEqual([3, 1, 0, 5]);
+  });
+});
+
+describe('a higher maximum Supply', () => {
+  it('gives no Supply this turn, and one more every turn after it', () => {
+    const { state } = act(table({ hand: ['bonds'], supply: 2, maxSupply: 2 }), 0, play());
+    expect(state.players[0]).toMatchObject({ supply: 1, maxSupply: 3 });
+    expect(act(act(state, 0, end).state, 1, end).state.players[0]).toMatchObject({ supply: 4, maxSupply: 4 });
+  });
+
+  it('stops at the most anyone can have', () => {
+    const { state } = actWith(instead('bonds', { do: 'raiseMaxSupply', amount: 3 }), table({ hand: ['bonds'], maxSupply: 4 }), 0, play());
+    expect(state.players[0].maxSupply).toBe(fixture.rules.maxSupply);
+  });
+});
+
+describe('Supply thrown away', () => {
+  it('is refused when a card or Directive could do nothing for your own side', () => {
+    const directive = { type: 'directive' } as const;
+    expect(refusal(table({ hand: ['bonds'] }), 0, play()), 'already at the top').toBe('pointless');
+    expect(refusal(table({ hand: ['factory', 'study'] }), 0, play()), 'no units in hand').toBe('pointless');
+    expect(refusal(table({ hand: ['reinforce'], units: ['grunt', 'grunt', 'grunt'] }), 0, play())).toBe('boardFull');
+    expect(refusal(table({ leader: 'red', units: ['grunt', 'grunt', 'grunt'] }), 0, directive)).toBe('boardFull');
+    const { state } = act(table({ leader: 'olive', hand: ['lease'] }), 0, directive);
+    expect(refusal(state, 0, play()), 'one is waiting already').toBe('pointless');
+    expect(refusal(act(act(state, 0, end).state, 1, end).state, 0, directive)).toBe('pointless');
+  });
+
+  it('is allowed when any part of it does something', () => {
+    const both = instead('bonds', { do: 'raiseMaxSupply', amount: 1 }, { do: 'draw', amount: 1 });
+    expect(actWith(both, table({ hand: ['bonds'] }), 0, play()).state.players[0].hand).toHaveLength(1);
+    // A discount for Tanks is not the one this would give.
+    expect(act(table({ hand: ['lease'], discounts: [{ amount: 2, type: 'tank' }] }), 0, play()).state.players[0].discounts).toHaveLength(2);
+  });
+
+  it('is allowed for a unit, which still arrives', () => {
+    const { state } = act(table({ hand: ['tank-maker'], discounts: [{ amount: 1, type: 'tank' }] }), 0, play());
+    expect(state.players[0].units).toHaveLength(1);
+  });
+});
+
+describe('until your next turn', () => {
+  it('lasts through the enemy\'s turn and ends as yours begins', () => {
+    const { state } = act(table({ hand: ['chill'] }, { units: ['raider'] }), 0, play('b1'));
+    expect(stats(state, 1).strength).toBe(1);
+    const theirs = act(state, 0, end).state;
+    expect(act(theirs, 1, attack('b1', 'leader0')).state.players[0].life).toBe(19);
+    expect(stats(act(theirs, 1, end).state, 1).strength).toBe(3);
+  });
+
+  it('can take the last Strength, and then the unit cannot attack or hurt anyone', () => {
+    const { state } = act(table({ hand: ['chill'], units: ['grunt'] }, { units: ['grunt'] }), 0, play('b1'), attack('a1', 'b1'));
+    expect([damageTo(state, 'a1'), stats(state, 1).strength]).toEqual([0, 0]);
+    expect(refusal(act(state, 0, end).state, 1, attack('b1', 'leader0'))).toBe('noStrength');
+  });
+
+  it('destroys a damaged unit that loses its extra Toughness', () => {
+    const { state } = act(table({ hand: ['shelter'], units: [{ card: 'heir', damage: 0 }] }), 0, play('a1'));
+    const hurt = structuredClone(state);
+    hurt.players[0].units[0].damage = 2;
+    const { state: after, events } = act(act(hurt, 0, end).state, 1, end);
+    // Its Last Stand draws a card before the turn's own.
+    expect([after.players[0].units, after.players[0].hand.length]).toEqual([[], 2]);
+    expect(events.map((e) => e.type).filter((type) => type === 'unitDestroyed' || type === 'cardDrawn')).toEqual(['unitDestroyed', 'cardDrawn', 'cardDrawn']);
+  });
+
+  it('ends at the next turn of the player it came from, even when it came in the enemy\'s turn', () => {
+    const avenger: UnitCard = { ...(fixture.cards.heir as UnitCard), lastStand: { effects: [{ do: 'buff', strength: -1, to: { all: 'enemyUnit' }, lasts: 'untilYourNextTurn' }] } };
+    const content = { ...fixture, cards: { ...fixture.cards, heir: avenger } };
+    const start = { ...table({ units: [{ card: 'heir', damage: 1 }] }, { units: ['giant'] }, content), active: 1 as Seat };
+    const { state } = actWith(content, start, 1, attack('b1', 'a1'));
+    const strength = (s: GameState) => unitStats(s.players[1].units[0], s.players[1].units, content).strength;
+    expect(strength(state)).toBe(5);
+    expect(strength(actWith(content, state, 1, end).state)).toBe(6);
+  });
+});
+
+describe('a Directive that deals damage', () => {
+  const snipe = (target: string) => ({ type: 'directive', target }) as const;
+
+  it('can be aimed at the enemy leader, whatever has Guard, and at no friend', () => {
+    const state = table({ leader: 'white', units: ['grunt'] }, { units: ['wall', 'ghost'] });
+    expect(act(state, 0, snipe('leader1')).state.players[1].life).toBe(19);
+    expect(refusal(state, 0, snipe('leader0'))).toBe('badTarget');
+    expect(refusal(state, 0, snipe('a1'))).toBe('badTarget');
+    expect(refusal(state, 0, snipe('b2'))).toBe('concealed');
+  });
+
+  it('deals more in the same hit for each unit that adds to it', () => {
+    const state = table({ leader: 'white', units: ['spotter', 'spotter'] }, { units: ['plated', 'digger', 'spotter'] });
+    expect(damageTo(act(state, 0, snipe('b1')).state, 'b1'), 'Armor takes 1 off all three').toBe(2);
+    expect(damageTo(act(state, 0, snipe('b2')).state, 'b2')).toBe(0);
+    expect(act(state, 0, snipe('leader1')).state.players[1].life).toBe(17);
+  });
+
+  it('adds what the unit says, not 1 for each', () => {
+    const spotter = { ...(fixture.cards.spotter as UnitCard), aura: { to: 'directive', damage: 2 } as const };
+    const content = { ...fixture, cards: { ...fixture.cards, spotter } };
+    expect(actWith(content, table({ leader: 'white', units: ['spotter'] }), 0, snipe('leader1')).state.players[1].life).toBe(17);
+  });
+
+  it('leaves cards as they are', () => {
+    const state = table({ leader: 'white', hand: ['torpedo'], units: ['spotter'] });
+    expect(act(state, 0, play('leader1')).state.players[1].life).toBe(17);
+  });
+});
+
+describe('damage that depends on what it hits', () => {
+  it('is one hit of the right size', () => {
+    const state = table({ hand: ['flame'] }, { units: ['giant', 'big-tank', { card: 'plated' }] });
+    expect(damageTo(act(state, 0, play('b1')).state, 'b1')).toBe(2);
+    expect(damageTo(act(state, 0, play('b2')).state, 'b2')).toBe(4);
+    expect(damageTo(act(state, 0, play('b3')).state, 'b3')).toBe(1);
+  });
+});
+
+describe('damage to a unit and its leader', () => {
+  it('reaches the leader even when the unit is Dug In, and can win', () => {
+    const { state } = act(table({ hand: ['raid'] }, { units: ['digger'], life: 3 }), 0, play('b1'));
+    expect(damageTo(state, 'b1')).toBe(0);
+    expect(state.result).toEqual({ winner: 0, reason: 'life' });
   });
 });
 

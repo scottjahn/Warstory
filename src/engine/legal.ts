@@ -2,7 +2,7 @@
  * What a player may do. Everything here works from a PlayerView, so whether a command is legal can never depend on
  * something that player cannot see.
  */
-import type { Ability, Command, Content, HandCard, PlayerView, RuleCode, RuleError, TargetGroup, TargetId, Unit } from './types';
+import type { Ability, Command, Content, Effect, HandCard, PlayerView, RuleCode, RuleError, TargetGroup, TargetId, Unit } from './types';
 import { costOf, hasKeyword, isOfType, leaderTarget, otherSeat, unitCard, unitStats } from './units';
 
 const refuse = (code: RuleCode, message: string): RuleError => ({ code, message });
@@ -20,6 +20,8 @@ export function everythingIn(group: TargetGroup, view: PlayerView): TargetId[] {
       return enemy;
     case 'friendlyUnitOrLeader':
       return [...own, leaderTarget(view.seat)];
+    case 'enemyUnitOrLeader':
+      return [...enemy, leaderTarget(otherSeat(view.seat))];
   }
 }
 
@@ -32,7 +34,7 @@ export function choicesFor(ability: Ability, view: PlayerView, content: Content)
   const { type, hasAttacked } = ability.only ?? {};
   const units = [...view.you.units, ...seenEnemies(view, content)];
   return everythingIn(ability.target, view).filter((id) => {
-    if (id === leaderTarget(view.seat)) return true;
+    if (id === leaderTarget(view.seat) || id === leaderTarget(otherSeat(view.seat))) return true;
     const unit = units.find((u) => u.id === id);
     return unit !== undefined && (!type || isOfType(unitCard(unit, content), type)) && (!hasAttacked || unit.attackedOn === view.turn);
   });
@@ -56,17 +58,50 @@ export function attackBar(unit: Unit, view: PlayerView, content: Content): RuleE
   return null;
 }
 
+/** Why an effect would be Supply thrown away, or null. Only for effects on the player's own side, which never surprise. */
+function waste(effect: Effect, { you }: PlayerView, { rules, cards }: Content): RuleError | null {
+  switch (effect.do) {
+    case 'deploy':
+      return you.units.length >= rules.boardLimit ? refuse('boardFull', `You already have ${rules.boardLimit} units in play.`) : null;
+    case 'raiseMaxSupply':
+      return you.maxSupply >= rules.maxSupply ? refuse('pointless', `Your maximum Supply is already ${rules.maxSupply}.`) : null;
+    case 'discountHand':
+      return you.hand.some((c) => cards[c.card]?.kind === 'unit') ? null : refuse('pointless', 'You have no units in your hand.');
+    case 'discountNext':
+      return you.discounts.some((d) => d.type === effect.type && d.amount >= effect.amount) ? refuse('pointless', `Your next unit already costs ${effect.amount} less.`) : null;
+    default:
+      return null;
+  }
+}
+
+/** Why a card or Directive would do nothing at all, or null if any part of it might do something. */
+function wasteBar(ability: Ability, view: PlayerView, content: Content): RuleError | null {
+  const reasons = ability.effects.map((effect) => waste(effect, view, content));
+  return reasons.every((r) => r !== null) ? (reasons[0] ?? null) : null;
+}
+
 /** Why a card in hand cannot be paid for or has nothing to act on, or null. */
 function useBar(held: HandCard, view: PlayerView, content: Content): RuleError | null {
   const card = content.cards[held.card];
-  const cost = costOf(held, content);
+  const cost = costOf(held, view.you.discounts, content);
   if (cost > view.you.supply) return refuse('notEnoughSupply', `This costs ${cost} Supply and you have ${view.you.supply}.`);
   if (card.kind === 'unit') {
     if (view.you.units.length >= content.rules.boardLimit) return refuse('boardFull', `You already have ${content.rules.boardLimit} units in play.`);
   } else if (card.play.target && choicesFor(card.play, view, content).length === 0) {
     return refuse('needsTarget', 'There is nothing to use this on.');
+  } else {
+    return wasteBar(card.play, view, content);
   }
   return null;
+}
+
+/** Why the player cannot use their Directive now, or null. */
+function directiveBar(view: PlayerView, content: Content): RuleError | null {
+  const { cost, ability } = content.leaders[view.you.leader].directive;
+  if (view.you.directiveUsed) return refuse('directiveUsed', 'You have already used your Directive this turn.');
+  if (cost > view.you.supply) return refuse('notEnoughSupply', `Your Directive costs ${cost} Supply and you have ${view.you.supply}.`);
+  if (ability.target && choicesFor(ability, view, content).length === 0) return refuse('needsTarget', 'There is nothing to use this on.');
+  return wasteBar(ability, view, content);
 }
 
 function checkTarget(ability: Ability | undefined, target: TargetId | undefined, optional: boolean, view: PlayerView, content: Content): RuleError | null {
@@ -117,11 +152,8 @@ export function validate(view: PlayerView, command: Command, content: Content): 
       return enemy || command.target === leaderTarget(otherSeat(view.seat)) ? refuse('guarded', 'A unit with Guard must be attacked first.') : refuse('badTarget', 'That cannot be attacked.');
     }
     case 'directive': {
-      const { cost, ability } = content.leaders[view.you.leader].directive;
-      if (view.you.directiveUsed) return refuse('directiveUsed', 'You have already used your Directive this turn.');
-      if (cost > view.you.supply) return refuse('notEnoughSupply', `Your Directive costs ${cost} Supply and you have ${view.you.supply}.`);
-      if (ability.target && choicesFor(ability, view, content).length === 0) return refuse('needsTarget', 'There is nothing to use this on.');
-      return checkTarget(ability, command.target, false, view, content);
+      const { ability } = content.leaders[view.you.leader].directive;
+      return directiveBar(view, content) ?? checkTarget(ability, command.target, false, view, content);
     }
     case 'endTurn':
       return null;
@@ -157,8 +189,8 @@ export function legalCommands(view: PlayerView, content: Content): Command[] {
     for (const target of targets) commands.push({ type: 'attack', unit: unit.id, target });
   }
 
-  const { cost, ability } = content.leaders[view.you.leader].directive;
-  if (!view.you.directiveUsed && cost <= view.you.supply) {
+  const { ability } = content.leaders[view.you.leader].directive;
+  if (!directiveBar(view, content)) {
     if (!ability.target) commands.push({ type: 'directive' });
     else for (const target of choicesFor(ability, view, content)) commands.push({ type: 'directive', target });
   }

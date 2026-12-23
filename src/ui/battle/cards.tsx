@@ -5,7 +5,10 @@ import { isOfType, isSuppressed, unitCard, unitStats, type Card, type GameEvent,
 import { ICONS, KEYWORD_ICONS, TYPE_ICONS } from '../icons';
 
 /** Where the long words in card names may break on a narrow card. Browsers do not hyphenate capitalised words. */
-const BREAKS = ['Ma-chine', 'Motor-cycle', 'Engi-neers', 'Quar-ter-master', 'Artil-lery', 'Requi-sition', 'Infan-try', 'De-stroyer', 'Vet-eran', 'Panzer-grena-diers', 'Entren-ched', 'Battle-ship', 'Com-mandos', 'Relent-less', 'Ad-vance', 'Re-serve', 'Arm-ored', 'Gar-dens', 'War-spite', 'Bletch-ley', 'Lan-caster', 'Squad-ron', 'Oper-ation', 'Sharp-shooter', 'Tor-pedo', 'Straf-ing', 'Bat-tery', 'Cap-tured', 'Bar-rage'];
+const BREAKS = [
+  'Ma-chine', 'Motor-cycle', 'Engi-neers', 'Quar-ter-master', 'Artil-lery', 'Requi-sition', 'Infan-try', 'De-stroyer', 'Vet-eran', 'Panzer-grena-diers', 'Entren-ched', 'Battle-ship', 'Com-mandos', 'Relent-less', 'Ad-vance', 'Re-serve', 'Arm-ored', 'Gar-dens', 'War-spite', 'Bletch-ley', 'Lan-caster', 'Squad-ron', 'Oper-ation', 'Sharp-shooter', 'Tor-pedo', 'Straf-ing', 'Bat-tery', 'Cap-tured', 'Bar-rage',
+  'Pro-duc-tion', 'Lib-erty', 'Sher-man', 'Mus-tang', 'Air-borne', 'Ma-rines', 'Fly-ing', 'For-tress', 'Over-lord', 'Enter-prise', 'Con-script', 'Par-tisans', 'Wit-ches', 'Sibe-rian', 'Katyu-sha', 'Bagra-tion',
+  'Pav-lov', 'Bom-ber', 'Sub-marine', 'Yuki-kaze', 'Yama-to', 'Deci-sive', 'Car-rier', 'Pa-trol', 'Molo-tov', 'Cock-tail', 'Man-ner-heim', 'Ran-gers', 'Tac-tics', 'Brew-ster'];
 
 /** A card's name on a small card. A word moves to the next line whole, and only breaks when it is wider than the card. */
 const BreakableName = ({ name }: { name: string }) => (
@@ -73,15 +76,17 @@ interface HandCardProps {
   playable: boolean;
   selected: boolean;
   isNew: boolean;
+  /** It has just become cheaper. */
+  changed: boolean;
   onTap: () => void;
 }
 
-export function HandCard({ id, card, cost, playable, selected, isNew, onTap }: HandCardProps) {
+export function HandCard({ id, card, cost, playable, selected, isNew, changed, onTap }: HandCardProps) {
   const stats = card.kind === 'unit' ? `, ${typeName(card)}, ${card.strength} Strength, ${card.toughness} Toughness` : '';
   return (
     <button
       type="button"
-      className={['hand-card', playable && 'usable', selected && 'selected', isNew && 'new'].filter(Boolean).join(' ')}
+      className={['hand-card', playable && 'usable', selected && 'selected', isNew && 'new', changed && 'buffed'].filter(Boolean).join(' ')}
       aria-label={`${card.name}, costs ${cost}${stats}${playable ? ', can be played' : ''}`}
       aria-pressed={selected}
       data-source={`card:${id}`}
@@ -112,7 +117,7 @@ export function Hits({ id, events, frame }: { id: TargetId; events: GameEvent[];
 }
 
 /** What would happen to a target, and to the attacker in return, shown before the player commits. */
-export function Forecast({ outcome, target, attacker }: { outcome: Outcome; target: TargetId; attacker: string | null }) {
+export function Forecast({ outcome, target, attacker, strength }: { outcome: Outcome; target: TargetId; attacker: string | null; strength?: number }) {
   const there = outcome.changes[target];
   const back = attacker ? outcome.changes[attacker] : undefined;
   return (
@@ -125,6 +130,7 @@ export function Forecast({ outcome, target, attacker }: { outcome: Outcome; targ
           {there.suppressed && !there.destroyed && ICONS.suppressed}
         </span>
       )}
+      {there && there.weakened > 0 && strength !== undefined && <span className="weaker">{`${strength}→${strength - there.weakened}`}</span>}
       {there && there.restored > 0 && <span className="gained">{`+${there.restored}`}</span>}
       {back && (
         <span className="returned">
@@ -143,6 +149,7 @@ function forecastText(outcome: Outcome, target: TargetId, attacker: string | nul
     there?.damage ? `takes ${there.damage}${there.destroyed ? ' and is destroyed' : ''}` : there?.destroyed ? 'is destroyed' : '',
     there?.blocked && !there.damage ? 'is Dug In and takes nothing' : '',
     there?.suppressed && !there.destroyed ? 'is Suppressed' : '',
+    there?.weakened ? `loses ${there.weakened} Strength` : '',
     there?.restored ? `is restored by ${there.restored}` : '',
     back ? `your unit takes ${back.damage}${back.destroyed ? ' and is destroyed' : ''}` : '',
     outcome.wins ? 'wins the game' : '',
@@ -184,6 +191,7 @@ export function UnitTile({ unit, row, turn, mine, usable, selected, aimed, outco
     if (e.type === 'unitDestroyed' && e.unit === unit.id) return ['falling'];
     if (e.type === 'unitDeployed' && e.unit === unit.id) return ['arriving'];
     if (e.type === 'returned' && e.unit === unit.id) return ['leaving'];
+    if (e.type === 'buffed' && e.unit === unit.id && e.strength < 0) return ['shaken'];
     if ((e.type === 'buffed' || e.type === 'readied' || e.type === 'ambushed') && e.unit === unit.id) return ['buffed'];
     if ((e.type === 'damaged' && e.target === unit.id) || ((e.type === 'suppressed' || e.type === 'keywordLost') && e.unit === unit.id)) return ['shaken'];
     return [];
@@ -217,9 +225,9 @@ export function UnitTile({ unit, row, turn, mine, usable, selected, aimed, outco
       {suppressed && <span className="pinned">{ICONS.suppressed}</span>}
       <Art card={card} />
       <BreakableName name={card.name} />
-      <span className={`strength${strength > card.strength ? ' raised' : ''}`}>{strength}</span>
+      <span className={`strength${strength > card.strength ? ' raised' : strength < card.strength ? ' lowered' : ''}`}>{strength}</span>
       <span className={`toughness${toughness < maxToughness ? ' hurt' : maxToughness > card.toughness ? ' raised' : ''}`}>{toughness}</span>
-      {outcome && <Forecast outcome={outcome} target={unit.id} attacker={attacker} />}
+      {outcome && <Forecast outcome={outcome} target={unit.id} attacker={attacker} strength={strength} />}
       <Hits id={unit.id} events={events} frame={frame} />
     </button>
   );

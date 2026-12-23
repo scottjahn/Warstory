@@ -17,6 +17,17 @@ describe('the balance report', () => {
     expect(report).not.toContain('Rommel against Rommel');
   });
 
+  it('lets a pairing lean one way when there are more than two leaders, but not a leader', () => {
+    const report = balanceReport([...many(1160, { winner: 0 }), ...many(840, { winner: 1 }), ...many(2000, { leaders: ['churchill', 'zhukov'], winner: 0 })], content);
+    expect(line(report, 'Churchill against Rommel')).toBe('| Churchill against Rommel | 58.0% ± 2.2 | 40% to 60% | on target, but too close to be sure |');
+    expect(line(report, 'Churchill overall')).toContain('| 79.0% ± 1.3 | 45% to 55% | off target |');
+  });
+
+  it('shows what going first is worth when both have the same leader', () => {
+    const report = balanceReport([...many(300, { leaders: ['rommel', 'rommel'], first: 1, winner: 1 }), ...many(100, { leaders: ['rommel', 'rommel'], first: 1, winner: 0 })], content);
+    expect(line(report, 'Going first, both Rommel')).toContain('| 75.0% ± 4.2 |');
+  });
+
   it('judges going first, length and Attrition', () => {
     const report = balanceReport([...many(600, { first: 1, winner: 1, turns: 15 }), ...many(570, { first: 1, winner: 0, turns: 30 }), ...many(30, { first: 0, winner: 1, turns: 40, attrition: true })], content);
     expect(line(report, 'Going first')).toBe('| Going first | 50.0% ± 2.8 | 47% to 53% | on target |');

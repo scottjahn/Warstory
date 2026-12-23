@@ -4,6 +4,7 @@
  *   npm run balance -- --players hard,normal                 one level against another, taking turns with each leader
  *   npm run balance -- --set rules.startingLife=25           try a change without editing any file
  *   npm run balance -- --leaders churchill,rommel --out balance.md
+ *   npm run balance -- --mirrors                             every leader against the same leader
  */
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -19,12 +20,13 @@ interface Setup {
   content: Content;
   players: string[];
   leaders: string[];
+  mirrors: boolean;
 }
 
 /** One game. Over four seeds in a row each player gets each side of a pairing, and the coin decides who goes first. */
-function playGame(seed: number, { content, players, leaders }: Setup): GameRecord {
-  // Two of the same leader say nothing about which is stronger, so they only meet when one leader is all there is.
-  const pairings = leaders.length === 1 ? [[leaders[0], leaders[0]]] : leaders.flatMap((a, i) => leaders.slice(i + 1).map((b) => [a, b]));
+function playGame(seed: number, { content, players, leaders, mirrors }: Setup): GameRecord {
+  // Two of the same leader say nothing about which is stronger, only about going first, so they are played apart.
+  const pairings = mirrors || leaders.length === 1 ? leaders.map((a) => [a, a]) : leaders.flatMap((a, i) => leaders.slice(i + 1).map((b) => [a, b]));
   const pairing = pairings[Math.floor(seed / 4) % pairings.length];
   const sides = (seed & 1 ? [pairing[1], pairing[0]] : pairing) as [string, string];
   const names = [players[0], players[1] ?? players[0]];
@@ -62,13 +64,14 @@ async function main(): Promise<void> {
       jobs: { type: 'string', default: String(usualJobs()) },
       players: { type: 'string', default: 'normal' },
       leaders: { type: 'string', default: Object.keys(real.leaders).join() },
+      mirrors: { type: 'boolean', default: false },
       set: { type: 'string', multiple: true, default: [] },
       out: { type: 'string' },
       share: { type: 'boolean', default: false },
     },
   });
   const [games, from, jobs] = [wholeNumber('games', values.games), wholeNumber('from', values.from), wholeNumber('jobs', values.jobs)];
-  const setup: Setup = { content: values.set.reduce(withChange, real), players: values.players.split(','), leaders: values.leaders.split(',') };
+  const setup: Setup = { content: values.set.reduce(withChange, real), players: values.players.split(','), leaders: values.leaders.split(','), mirrors: values.mirrors };
   setup.players.forEach(playerNamed);
   for (const id of setup.leaders) if (!starterDecks[id]) throw new Error(`There is no leader "${id}".`);
   if (values.share) {
@@ -76,7 +79,7 @@ async function main(): Promise<void> {
     return;
   }
   const started = Date.now();
-  const pass = ['--players', values.players, '--leaders', values.leaders, ...values.set.flatMap((s) => ['--set', s])];
+  const pass = ['--players', values.players, '--leaders', values.leaders, ...(values.mirrors ? ['--mirrors'] : []), ...values.set.flatMap((s) => ['--set', s])];
   const records = (await inShares<GameRecord[]>(from, games, jobs, pass)).flat();
   const report = balanceReport(records, setup.content, values.set);
   console.log(`${report}\n${((Date.now() - started) / 1000).toFixed(0)} seconds.`);

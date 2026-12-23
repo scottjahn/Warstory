@@ -2,7 +2,7 @@ import type { GameState, PlayerState, Unit } from './types';
 
 const copyUnit = (unit: Unit): Unit => ({ ...unit, buffs: unit.buffs.map((b) => ({ ...b, keywords: [...b.keywords] })), lost: [...unit.lost] });
 
-const copyPlayer = (player: PlayerState): PlayerState => ({ ...player, deck: [...player.deck], hand: player.hand.map((c) => ({ ...c })), units: player.units.map(copyUnit) });
+const copyPlayer = (player: PlayerState): PlayerState => ({ ...player, discounts: player.discounts.map((d) => ({ ...d })), deck: [...player.deck], hand: player.hand.map((c) => ({ ...c })), units: player.units.map(copyUnit) });
 
 /**
  * A copy that can be changed without touching the original. Written out because computer players copy the game thousands

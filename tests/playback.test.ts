@@ -20,6 +20,36 @@ describe('playback', () => {
     watch(state, { type: 'play', card: 'h1', target: 'a1' });
   });
 
+  it('follows discounts as they come, wait and are used, and Supply for good', () => {
+    const hand = ['bonds', 'factory', 'tank-maker', 'lease', 'big-tank'];
+    let state = table({ hand, supply: 5, maxSupply: 4 });
+    for (const card of ['h1', 'h2', 'h3', 'h4', 'h5']) ({ state } = watch(state, { type: 'play', card }));
+    expect(state.players[0]).toMatchObject({ supply: 0, maxSupply: 5, discounts: [] });
+  });
+
+  it('puts a bigger discount in the place of a smaller one of the same kind', () => {
+    const view = viewFor(table({ discounts: [{ amount: 2 }, { amount: 1, type: 'tank' }] }), 0);
+    const after = applyEvent(view, { type: 'discountWaiting', seat: 0, discount: { amount: 3 } });
+    expect(after.you.discounts).toEqual([{ amount: 1, type: 'tank' }, { amount: 3 }]);
+  });
+
+  it('follows Strength lost until the next turn, for both players', () => {
+    for (const seat of [0, 1] as const) {
+      let state = table({ hand: ['chill'] }, { units: ['grunt'] });
+      for (const [mover, command] of [[0, { type: 'play', card: 'h1', target: 'b1' }], [0, { type: 'endTurn' }], [1, { type: 'endTurn' }]] as [0 | 1, Command][]) {
+        const { state: next, events } = act(state, mover, command);
+        expect(eventsFor(events, seat).reduce(applyEvent, viewFor(state, seat))).toEqual(viewFor(next, seat));
+        state = next;
+      }
+      expect(state.players[1].units[0].buffs).toEqual([]);
+    }
+  });
+
+  it('never tells the other player how many units became cheaper', () => {
+    const { events } = act(table({ hand: ['factory', 'grunt', 'giant'] }), 0, { type: 'play', card: 'h1' });
+    expect(eventsFor(events, 1).at(-1)).toEqual({ type: 'handDiscounted', seat: 0, cards: null, amount: 1 });
+  });
+
   it('keeps a returned unit on the board while it is shown leaving', () => {
     const { frames } = watch(table({ hand: ['recall'], units: ['grunt'] }), { type: 'play', card: 'h1', target: 'a1' });
     const leaving = frames.find((f) => f.events[0].type === 'returned')!;

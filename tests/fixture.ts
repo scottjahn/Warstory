@@ -1,5 +1,5 @@
 /** A small fixed set of cards and rules, so changing the real cards never breaks the rule tests. */
-import { apply, createGame, type Card, type Command, type Content, type GameState, type Keyword, type OperationCard, type RuleCode, type Seat, type Step, type Unit, type UnitCard } from '../src/engine';
+import { apply, createGame, type Card, type Command, type Content, type Discount, type GameState, type Keyword, type OperationCard, type RuleCode, type Seat, type Step, type Unit, type UnitCard } from '../src/engine';
 
 const unit = (id: string, stats: string, extra: Partial<UnitCard> = {}): UnitCard => {
   const [strength, toughness] = stats.split('/').map(Number);
@@ -48,7 +48,7 @@ const cards: Card[] = [
   unit('avenger', '1/1', { lastStand: { effects: [{ do: 'damage', amount: 1, to: { random: 'enemyUnit', count: 1 } }] } }),
   unit('nurse', '0/4', { endOfTurn: { effects: [{ do: 'restore', amount: 1, to: { all: 'friendlyUnit' } }] } }),
   unit('sniper', '1/2', { endOfTurn: { effects: [{ do: 'damage', amount: 2, to: { random: 'enemyUnit', count: 1 } }] } }),
-  unit('phoenix', '1/6', { endOfTurn: { effects: [{ do: 'restore', amount: 99, to: 'self' }] } }),
+  unit('phoenix', '1/6', { endOfTurn: { effects: [{ do: 'restore', amount: 'full', to: 'self' }] } }),
   unit('burner', '1/1', { endOfTurn: { effects: [{ do: 'damage', amount: 1, to: 'yourLeader' }] } }),
   operation('retreat', { effects: [{ do: 'returnToHand', to: { all: 'friendlyUnit' }, discount: 0 }] }),
   operation('refuel', { effects: [{ do: 'draw', amount: 1, if: { have: 'tank' } }] }),
@@ -61,6 +61,18 @@ const cards: Card[] = [
   operation('pierce', { target: 'enemyUnit', only: { type: 'tank' }, effects: [{ do: 'damage', amount: 3, to: 'target' }] }),
   operation('reinforce', { effects: [{ do: 'deploy', card: 'heir', amount: 2 }] }),
   operation('exploit', { effects: [{ do: 'draw', amount: 1, if: 'enemyLostUnit' }] }),
+  operation('bonds', { effects: [{ do: 'raiseMaxSupply', amount: 1 }] }),
+  operation('factory', { effects: [{ do: 'discountHand', amount: 1 }] }),
+  operation('lease', { effects: [{ do: 'discountNext', amount: 2 }] }),
+  unit('tank-maker', '1/1', { deploy: { effects: [{ do: 'discountNext', amount: 1, type: 'tank' }] } }),
+  unit('big-tank', '5/5', { type: 'tank', cost: 5 }),
+  operation('torpedo', { target: 'enemyUnitOrLeader', effects: [{ do: 'damage', amount: 3, to: 'target' }] }),
+  operation('raid', { target: 'enemyUnit', effects: [{ do: 'damage', amount: 3, to: 'target' }, { do: 'damage', amount: 3, to: 'enemyLeader' }] }),
+  operation('flame', { target: 'unit', effects: [{ do: 'damage', amount: 2, to: 'target', instead: { type: 'tank', amount: 4 } }] }),
+  operation('chill', { target: 'enemyUnit', effects: [{ do: 'buff', strength: -2, to: 'target', lasts: 'untilYourNextTurn' }] }),
+  operation('shelter', { target: 'friendlyUnit', effects: [{ do: 'buff', toughness: 2, to: 'target', lasts: 'untilYourNextTurn' }] }),
+  operation('charge', { effects: [{ do: 'buff', strength: 3, to: { all: 'friendlyUnit' }, lasts: 'thisTurn' }] }),
+  unit('spotter', '1/3', { aura: { to: 'directive', damage: 1 } }),
   operation('hide', { target: 'friendlyUnit', effects: [{ do: 'giveKeyword', keyword: 'concealed', to: 'target', lasts: 'forGood' }] }),
 ];
 
@@ -76,12 +88,16 @@ export const fixture: Content = {
       side: 'axis',
       directive: { name: 'Push', cost: 1, text: '', ability: { target: 'friendlyUnit', effects: [{ do: 'giveKeyword', keyword: 'blitz', to: 'target', lasts: 'thisTurn' }] } },
     },
+    white: { id: 'white', name: 'Admiral White', nation: 'East', side: 'axis', directive: { name: 'Snipe', cost: 2, text: '', ability: { target: 'enemyUnitOrLeader', effects: [{ do: 'damage', amount: 1, to: 'target' }] } } },
+    olive: { id: 'olive', name: 'Governor Olive', nation: 'West', side: 'allies', directive: { name: 'Order', cost: 2, text: '', ability: { effects: [{ do: 'discountNext', amount: 2 }] } } },
+    red: { id: 'red', name: 'General Red', nation: 'Far North', side: 'allies', directive: { name: 'Enlist', cost: 2, text: '', ability: { effects: [{ do: 'deploy', card: 'grunt', amount: 1 }] } } },
   },
 };
 
 export const gruntDeck: string[] = Array<string>(12).fill('grunt');
 
 export interface Side {
+  leader?: string;
   /** Cards in hand; the first gets the id `h1`. */
   hand?: string[];
   /** Units in play since earlier turns. Seat 0's get ids a1, a2...; seat 1's get b1, b2... */
@@ -90,6 +106,7 @@ export interface Side {
   life?: number;
   supply?: number;
   maxSupply?: number;
+  discounts?: Discount[];
 }
 
 /** A game in the middle of play on turn 9, with seat 0 to move. */
@@ -97,11 +114,12 @@ export function table(mine: Side = {}, theirs: Side = {}, content: Content = fix
   const [one, two] = Object.keys(content.leaders);
   const filler = Object.values(content.cards).find((c) => c.pool === 'common')!.id;
   const side = (leader: string, s: Side, prefix: string) => ({
-    leader,
+    leader: s.leader ?? leader,
     life: s.life ?? content.rules.startingLife,
     supply: s.supply ?? content.rules.maxSupply,
     maxSupply: s.maxSupply ?? content.rules.maxSupply,
     directiveUsed: false,
+    discounts: s.discounts ?? [],
     attrition: 0,
     lostUnitOn: 0,
     swapped: true,

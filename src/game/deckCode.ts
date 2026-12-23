@@ -11,7 +11,7 @@ const VERSION = 1;
 /** No I, L, O or U, which are easily taken for other letters and digits. Reading forgives the first three. */
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-/** Two bytes that change when any part of the code does. */
+/** Two bytes that change when any part of the code does. About one wrong letter in 50,000 still gets past them. */
 function check(bytes: number[]): number[] {
   let sum = 0x811c9dc5;
   for (const byte of bytes) sum = Math.imul(sum ^ byte, 0x01000193) >>> 0;

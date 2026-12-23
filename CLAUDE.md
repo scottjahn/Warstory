@@ -24,6 +24,8 @@ next. Scott's notes from testing go in `TODO.md`.
   tablet that updates itself. The same goes for saved decks.
 - **A new card or leader goes at the end of `src/content/codeNumbers.json`.** Never move or remove one there: deck codes that
   people have sent each other depend on the places in that list.
+- **A new leader** also needs a biography with sources, a starter deck, a mark in `icons.tsx`, a colour in `styles.css` and
+  `battle.css`, and `npm run learn`. `tests/decks.test.ts` checks that none is missing.
 - **Rule tests use `tests/fixture.ts`,** so balance changes to real cards never break them.
 - **`src/runner/check.ts` works out the rules for itself** instead of asking the engine. Extend it with each new rule.
 - **Following a step's events from the old view must give the new view.** `applyEvent` in `src/game/playback.ts` does
@@ -48,7 +50,8 @@ next. Scott's notes from testing go in `TODO.md`.
 - `npm run headless -- --replay TODO.md`: plays a game again from "Copy this game" text pasted into any file. Only works on
   the version it was played on
 - `npm run balance -- --games 2000`: computer against computer, as a report against the targets in `DESIGN.md` section 8.
-  `--set rules.startingLife=25` tries a change without editing a file; `--players hard,normal` compares two levels
+  `--set rules.startingLife=25` tries a change without editing a file; `--players hard,normal` compares two levels;
+  `--mirrors` plays every leader against the same leader, to see what going first is worth
 - `npm run learn`: works out `src/ai/weights.json` again from self-played games. Run it, twice over, after cards or rules
   change much
 - `npm run server` beside `npm run dev`: online play while developing. `npm run build && npm run build:server && npm run serve`

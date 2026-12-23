@@ -18,5 +18,45 @@
       "He took Tobruk in June 1942, but was stopped at El Alamein that summer and beaten there in the autumn. In 1944 he prepared the defence of Normandy. He was accused of being part of the plot to kill Hitler, which historians still dispute. He was made to choose between a trial and suicide, and died on 14 October 1944.",
       "Many books and films made him the “good German” of the war. That picture was largely built afterwards. He was one of Hitler’s favourite generals, and a loyal supporter of him for years."
     ]
+  },
+  "roosevelt": {
+    "years": "1882–1945",
+    "role": "President of the United States, 1933 to 1945",
+    "style": "Out-produce: extra Supply, cheaper units and big finishers.",
+    "text": [
+      "Roosevelt became President on 4 March 1933, in the middle of the Great Depression, and is the only one ever elected four times. An illness in 1921, diagnosed as polio, had paralysed him from the waist down. He took care never to be seen in his wheelchair in public.",
+      "In March 1941, while the United States was still neutral, he signed the Lend-Lease Act. It sent supplies worth 50 billion dollars to Britain, the Soviet Union, China and others. After the attack on Pearl Harbor he led his country through the war. He died on 12 April 1945, weeks before Germany surrendered.",
+      "In February 1942 he signed the order that sent about 120,000 people of Japanese descent to camps. Two thirds of them were American citizens. The United States apologised in 1988. He is also criticised for doing too little for Jewish refugees."
+    ]
+  },
+  "zhukov": {
+    "years": "1896–1974",
+    "role": "Soviet general, second only to Stalin in command from August 1942",
+    "style": "Mass: many small units, then one great offensive.",
+    "text": [
+      "Zhukov was born into a poor peasant family. In the summer of 1939 he beat the Japanese at Khalkhin Gol, on the Mongolian border. In October 1941 he took command of the front that defended Moscow.",
+      "Together with Aleksandr Vasilevsky he planned the counter-offensive at Stalingrad. In 1945 his troops took part in the Battle of Berlin, and he accepted the German surrender there.",
+      "His battles cost a great many lives, and not all of them were victories. In Operation Mars, which he coordinated late in 1942, more than 200,000 Soviet soldiers were lost or wounded, and none of its goals was reached. After the war Stalin gave him minor commands. He was Minister of Defence from 1955, had a part in crushing the Hungarian uprising of 1956, and was dismissed in 1957."
+    ]
+  },
+  "yamamoto": {
+    "years": "1884–1943",
+    "role": "Commander of Japan’s Combined Fleet, 1939 to 1943",
+    "style": "Precision: aircraft, warships and direct damage.",
+    "text": [
+      "Yamamoto lost two fingers at the Battle of Tsushima as a young man. He studied at Harvard, served in Washington, and was one of the first admirals to see that aircraft carriers would decide a war at sea. He opposed both the pact with Germany and Italy and a war with the United States, and nationalists sent him death threats for it.",
+      "When his government chose war, he planned the attack on Pearl Harbor of 7 December 1941. It came without a declaration of war and killed 2,403 Americans. Six months later Japan lost four carriers at Midway.",
+      "On 18 April 1943 American fighters shot down his aircraft, after codebreakers had read his travel plans. He is remembered for both: he spoke out against this war, and then he struck its first blow against the United States."
+    ]
+  },
+  "mannerheim": {
+    "years": "1867–1951",
+    "role": "Commander-in-chief of Finland’s forces, 1939 to 1945, and President, 1944 to 1946",
+    "style": "Trap: ambushes, winter, and slowing the enemy down.",
+    "text": [
+      "Mannerheim was an officer of the Russian Empire, which Finland belonged to until 1917. In the Finnish Civil War of 1918 he led the White side to victory.",
+      "When the Soviet Union attacked on 30 November 1939, he commanded the defence in the Winter War. After three and a half months Finland gave up about 9% of its land, but it stayed independent. From 1941 it fought beside Germany against the Soviet Union. As President from August 1944 he took Finland out of that war, and the German troops were driven out of Lapland.",
+      "In Finland he is widely honoured for keeping the country independent. Others remember 1918, when about 12,500 Red prisoners died of hunger and disease in camps. In occupied East Karelia, more than 4,000 Soviet civilians and prisoners died in Finnish camps between 1941 and 1944."
+    ]
   }
 }

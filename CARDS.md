@@ -1,9 +1,8 @@
 # Warstory: WW2 card list
 
 Status: agreed as a first draft, 21 December 2026; four cards that hunt a type were added on 22 December. 92 cards: 32
-common, and 10 for each of the six leaders. The numbers follow the pricing guide at the end. The game reads `src/content/cards.json`, which holds the common
-cards and Churchill's and Rommel's so far; the other leaders join in milestone 7. Change a card in both places; a test
-compares them.
+common, and 10 for each of the six leaders. All are in the game since 23 December. The numbers follow the pricing guide at
+the end. The game reads `src/content/cards.json`: change a card in both places; a test compares them.
 
 **S/T** is Strength/Toughness. Keywords are explained in [`DESIGN.md`](DESIGN.md#keywords). A **★** marks an Elite card
 (one per deck). Everything else allows two copies.
@@ -152,9 +151,9 @@ what is left.
 | --- | --- | --- | --- | --- | --- |
 | Ski Patrol | 1 | Infantry | 2/1 | Ambush | |
 | Molotov Cocktail | 1 | Operation | | | Deal 2 damage to a unit, or 4 if it is a Tank. |
-| Lotta Svärd Medics | 2 | Infantry | 0/4 | | At the end of your turn, restore 1 life to your units. |
+| Lotta Svärd Medics | 2 | Infantry | 0/4 | | At the end of your turn, restore 1 life to your units and your leader. |
 | Mannerheim Line | 3 | Infantry | 1/6 | Guard | |
-| Sissi Rangers | 3 | Infantry | 3/3 | Ambush, Concealed | |
+| Sissi Rangers | 3 | Infantry | 4/3 | Ambush, Concealed | |
 | Motti Tactics | 3 | Operation | | | Deal 3 damage to an enemy unit and Suppress it. |
 | Brewster Squadron | 3 | Air | 3/4 | Ambush | |
 | Captured T-26 | 4 | Tank | 4/4 | Armor 1 | |
@@ -169,20 +168,37 @@ These cannot go in a deck.
 | --- | --- | --- | --- | --- | --- |
 | Conscript | 1 | Infantry | 1/1 | | |
 | GI Squad | 3 | Infantry | 3/3 | Blitz | |
-| Reserve Crate | 0 | Operation | | | Gain 1 Supply this turn only. |
+| Reserve Crate | 0 | Operation | | | Give a friendly unit +1/+2. |
 
 ## Starter decks
 
-A ready deck for each of the first two leaders, so nobody has to build one before playing. The other four get theirs in
-milestone 7.
+A ready deck for each leader, so nobody has to build one before playing.
 
-**Churchill, "Hold the Line" (30):** 2 Home Guard, 2 Commandos, 2 Spitfire Squadron, 2 Desert Rats, 2 Matilda II,
-1 Their Finest Hour, 2 Bletchley Park, 2 Lancaster Bomber, 1 HMS Warspite, 1 Machine-Gun Nest, 2 Field Medic,
-2 Veteran Infantry, 2 Flak Battery, 1 Anti-Tank Gun, 2 Air Strike, 2 Artillery Barrage, 1 Direct Hit, 1 Cruiser
+**Churchill, "Hold the Line" (30):** 1 Home Guard, 2 Commandos, 2 Spitfire Squadron, 2 Desert Rats, 2 Matilda II,
+2 Bletchley Park, 2 Lancaster Bomber, 1 HMS Warspite, 2 Veteran Infantry, 1 Machine-Gun Nest, 1 Field Medic, 1 Torpedo
+Boat, 1 Anti-Tank Gun, 2 Destroyer, 1 Heavy Tank, 2 Cruiser, 2 Air Strike, 1 Artillery Barrage, 2 Direct Hit
 
 **Rommel, "Desert Fox" (30):** 2 Armored Car, 2 Panzergrenadiers, 2 Captured Fuel, 2 Devil's Gardens, 2 Panzer III,
-1 Relentless Advance, 2 88 mm Gun, 2 Stuka, 2 Afrika Korps, 1 Tiger I, 1 Motorcycle Scout, 1 Sharpshooter,
-1 Fighter Patrol, 1 Torpedo Boat, 2 Light Tank, 2 Medium Tank, 1 Field Officer, 2 Strafing Run, 1 Forced March
+2 Relentless Advance, 2 88 mm Gun, 2 Stuka, 2 Afrika Korps, 1 Tiger I, 2 Motorcycle Scout, 2 Sharpshooter, 1 Light Tank,
+1 Medium Tank, 1 Field Officer, 1 Forced March, 2 Strafing Run, 1 Artillery Barrage
+
+**Roosevelt, "Arsenal of Democracy" (30):** 1 War Bonds, 1 Production Line, 2 Liberty Ship, 2 M4 Sherman, 2 P-51
+Mustang, 2 101st Airborne, 2 US Marines, 2 B-17 Flying Fortress, 1 Operation Overlord, 1 USS Enterprise, 2 Veteran
+Infantry, 2 Machine-Gun Nest, 2 Entrenched Infantry, 1 Flak Battery, 1 Medium Tank, 2 Destroyer, 2 Air Strike,
+2 Artillery Barrage
+
+**Zhukov, "Deep Battle" (30):** 2 Conscript Squad, 2 Partisans, 1 Ura!, 2 Night Witches, 2 T-34, 2 Siberian Reserves,
+2 Katyusha Battery, 2 Shock Army, 1 Operation Bagration, 1 Pavlov's House, 1 Rifle Squad, 2 Veteran Infantry,
+1 Entrenched Infantry, 2 Medium Tank, 1 Anti-Tank Gun, 2 Field Officer, 1 Heavy Tank, 1 Strafing Run, 2 Air Strike
+
+**Yamamoto, "Combined Fleet" (30):** 2 A6M Zero, 2 Long Lance Torpedo, 1 Night Action, 2 Kate Torpedo Bomber,
+2 Submarine I-19, 2 Yukikaze, 2 Decisive Battle, 2 Dawn Raid, 2 Carrier Akagi, 1 Yamato, 2 Machine-Gun Nest, 1 Field
+Medic, 1 Quartermaster, 1 Fighter Patrol, 1 Torpedo Boat, 2 Medium Bomber, 1 Cruiser, 2 Strafing Run, 1 Air Strike
+
+**Mannerheim, "Winter War" (30):** 2 Ski Patrol, 2 Molotov Cocktail, 2 Lotta Svärd Medics, 2 Mannerheim Line, 2 Sissi
+Rangers, 1 Motti Tactics, 2 Brewster Squadron, 2 Captured T-26, 1 Deep Winter, 1 Simo Häyhä, 2 Veteran Infantry,
+1 Torpedo Boat, 2 Flak Battery, 1 Medium Tank, 1 Destroyer, 2 Medium Bomber, 1 Heavy Tank, 2 Cruiser, 1 Artillery
+Barrage
 
 ## Pricing guide
 
@@ -233,3 +249,18 @@ The leaders' biographies in the game (`src/content/biographies.json`) were compa
   [US Holocaust Memorial Museum](https://encyclopedia.ushmm.org/content/en/article/erwin-rommel) and
   [Wikipedia](https://en.wikipedia.org/wiki/Erwin_Rommel); how the "good German" picture was made,
   [Wikipedia](https://en.wikipedia.org/wiki/Rommel_myth)
+
+And these on 23 December 2026:
+
+- **Franklin D. Roosevelt:** his life and the criticism over refugees,
+  [Wikipedia](https://en.wikipedia.org/wiki/Franklin_D._Roosevelt); what was sent to whom,
+  [Wikipedia](https://en.wikipedia.org/wiki/Lend-Lease); the camps,
+  [Wikipedia](https://en.wikipedia.org/wiki/Internment_of_Japanese_Americans)
+- **Georgy Zhukov:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Georgy_Zhukov); the losses,
+  [Wikipedia](https://en.wikipedia.org/wiki/Operation_Mars)
+- **Isoroku Yamamoto:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Isoroku_Yamamoto); how many were killed,
+  [Wikipedia](https://en.wikipedia.org/wiki/Attack_on_Pearl_Harbor)
+- **Gustaf Mannerheim:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Carl_Gustaf_Emil_Mannerheim); the prisoners of
+  1918, [Wikipedia](https://en.wikipedia.org/wiki/Finnish_Civil_War); the land given up,
+  [Wikipedia](https://en.wikipedia.org/wiki/Winter_War); the camps in the east,
+  [Wikipedia](https://en.wikipedia.org/wiki/East_Karelian_concentration_camps)

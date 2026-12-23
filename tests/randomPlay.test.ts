@@ -118,11 +118,16 @@ describe('hidden information', () => {
 
   it('never reaches a player through events', () => {
     let returned = 0;
+    let cheaper = 0;
     for (const seed of seeds(60)) {
       play(seed, ({ events }) => {
         for (const seat of [0, 1] as const) {
           for (const e of eventsFor(events, seat)) {
             if (e.type === 'cardDrawn' || e.type === 'cardGiven') expect(e.card === null).toBe(e.seat !== seat);
+            if (e.type === 'handDiscounted') {
+              expect(e.cards === null).toBe(e.seat !== seat);
+              cheaper++;
+            }
             if (e.type === 'returned' && !e.full) {
               expect(e.held === null).toBe(e.seat !== seat);
               returned++;
@@ -132,6 +137,7 @@ describe('hidden information', () => {
       });
     }
     expect(returned, 'the games had units go back to a hand').toBeGreaterThan(0);
+    expect(cheaper, 'the games had cards in hand become cheaper').toBeGreaterThan(0);
   });
 
   it('gives a deployed unit an id that does not match the card it came from', () => {

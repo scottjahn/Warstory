@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { content } from '../../content';
-import { attackBar, costOf, leaderTarget, legalCommands, otherSeat, preview, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
+import { attackBar, costOf, directiveDamage, leaderTarget, legalCommands, otherSeat, preview, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
 import type { Battle } from '../../game/battle';
 import type { Room } from '../../game/online/protocol';
-import { ICONS, NATION_MARKS } from '../icons';
+import { TYPE_NAMES } from '../../content/keywords';
+import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
 import { Clock, TimeWarning } from '../online/Clock';
 import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
 import { CloseUp, type Look } from './CloseUp';
@@ -136,7 +137,7 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
     else if (unit) setLook({ card: unitCard(unit, content), unit, row: you.units.includes(unit) ? you.units : opponent.units, turn: view.turn });
     else {
       const held = you.hand.find((c) => c.id === id);
-      if (held) setLook({ card: content.cards[held.card], cost: costOf(held, content) });
+      if (held) setLook({ card: content.cards[held.card], cost: costOf(held, you.discounts, content) });
     }
   }
 
@@ -149,6 +150,7 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
 
   const targeted = events.find((e) => e.type === 'cardPlayed' || e.type === 'directiveUsed');
   const marked = targeted && 'target' in targeted && targeted.seat !== view.seat ? targeted.target : null;
+  const cheaper = events.flatMap((e) => (e.type === 'handDiscounted' && e.cards ? e.cards : []));
   const drawn = events.flatMap((e) => (e.type === 'cardDrawn' && e.card ? [e.card.id] : []));
 
   const row = (units: Unit[], mine: boolean) => (
@@ -204,10 +206,20 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
           <Hits id={id} events={events} frame={frame} />
         </button>
         <div className="counts">
-          <span className="supply" aria-label={`Supply ${side.supply} of ${side.maxSupply}`}>
+          <span className={`supply${events.some((e) => (e.type === 'maxSupplyRaised' || e.type === 'supplyGained') && e.seat === seat) ? ' buffed' : ''}`} aria-label={`Supply ${side.supply} of ${side.maxSupply}`}>
             {ICONS.supply}
             <b>{side.supply}</b>/{side.maxSupply}
           </span>
+          {side.discounts.length > 0 && (
+            <span className="waiting">
+              {side.discounts.map(({ amount, type }) => (
+                <span key={type ?? 'any'} className={events.some((e) => e.type === 'discountWaiting' && e.seat === seat && e.discount.type === type) ? 'buffed' : ''} aria-label={`Next ${type ? TYPE_NAMES[type] : 'unit'} costs ${amount} less`}>
+                  {type && TYPE_ICONS[type]}
+                  {`−${amount}`}
+                </span>
+              ))}
+            </span>
+          )}
           {!mine && <span aria-label={`${side.handCount} cards in hand`}>{ICONS.hand}{side.handCount}</span>}
           <span aria-label={`${side.deckCount} cards in deck`}>{ICONS.deck}{side.deckCount}</span>
         </div>
@@ -268,10 +280,11 @@ export function BattleScreen({ battle, online, onLeave, onAgain, exit }: Props) 
             key={id}
             id={id}
             card={content.cards[card]}
-            cost={costOf({ id, card, ...rest }, content)}
+            cost={costOf({ id, card, ...rest }, you.discounts, content)}
             playable={commandsFor(`card:${id}`, commands).length > 0}
             selected={selection?.kind === 'card' && selection.id === id}
             isNew={drawn.includes(id)}
+            changed={cheaper.includes(id)}
             onTap={() => tap(null, { kind: 'card', id })}
           />
         ))}
@@ -406,13 +419,15 @@ function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFi
   }
   if (selection?.kind === 'directive' || selection?.kind === 'leader') {
     const mine = selection.kind === 'directive' || selection.mine;
-    const { directive } = content.leaders[(mine ? view.you : view.opponent).leader];
+    const side = mine ? view.you : view.opponent;
+    const { directive } = content.leaders[side.leader];
+    const extra = directiveDamage(side.units, content);
     const refused = selection.kind === 'directive' && myTurn && aims === 0 && !plain ? validate(view, { type: 'directive' }, content)?.message : undefined;
     return note(
       <>
         {directive.name} <small>{`Directive, ${directive.cost} Supply`}</small>
       </>,
-      directive.text,
+      `${directive.text}${extra > 0 ? ` ${mine ? 'Your' : 'Their'} units add ${extra} damage.` : ''}`,
       { hint: refused ?? (aims > 0 ? 'Choose a target.' : undefined), action: plain?.type === 'directive' && <button type="button" className="primary play" onClick={onPlay}>Use</button> },
     );
   }

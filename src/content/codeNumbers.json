@@ -1,5 +1,5 @@
 {
-  "leaders": ["churchill", "rommel"],
+  "leaders": ["churchill", "rommel", "roosevelt", "zhukov", "yamamoto", "mannerheim"],
   "cards": [
     "rifle-squad", "combat-engineers", "motorcycle-scout", "veteran-infantry", "machine-gun-nest", "field-medic",
     "quartermaster", "fighter-patrol", "sharpshooter", "torpedo-boat", "light-tank", "field-gun",
@@ -9,6 +9,13 @@
     "artillery-barrage", "direct-hit", "home-guard", "commandos", "operation-dynamo", "spitfire-squadron",
     "desert-rats", "matilda-ii", "their-finest-hour", "bletchley-park", "lancaster-bomber", "hms-warspite",
     "armored-car", "panzergrenadiers", "captured-fuel", "devils-gardens", "panzer-iii", "relentless-advance",
-    "88-mm-gun", "stuka", "afrika-korps", "tiger-i"
+    "88-mm-gun", "stuka", "afrika-korps", "tiger-i",
+    "war-bonds", "production-line", "liberty-ship", "m4-sherman", "p-51-mustang", "101st-airborne",
+    "us-marines", "b-17-flying-fortress", "operation-overlord", "uss-enterprise", "conscript-squad", "partisans",
+    "ura", "night-witches", "t-34", "siberian-reserves", "katyusha-battery", "shock-army",
+    "operation-bagration", "pavlovs-house", "a6m-zero", "long-lance-torpedo", "night-action", "kate-torpedo-bomber",
+    "submarine-i-19", "yukikaze", "decisive-battle", "dawn-raid", "carrier-akagi", "yamato",
+    "ski-patrol", "molotov-cocktail", "lotta-svard-medics", "mannerheim-line", "sissi-rangers", "motti-tactics",
+    "brewster-squadron", "captured-t-26", "deep-winter", "simo-hayha"
   ]
 }

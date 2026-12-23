@@ -17,8 +17,9 @@ There are no accounts. Each browser holds a private key to its seat; if its stor
 ## Run it behind Caddy
 
 `.github/workflows/server-image.yml` publishes `ghcr.io/<owner>/warstory:latest` on every push to `main` that changes the
-game. The first time, the package is private: make it public on GitHub (Packages > warstory > Package settings), or
-`docker login ghcr.io` on the host with a token that has `read:packages`.
+game. The package is public, so the host needs no login. In a copy of this repository of your own it may start out private:
+make it public on GitHub (Packages > warstory > Package settings), or `docker login ghcr.io` on the host with a token that
+has `read:packages`.
 
 Add a service to the compose file that runs Caddy:
 

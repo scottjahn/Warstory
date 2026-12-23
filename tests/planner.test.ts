@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { THINKING, computerPlayer, LEVELS, planCommand } from '../src/ai/planner';
 import { content } from '../src/content';
 import { apply, legalCommands, seedRng, viewFor, type Command, type Content, type GameState, type Seat } from '../src/engine';
+import { benchGame } from '../src/game/bench';
 import { starter } from '../src/runner/decks';
 import { runGame } from '../src/runner/runGame';
 import { fixture, table, type Side } from './fixture';
@@ -94,6 +95,17 @@ describe('every level', () => {
       if (result!.winner === seat) won++;
     }
     expect(won).toBeGreaterThanOrEqual(enough);
+  });
+});
+
+describe('a card that strengthens every unit', () => {
+  it('is seen as a way to win, even when the units alone are far too weak', () => {
+    const units = ['field-officer', 't-34', 't-34', 'conscript-squad', 'partisans'].map((card) => ({ card }));
+    const state = benchGame(
+      { you: { leader: 'zhukov', life: 20, supply: 2, hand: ['ura'], units }, enemy: { leader: 'churchill', life: 20, supply: 5, hand: [], units: [] }, enemyPlays: false },
+      content,
+    );
+    expect(wholeTurn(state, computerPlayer('normal'), content).state.result?.winner).toBe(0);
   });
 });
 

@@ -2,7 +2,7 @@
  * Watches a game and throws at the first broken rule. It works out what should be true from the design document rather
  * than by asking the engine, so a mistake in the engine does not excuse itself.
  */
-import type { Command, Content, GameEvent, GameState, Keyword, PlayerSetup, Seat, Step, Unit } from '../engine';
+import type { Command, Content, Discount, GameEvent, GameState, Keyword, PlayerSetup, Seat, Step, Unit } from '../engine';
 
 const SEATS: Seat[] = [0, 1];
 const sorted = (cards: string[]): string => [...cards].sort().join();
@@ -26,6 +26,11 @@ export function gameChecker(players: [PlayerSetup, PlayerSetup], content: Conten
       const need = aura.if;
       return need && typeof need === 'object' && !row.some((u) => printed(u).type === need.have) ? [] : [aura];
     });
+  /** Whether a waiting discount is for a card. */
+  const meant = (discount: Discount, id: string) => {
+    const card = content.cards[id];
+    return card.kind === 'unit' && [undefined, card.type].includes(discount.type);
+  };
   const has = (unit: Unit, row: Unit[], keyword: Keyword) =>
     !unit.lost.includes(keyword) && [printed(unit), ...unit.buffs, ...aurasOn(unit, row)].some((from) => from.keywords?.includes(keyword));
   const strength = (unit: Unit, row: Unit[]) => Math.max(0, [printed(unit), ...unit.buffs, ...aurasOn(unit, row)].reduce((sum, from) => sum + (from.strength ?? 0), 0));
@@ -86,9 +91,31 @@ export function gameChecker(players: [PlayerSetup, PlayerSetup], content: Conten
         must(!named || (named === 'land' ? type !== undefined && type !== 'air' && type !== 'naval' : type === named), 'a card that names a type is only used on that type');
       }
       if (e.type === 'cardPlayed' && command?.type === 'play') {
-        const { discount = 0 } = before.players[e.seat].hand.find((c) => c.id === command.card)!;
+        const { hand, discounts } = before.players[e.seat];
+        const { discount = 0 } = hand.find((c) => c.id === command.card)!;
+        const waiting = discounts.filter((d) => meant(d, e.card));
         const { cost } = content.cards[e.card];
-        must(e.cost === (cost === 0 ? 0 : Math.max(1, cost - discount)), 'a card costs what it says, less its discount');
+        must(e.cost === (cost === 0 ? 0 : Math.max(1, cost - discount - waiting.reduce((sum, d) => sum + d.amount, 0))), 'a card costs what it says, less its discounts');
+        must(sorted(waiting.map((d) => JSON.stringify(d))) === sorted(events.flatMap((u) => (u.type === 'discountUsed' ? [JSON.stringify(u.discount)] : []))), 'a waiting discount is used by the first unit it fits');
+      }
+      if (e.type === 'handDiscounted') {
+        for (const held of before.players[e.seat].hand) {
+          const now = state.players[e.seat].hand.find((c) => c.id === held.id);
+          const less = content.cards[held.card].kind === 'unit' ? e.amount : 0;
+          must(!now || (now.discount ?? 0) === (held.discount ?? 0) + less, 'only the units in hand become cheaper');
+        }
+      }
+      if (e.type === 'directiveUsed') {
+        const { effects } = content.leaders[before.players[e.seat].leader].directive.ability;
+        const mine = before.players[e.seat].units;
+        for (const effect of effects) {
+          if (effect.do !== 'damage' || !e.target) continue;
+          const amount = effect.amount + mine.reduce((sum, u) => sum + (printed(u).aura?.damage ?? 0), 0);
+          const theirs = before.players[e.seat === 0 ? 1 : 0].units;
+          const target = theirs.find((u) => u.id === e.target);
+          const first = events.find((h) => (h.type === 'damaged' && h.target === e.target) || h.type === 'keywordLost');
+          must((first?.type === 'damaged' ? first.amount : 0) === (target ? lands(amount, target, theirs) : amount), 'a Directive deals the damage it says, and what the units add to it');
+        }
       }
       if (e.type === 'attacked') {
         const mine = before.players[e.seat].units;
@@ -113,8 +140,13 @@ export function gameChecker(players: [PlayerSetup, PlayerSetup], content: Conten
       }
     }
 
+    const began = events.find((e) => e.type === 'turnStarted');
     for (const seat of SEATS) {
       const p = state.players[seat];
+      const raised = events.reduce((sum, e) => sum + (e.type === 'maxSupplyRaised' && e.seat === seat ? e.amount : 0), 0);
+      if (command) must(p.maxSupply === Math.min(rules.maxSupply, before.players[seat].maxSupply + raised + (began?.seat === seat ? 1 : 0)), 'maximum Supply goes up by 1 a turn, and by what cards add');
+      must(new Set(p.discounts.map((d) => d.type)).size === p.discounts.length, 'at most one discount waits for each kind of unit');
+      if (began) for (const { buffs } of p.units) must(buffs.every((b) => b.lasts !== 'thisTurn' && (b.lasts === 'forGood' || b.until === state.turn + 1)), 'bonuses for a while end in time');
       must(p.life <= rules.startingLife, 'life never passes its maximum');
       must(p.life > 0 || state.phase === 'over', 'the game ends when a leader falls');
       must(p.maxSupply <= rules.maxSupply && p.supply >= 0 && p.supply <= p.maxSupply + 1, 'Supply stays within its limits');

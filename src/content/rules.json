@@ -3,7 +3,7 @@
   "deckSize": 30,
   "copies": 2,
   "eliteCopies": 1,
-  "startingLife": 25,
+  "startingLife": 22,
   "maxSupply": 10,
   "boardLimit": 6,
   "handLimit": 8,

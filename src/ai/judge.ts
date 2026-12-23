@@ -2,7 +2,7 @@
  * How good a position looks: each side's board, life and hand are measured, and every measure has a weight. The weights
  * were learned from who went on to win in thousands of games of the computer against itself; see `npm run learn`.
  */
-import { isSuppressed, unitStats, type Content, type GameState, type Keyword, type PlayerState, type Seat } from '../engine';
+import { costOf, isSuppressed, unitStats, type Content, type GameState, type Keyword, type PlayerState, type Seat } from '../engine';
 import weights from './weights.json';
 
 const KEYWORDS: Keyword[] = ['blitz', 'guard', 'ambush', 'bombard', 'overrun', 'armor1', 'armor2', 'dugIn', 'concealed'];
@@ -18,6 +18,11 @@ export const MEASURES = [
   /** Effects that go on working: always on, at the end of each turn, or when it is destroyed. */
   'aura', 'endOfTurn', 'lastStand',
   'cards', 'cardCost',
+  'maxSupply',
+  /** Supply saved on units to come. */
+  'discounts',
+  /** Strength that will come back by itself. */
+  'weakened',
 ] as const;
 
 /** One weight for each measure, for the side about to take its turn and for the side that has just finished. */
@@ -54,14 +59,16 @@ function measureBoard(player: PlayerState, turn: number, content: Content): Boar
   for (const unit of player.units) {
     const card = content.cards[unit.card];
     const { strength, toughness, maxToughness, keywords } = unitStats(unit, player.units, content);
+    const lasting = unit.buffs.some((b) => b.lasts === 'untilYourNextTurn') ? unitStats({ ...unit, buffs: unit.buffs.filter((b) => b.lasts !== 'untilYourNextTurn') }, player.units, content).strength : strength;
     m[at.units]++;
-    m[at.strength] += strength;
+    m[at.strength] += lasting;
+    m[at.weakened] += lasting - strength;
     m[at.toughness] += toughness;
     m[at.damage] += maxToughness - toughness;
-    m[at.body] += Math.sqrt(strength * toughness);
+    m[at.body] += Math.sqrt(lasting * toughness);
     for (const keyword of keywords) m[at[keyword]]++;
     if (card.kind === 'unit') {
-      if (card.aura?.to === 'others') m[at.aura]++;
+      if (card.aura && card.aura.to !== 'self') m[at.aura]++;
       if (card.endOfTurn) m[at.endOfTurn]++;
       if (card.lastStand) m[at.lastStand]++;
     }
@@ -72,7 +79,13 @@ function measureBoard(player: PlayerState, turn: number, content: Content): Boar
   m[at.life] = player.life;
   m[at.cards] = player.hand.length;
   // Cards nobody can see count as average ones.
-  for (const held of player.hand) m[at.cardCost] += content.cards[held.card]?.cost ?? 3;
+  for (const held of player.hand) {
+    const card = content.cards[held.card];
+    m[at.cardCost] += card?.cost ?? 3;
+    if (held.discount) m[at.discounts] += card.cost - costOf(held, [], content);
+  }
+  for (const { amount } of player.discounts) m[at.discounts] += amount;
+  m[at.maxSupply] = player.maxSupply;
   return { measures: m, attacks, walls };
 }
 

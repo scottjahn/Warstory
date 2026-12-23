@@ -10,15 +10,22 @@ export type TypeGroup = UnitType | 'land';
 export type Keyword = 'blitz' | 'guard' | 'ambush' | 'bombard' | 'overrun' | 'armor1' | 'armor2' | 'dugIn' | 'concealed';
 
 /** Which things an effect may reach, seen from the player using it. */
-export type TargetGroup = 'unit' | 'friendlyUnit' | 'enemyUnit' | 'friendlyUnitOrLeader';
+export type TargetGroup = 'unit' | 'friendlyUnit' | 'enemyUnit' | 'friendlyUnitOrLeader' | 'enemyUnitOrLeader';
 
 /**
  * `target` is the one thing the player chose and `self` the unit whose ability this is. `all` reaches everything in a
  * group, `others` everything but the unit itself, and `random` up to `count` of the group, picked by chance.
  */
-export type Reach = 'target' | 'self' | 'yourLeader' | { all: TargetGroup } | { others: TargetGroup } | { random: TargetGroup; count: number };
+export type Reach = 'target' | 'self' | 'yourLeader' | 'enemyLeader' | { all: TargetGroup } | { others: TargetGroup } | { random: TargetGroup; count: number };
 
-export type Duration = 'forGood' | 'thisTurn';
+/** `untilYourNextTurn` ends when the next turn of the player who caused it starts. */
+export type Duration = 'forGood' | 'thisTurn' | 'untilYourNextTurn';
+
+/** The next unit the player plays costs less. With a type, it waits for a unit of that type. */
+export interface Discount {
+  amount: number;
+  type?: UnitType;
+}
 
 /** Something that must be true for an effect or an always-on effect to work, seen from the player it belongs to. */
 export type Condition =
@@ -28,10 +35,11 @@ export type Condition =
   | { have: UnitType };
 
 export type Effect = { if?: Condition } & (
-  | { do: 'damage'; amount: number; to: Reach }
+  /** `instead` is how much it deals to a unit of one type. */
+  | { do: 'damage'; amount: number; to: Reach; instead?: { type: TypeGroup; amount: number } }
   /** Destroys outright, whatever Armor or Dug In say. */
   | { do: 'destroy'; to: Reach }
-  | { do: 'restore'; amount: number; to: Reach }
+  | { do: 'restore'; amount: number | 'full'; to: Reach }
   | { do: 'buff'; strength?: number; toughness?: number; to: Reach; lasts: Duration }
   | { do: 'giveKeyword'; keyword: Keyword; to: Reach; lasts: Duration }
   | { do: 'suppress'; to: Reach }
@@ -42,7 +50,14 @@ export type Effect = { if?: Condition } & (
   /** Puts new units at the right end of the row, as far as there is room. */
   | { do: 'deploy'; card: string; amount: number }
   | { do: 'draw'; amount: number }
+  /** For this turn only. */
   | { do: 'gainSupply'; amount: number }
+  /** For good, but there is no more Supply this turn. */
+  | { do: 'raiseMaxSupply'; amount: number }
+  /** Every unit in the player's hand now costs this much less. */
+  | { do: 'discountHand'; amount: number }
+  /** Waits until it is used. A second one for the same kind of unit does not add up. */
+  | ({ do: 'discountNext' } & Discount)
 );
 
 /** What a card or Directive does: at most one choice of target, then effects in order. */
@@ -55,9 +70,11 @@ export interface Ability {
 
 /** What a unit does all the time while it is in play. */
 export interface Aura {
-  to: 'self' | 'others';
+  /** `directive` makes each hit of its owner's Directive deal `damage` more. */
+  to: 'self' | 'others' | 'directive';
   strength?: number;
   keywords?: Keyword[];
+  damage?: number;
   if?: Condition;
 }
 
@@ -139,6 +156,8 @@ export interface Buff {
   toughness: number;
   keywords: Keyword[];
   lasts: Duration;
+  /** For `untilYourNextTurn`, the turn at whose start it ends. */
+  until?: number;
 }
 
 /** Everything about a unit in play is public. */
@@ -164,6 +183,8 @@ export interface PlayerState {
   supply: number;
   maxSupply: number;
   directiveUsed: boolean;
+  /** Waiting for the next unit they fit: at most one for any unit and one for each type. */
+  discounts: Discount[];
   /** Damage dealt by the last draw from an empty deck. */
   attrition: number;
   /** The last turn one of this player's units was destroyed, or 0. */
@@ -226,7 +247,7 @@ export type GameEvent =
   | { type: 'attacked'; seat: Seat; unit: string; target: TargetId }
   | { type: 'damaged'; target: TargetId; amount: number; cause: 'attack' | 'effect' | 'attrition' }
   | { type: 'restored'; target: TargetId; amount: number }
-  | { type: 'buffed'; unit: string; strength: number; toughness: number; keywords: Keyword[]; lasts: Duration }
+  | { type: 'buffed'; unit: string; strength: number; toughness: number; keywords: Keyword[]; lasts: Duration; until?: number }
   /** A unit with Ambush hits its attacker first. */
   | { type: 'ambushed'; unit: string; target: TargetId }
   /** Dug In is lost to a hit that does no damage, Concealed to attacking. */
@@ -239,6 +260,12 @@ export type GameEvent =
   /** Chance decided which of several things an effect reaches. Nothing after this could have been foreseen. */
   | { type: 'pickedAtRandom'; targets: TargetId[] }
   | { type: 'supplyGained'; seat: Seat; amount: number }
+  | { type: 'maxSupplyRaised'; seat: Seat; amount: number }
+  /** `cards` are the ids of the cards in hand that now cost less, or null when the viewer may not know how many there are. */
+  | { type: 'handDiscounted'; seat: Seat; cards: string[] | null; amount: number }
+  | { type: 'discountWaiting'; seat: Seat; discount: Discount }
+  /** The unit just played was the one it waited for. */
+  | { type: 'discountUsed'; seat: Seat; discount: Discount }
   | { type: 'unitDestroyed'; seat: Seat; unit: string; card: string }
   | { type: 'turnEnded'; seat: Seat }
   | { type: 'gameOver'; result: Result };
@@ -261,6 +288,8 @@ export type RuleCode =
   | 'concealed'
   | 'noStrength'
   | 'directiveUsed'
+  /** It could not do anything at all. */
+  | 'pointless'
   | 'badSwap';
 
 /** A command the rules refuse, with a message fit to show the player. */
@@ -277,6 +306,7 @@ interface PublicSide {
   supply: number;
   maxSupply: number;
   directiveUsed: boolean;
+  discounts: Discount[];
   attrition: number;
   lostUnitOn: number;
   swapped: boolean;

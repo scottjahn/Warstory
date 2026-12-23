@@ -1,5 +1,5 @@
-import { KEYWORDS } from '../content/keywords';
-import { isSuppressed, leaderTarget, otherSeat, unitStats, type Content, type GameEvent, type GameState, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
+import { KEYWORDS, TYPE_NAMES } from '../content/keywords';
+import { isSuppressed, leaderTarget, otherSeat, unitStats, type Content, type Duration, type GameEvent, type GameState, type PlayerView, type Seat, type TargetId, type Unit } from '../engine';
 
 /** The part of a game the log needs. A GameState fits as it is; `sidesOf` makes one from a view. */
 export interface Sides {
@@ -12,6 +12,9 @@ const SEATS: Seat[] = [0, 1];
 
 const count = (n: number, thing: string): string => `${n} ${thing}${n === 1 ? '' : 's'}`;
 const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
+
+/** How the log ends a sentence about a bonus. */
+const LASTS: Record<Duration, string> = { forGood: '', thisTurn: ' this turn', untilYourNextTurn: ' for a turn' };
 
 /** A leader's last name, with the player's number when both sides have the same leader. */
 export function sideName(state: Sides, seat: Seat, content: Content): string {
@@ -73,10 +76,10 @@ export function describeEvents(events: GameEvent[], before: Sides, after: Sides,
         return [`  ${target(e.target)} is restored by ${e.amount}.`];
       case 'buffed': {
         const gains = [
-          ...(e.strength || e.toughness ? [`${signed(e.strength)}/${signed(e.toughness)}`] : []),
+          ...(e.strength < 0 && !e.toughness ? [`${signed(e.strength)} Strength`] : e.strength || e.toughness ? [`${signed(e.strength)}/${signed(e.toughness)}`] : []),
           ...e.keywords.map((k) => KEYWORDS[k].name),
         ].join(' and ');
-        return [`  ${target(e.unit)} gets ${gains}${e.lasts === 'thisTurn' ? ' this turn' : ''}.`];
+        return [`  ${target(e.unit)} gets ${gains}${LASTS[e.lasts]}.`];
       }
       case 'ambushed':
         return [`  ${target(e.unit)} strikes first.`];
@@ -92,6 +95,14 @@ export function describeEvents(events: GameEvent[], before: Sides, after: Sides,
         return [`  Chance picks ${e.targets.map(target).join(' and ')}.`];
       case 'supplyGained':
         return [`  ${side(e.seat)} gains ${e.amount} Supply.`];
+      case 'maxSupplyRaised':
+        return [`  ${side(e.seat)}'s maximum Supply goes up by ${e.amount}.`];
+      case 'handDiscounted':
+        return [`  Units in ${side(e.seat)}'s hand cost ${e.amount} less.`];
+      case 'discountWaiting':
+        return [`  ${side(e.seat)}'s next ${e.discount.type ? TYPE_NAMES[e.discount.type] : 'unit'} costs ${e.discount.amount} less.`];
+      case 'discountUsed':
+        return [];
       case 'unitDestroyed':
         return [`  ${target(e.unit)} is destroyed.`];
       case 'turnEnded':

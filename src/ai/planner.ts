@@ -20,10 +20,10 @@ interface Plan {
 
 /** The same position reached in another order. Where units stand and what they are called makes no difference. */
 function keyOf(state: GameState, seat: Seat): string {
-  const unit = (u: Unit) => `${u.card},${u.damage},${u.attackedOn},${u.deployedOn},${u.suppressedOn},${u.lost.join('')},${u.buffs.map((b) => `${b.strength}/${b.toughness}${b.keywords.join('')}${b.lasts}`).join('+')}`;
+  const unit = (u: Unit) => `${u.card},${u.damage},${u.attackedOn},${u.deployedOn},${u.suppressedOn},${u.lost.join('')},${u.buffs.map((b) => `${b.strength}/${b.toughness}${b.keywords.join('')}${b.lasts}`).sort().join('+')}`;
   const you = state.players[seat];
   const them = state.players[otherSeat(seat)];
-  return [you.life, you.supply, you.directiveUsed, you.hand.map((c) => `${c.card}${c.discount ?? ''}`).sort().join(), you.units.map(unit).sort().join(';'), them.life, them.units.map(unit).sort().join(';')].join('|');
+  return [you.life, you.supply, you.maxSupply, you.directiveUsed, you.discounts.map((d) => `${d.type}${d.amount}`).sort().join(), you.hand.map((c) => `${c.card}${c.discount ?? ''}`).sort().join(), you.units.map(unit).sort().join(';'), them.life, them.units.map(unit).sort().join(';')].join('|');
 }
 
 /** Everything a player could do in a made-up game, apart from ending the turn. Unknown cards cannot be planned with. */
@@ -96,8 +96,10 @@ function turns(start: GameState, seat: Seat, w: Weights, width: number, content:
 /** Looks only for a way to win this turn, if there could be one. */
 function winNow(start: GameState, seat: Seat, w: Weights, content: Content): Plan | null {
   const them = start.players[otherSeat(seat)];
-  const strength = start.players[seat].units.reduce((sum, u) => sum + strengthOf(u, content), 0);
-  if (strength + 2 * start.players[seat].supply < them.life) return null;
+  const { units, hand, supply } = start.players[seat];
+  const strength = units.reduce((sum, u) => sum + strengthOf(u, content), 0);
+  const rallied = units.length * hand.reduce((sum, c) => sum + rallyOf(c.card, content), 0);
+  if (strength + rallied + 2 * supply < them.life) return null;
   // Get past every unit with Guard, then hit the leader as hard as possible.
   const goal = (state: GameState) => {
     const { life, units } = state.players[otherSeat(seat)];
@@ -110,6 +112,13 @@ const strengthOf = (unit: Unit, content: Content): number => {
   const card = content.cards[unit.card];
   return (card.kind === 'unit' ? card.strength : 0) + unit.buffs.reduce((sum, b) => sum + b.strength, 0);
 };
+
+/** Strength a card gives to every unit, which can be far more than its price suggests. */
+function rallyOf(id: string, content: Content): number {
+  const card = content.cards[id];
+  if (card?.kind !== 'operation') return 0;
+  return card.play.effects.reduce((sum, e) => sum + (e.do === 'buff' && typeof e.to === 'object' && 'all' in e.to ? e.strength ?? 0 : 0), 0);
+}
 
 /**
  * Cards the opponent could be holding and about to draw: cards of their leader, no more copies than a deck allows. Made

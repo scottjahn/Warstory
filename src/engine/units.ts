@@ -1,4 +1,4 @@
-import type { Condition, Content, HandCard, Keyword, Seat, TargetId, TypeGroup, Unit, UnitCard } from './types';
+import type { Card, Condition, Content, Discount, HandCard, Keyword, Seat, TargetId, TypeGroup, Unit, UnitCard } from './types';
 
 export const otherSeat = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
 export const leaderTarget = (seat: Seat): TargetId => `leader${seat}`;
@@ -15,10 +15,17 @@ export const isOfType = ({ type }: UnitCard, wanted: TypeGroup): boolean => (wan
 /** A unit that has just arrived. */
 export const freshUnit = (id: string, card: string, turn: number): Unit => ({ id, card, damage: 0, buffs: [], deployedOn: turn, attackedOn: 0, suppressedOn: 0, lost: [] });
 
-/** What a card in hand costs now. Nothing takes a card below 1, and a card printed at 0 stays there. */
-export function costOf(held: HandCard, content: Content): number {
-  const { cost } = content.cards[held.card];
-  return Math.max(Math.min(1, cost), cost - (held.discount ?? 0));
+/** Whether a waiting discount is for this card. */
+export const discountFits = ({ type }: Discount, card: Card): boolean => card.kind === 'unit' && (type === undefined || type === card.type);
+
+/**
+ * What a card in hand costs now, with the discounts its owner has waiting. Nothing takes a card below 1, and a card
+ * printed at 0 stays there.
+ */
+export function costOf(held: HandCard, waiting: Discount[], content: Content): number {
+  const card = content.cards[held.card];
+  const less = waiting.reduce((sum, d) => sum + (discountFits(d, card) ? d.amount : 0), held.discount ?? 0);
+  return Math.max(Math.min(1, card.cost), card.cost - less);
 }
 
 export interface UnitStats {
@@ -52,12 +59,19 @@ export function unitStats(unit: Unit, row: Unit[], content: Content): UnitStats 
   }
   for (const source of row) {
     const { aura } = unitCard(source, content);
-    if (!aura || (aura.to === 'self') !== (source.id === unit.id) || !auraWorks(aura.if, row, content)) continue;
+    if (!aura || aura.to === 'directive' || (aura.to === 'self') !== (source.id === unit.id) || !auraWorks(aura.if, row, content)) continue;
     strength += aura.strength ?? 0;
     add(aura.keywords ?? []);
   }
   return { strength: Math.max(0, strength), toughness: maxToughness - unit.damage, maxToughness, keywords: keywords.filter((k) => !unit.lost.includes(k)) };
 }
+
+/** How much more damage a player's Directive deals because of the units they have. */
+export const directiveDamage = (row: Unit[], content: Content): number =>
+  row.reduce((sum, u) => {
+    const { aura } = unitCard(u, content);
+    return sum + (aura?.to === 'directive' && auraWorks(aura.if, row, content) ? aura.damage ?? 0 : 0);
+  }, 0);
 
 export const hasKeyword = (unit: Unit, keyword: Keyword, row: Unit[], content: Content): boolean => unitStats(unit, row, content).keywords.includes(keyword);
 

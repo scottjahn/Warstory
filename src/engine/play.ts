@@ -1,8 +1,8 @@
 /** What happens in a game. Functions here change the state they are given; `game.ts` hands them a copy. */
 import { shuffle } from './rng';
 import { everythingIn } from './legal';
-import type { Ability, Condition, Content, Effect, EndReason, GameEvent, GameState, HandCard, Keyword, Reach, Seat, TargetId, Unit } from './types';
-import { costOf, freshUnit, leaderTarget, otherSeat, unitCard, unitStats, type UnitStats } from './units';
+import type { Ability, Buff, Condition, Content, Discount, Effect, EndReason, GameEvent, GameState, HandCard, Keyword, Reach, Seat, TargetId, Unit } from './types';
+import { costOf, directiveDamage, discountFits, freshUnit, isOfType, leaderTarget, otherSeat, unitCard, unitStats, type UnitStats } from './units';
 import { viewFor } from './view';
 
 /** A game being changed, and what has happened so far. */
@@ -46,7 +46,7 @@ export function settle(play: Play): void {
   const fallen = SEATS.filter((seat) => state.players[seat].life <= 0);
   if (fallen.length === 2) finish(play, 'draw', 'life');
   else if (fallen.length === 1) finish(play, otherSeat(fallen[0]), 'life');
-  for (const { seat, unit, ability } of lastStands) runAbility(play, seat, ability, undefined, unit.id);
+  for (const { seat, unit, ability } of lastStands) runAbility(play, seat, ability, { self: unit.id });
 }
 
 const ownerOf = (state: GameState, id: TargetId): Seat | undefined => SEATS.find((seat) => state.players[seat].units.some((u) => u.id === id));
@@ -126,10 +126,21 @@ export function draw(play: Play, seat: Seat): void {
   }
 }
 
-/** Everything an effect reaches. `self` is the unit whose ability it is, if it is a unit's. */
-function reached(play: Play, seat: Seat, to: Reach, target: TargetId | undefined, self: TargetId | undefined): TargetId[] {
+/** How an ability is being used. */
+interface Use {
+  /** What the player chose. */
+  target?: TargetId;
+  /** The unit whose ability it is, if it is a unit's. */
+  self?: TargetId;
+  /** Added to every hit. */
+  extraDamage?: number;
+}
+
+/** Everything an effect reaches. */
+function reached(play: Play, seat: Seat, to: Reach, { target, self }: Use): TargetId[] {
   const { state } = play;
   if (to === 'yourLeader') return [leaderTarget(seat)];
+  if (to === 'enemyLeader') return [leaderTarget(otherSeat(seat))];
   if (to === 'target' || to === 'self') {
     const id = to === 'target' ? target : self;
     // An earlier effect of the same card may have destroyed it.
@@ -174,33 +185,39 @@ function deployExtra(play: Play, seat: Seat, card: string): void {
   events.push({ type: 'unitDeployed', seat, unit: unit.id, card, slot: units.length - 1 });
 }
 
-function runEffect(play: Play, seat: Seat, effect: Effect, target: TargetId | undefined, self: TargetId | undefined): void {
+function runEffect(play: Play, seat: Seat, effect: Effect, use: Use): void {
   const { state, events, content } = play;
+  const player = state.players[seat];
   if (effect.if && !holds(effect.if, state, seat, content)) return;
-  const ids = 'to' in effect ? reached(play, seat, effect.to, target, self) : [];
+  const ids = 'to' in effect ? reached(play, seat, effect.to, use) : [];
   switch (effect.do) {
     case 'damage':
-      for (const id of ids) damage(play, id, effect.amount, 'effect');
+      for (const id of ids) {
+        const unit = findUnit(state, id);
+        const { amount } = effect.instead && unit && isOfType(unitCard(unit, content), effect.instead.type) ? effect.instead : effect;
+        damage(play, id, amount + (use.extraDamage ?? 0), 'effect');
+      }
       return;
     case 'destroy':
       // Settling comes straight after and sends it away, which is when the event is made.
       for (const id of ids) findUnit(state, id)!.damage = Math.max(findUnit(state, id)!.damage, statsOf(play, id).maxToughness);
       return;
     case 'restore':
-      for (const id of ids) restore(play, id, effect.amount);
+      for (const id of ids) restore(play, id, effect.amount === 'full' ? Infinity : effect.amount);
       return;
     case 'buff':
     case 'giveKeyword':
       for (const id of ids) {
         const unit = findUnit(state, id);
         if (!unit) continue;
-        const buff =
-          effect.do === 'buff'
-            ? { strength: effect.strength ?? 0, toughness: effect.toughness ?? 0, keywords: [], lasts: effect.lasts }
-            : { strength: 0, toughness: 0, keywords: [effect.keyword], lasts: effect.lasts };
+        const buff: Buff = {
+          ...(effect.do === 'buff' ? { strength: effect.strength ?? 0, toughness: effect.toughness ?? 0, keywords: [] } : { strength: 0, toughness: 0, keywords: [effect.keyword] }),
+          lasts: effect.lasts,
+          ...(effect.lasts === 'untilYourNextTurn' ? { until: state.turn + (seat === state.active ? 2 : 1) } : {}),
+        };
         unit.buffs.push(buff);
         // Being given a keyword again brings back one that was used up.
-        unit.lost = unit.lost.filter((k) => !(buff.keywords as Keyword[]).includes(k));
+        unit.lost = unit.lost.filter((k) => !buff.keywords.includes(k));
         events.push({ type: 'buffed', unit: id, ...buff, keywords: [...buff.keywords] });
       }
       return;
@@ -227,17 +244,39 @@ function runEffect(play: Play, seat: Seat, effect: Effect, target: TargetId | un
       for (let i = 0; i < effect.amount && state.phase !== 'over'; i++) draw(play, seat);
       return;
     case 'gainSupply':
-      state.players[seat].supply += effect.amount;
+      player.supply += effect.amount;
       events.push({ type: 'supplyGained', seat, amount: effect.amount });
       return;
+    case 'raiseMaxSupply': {
+      const amount = Math.min(effect.amount, content.rules.maxSupply - player.maxSupply);
+      if (amount <= 0) return;
+      player.maxSupply += amount;
+      events.push({ type: 'maxSupplyRaised', seat, amount });
+      return;
+    }
+    case 'discountHand': {
+      // A computer player thinks ahead with cards it cannot see, and those have no entry in the content.
+      const held = player.hand.filter((c) => content.cards[c.card]?.kind === 'unit');
+      for (const card of held) card.discount = (card.discount ?? 0) + effect.amount;
+      if (held.length > 0) events.push({ type: 'handDiscounted', seat, cards: held.map((c) => c.id), amount: effect.amount });
+      return;
+    }
+    case 'discountNext': {
+      const { amount, type } = effect;
+      if (player.discounts.some((d) => d.type === type && d.amount >= amount)) return;
+      const discount: Discount = { amount, ...(type ? { type } : {}) };
+      player.discounts = [...player.discounts.filter((d) => d.type !== type), discount];
+      events.push({ type: 'discountWaiting', seat, discount: { ...discount } });
+      return;
+    }
   }
 }
 
 /** Runs an ability's effects in order, settling after each. Does nothing once the game is over. */
-function runAbility(play: Play, seat: Seat, ability: Ability, target: TargetId | undefined, self?: TargetId): void {
+function runAbility(play: Play, seat: Seat, ability: Ability, use: Use): void {
   for (const effect of ability.effects) {
     if (play.state.phase === 'over') return;
-    runEffect(play, seat, effect, target, self);
+    runEffect(play, seat, effect, use);
     settle(play);
   }
 }
@@ -248,19 +287,21 @@ export function playCard(play: Play, seat: Seat, id: string, target: TargetId | 
   const index = player.hand.findIndex((c) => c.id === id);
   const [held] = player.hand.splice(index, 1);
   const card = content.cards[held.card];
-  const cost = costOf(held, content);
+  const cost = costOf(held, player.discounts, content);
   player.supply -= cost;
   events.push({ type: 'cardPlayed', seat, id, card: card.id, cost, target: target ?? null });
 
   if (card.kind === 'operation') {
-    runAbility(play, seat, card.play, target);
+    runAbility(play, seat, card.play, { target });
     return;
   }
+  for (const discount of player.discounts.filter((d) => discountFits(d, card))) events.push({ type: 'discountUsed', seat, discount });
+  player.discounts = player.discounts.filter((d) => !discountFits(d, card));
   const at = slot ?? player.units.length;
   const unit = freshUnit(`u${state.nextUnit++}`, card.id, state.turn);
   player.units.splice(at, 0, unit);
   events.push({ type: 'unitDeployed', seat, unit: unit.id, card: card.id, slot: at });
-  if (card.deploy) runAbility(play, seat, card.deploy, target, unit.id);
+  if (card.deploy) runAbility(play, seat, card.deploy, { target, self: unit.id });
 }
 
 export function attack(play: Play, seat: Seat, id: string, target: TargetId): void {
@@ -297,7 +338,7 @@ export function useDirective(play: Play, seat: Seat, target: TargetId | undefine
   player.supply -= cost;
   player.directiveUsed = true;
   play.events.push({ type: 'directiveUsed', seat, cost, target: target ?? null });
-  runAbility(play, seat, ability, target);
+  runAbility(play, seat, ability, { target, extraDamage: directiveDamage(player.units, play.content) });
 }
 
 export function startTurn(play: Play, seat: Seat): void {
@@ -308,8 +349,11 @@ export function startTurn(play: Play, seat: Seat): void {
   player.maxSupply = Math.min(content.rules.maxSupply, player.maxSupply + 1);
   player.supply = player.maxSupply;
   player.directiveUsed = false;
+  for (const { units } of state.players) for (const unit of units) unit.buffs = unit.buffs.filter((b) => b.until !== state.turn);
   events.push({ type: 'turnStarted', seat, turn: state.turn, supply: player.supply });
-  draw(play, seat);
+  // Losing extra Toughness can destroy a damaged unit.
+  settle(play);
+  if (state.phase !== 'over') draw(play, seat);
 }
 
 export function endTurn(play: Play, seat: Seat): void {
@@ -317,14 +361,14 @@ export function endTurn(play: Play, seat: Seat): void {
   for (const { id } of [...state.players[seat].units]) {
     const unit = state.players[seat].units.find((u) => u.id === id);
     const ability = unit && unitCard(unit, content).endOfTurn;
-    if (ability) runAbility(play, seat, ability, undefined, id);
+    if (ability) runAbility(play, seat, ability, { self: id });
   }
   if (state.result) return;
   for (const player of state.players) {
     for (const unit of player.units) unit.buffs = unit.buffs.filter((b) => b.lasts !== 'thisTurn');
   }
   events.push({ type: 'turnEnded', seat });
-  // Losing extra Toughness can destroy a damaged unit.
+  // Here too, losing extra Toughness can destroy a unit.
   settle(play);
   if (state.phase !== 'over') startTurn(play, otherSeat(seat));
 }

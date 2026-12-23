@@ -77,11 +77,13 @@ export function loadChoices(content: Content, storage: Storage | null): Choices 
 
 /**
  * Makes a battle from an older version fit this one. Version 0.2 knew fewer rules: its battles go on with nothing
- * Suppressed and no keyword lost. A unit whose card has less Toughness now keeps at least 1.
+ * Suppressed and no keyword lost. Version 0.6 had no discounts waiting for a unit. A unit whose card has less Toughness
+ * now keeps at least 1.
  */
 export function bringUpToDate(state: GameState, content: Content): void {
   for (const player of state.players) {
     player.lostUnitOn ??= 0;
+    player.discounts ??= [];
     for (const unit of player.units) {
       unit.suppressedOn ??= 0;
       unit.lost ??= [];

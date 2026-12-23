@@ -34,5 +34,71 @@
         ]
       }
     }
+  },
+  {
+    "id": "roosevelt",
+    "name": "Franklin D. Roosevelt",
+    "nation": "United States",
+    "side": "allies",
+    "directive": {
+      "name": "Lend-Lease",
+      "cost": 2,
+      "text": "Your next unit costs 2 less. Waits until used; does not stack.",
+      "ability": {
+        "effects": [
+          { "do": "discountNext", "amount": 2 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "zhukov",
+    "name": "Georgy Zhukov",
+    "nation": "Soviet Union",
+    "side": "allies",
+    "directive": {
+      "name": "Call Up Reserves",
+      "cost": 2,
+      "text": "Deploy a 1/1 Conscript.",
+      "ability": {
+        "effects": [
+          { "do": "deploy", "card": "conscript", "amount": 1 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "yamamoto",
+    "name": "Isoroku Yamamoto",
+    "nation": "Japan",
+    "side": "axis",
+    "directive": {
+      "name": "Carrier Strike",
+      "cost": 2,
+      "text": "Deal 1 damage to an enemy unit or the enemy leader.",
+      "ability": {
+        "target": "enemyUnitOrLeader",
+        "effects": [
+          { "do": "damage", "amount": 1, "to": "target" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mannerheim",
+    "name": "Gustaf Mannerheim",
+    "nation": "Finland",
+    "side": "coBelligerent",
+    "directive": {
+      "name": "Whiteout",
+      "cost": 2,
+      "text": "An enemy unit gets −2 Strength until your next turn.",
+      "ability": {
+        "target": "enemyUnit",
+        "effects": [
+          { "do": "buff", "strength": -2, "to": "target", "lasts": "untilYourNextTurn" }
+        ]
+      }
+    }
   }
 ]

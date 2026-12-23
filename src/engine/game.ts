@@ -42,6 +42,7 @@ export function createGame(setup: { seed: Seed; players: [PlayerSetup, PlayerSet
       supply: 0,
       maxSupply: 0,
       directiveUsed: false,
+      discounts: [],
       attrition: 0,
       lostUnitOn: 0,
       swapped: false,
