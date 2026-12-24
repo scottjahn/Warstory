@@ -287,6 +287,19 @@ enemies and the one at Suomussalmi are a little stronger. With the new decks Nor
 
 **Decide first:** the look, from two or three sample units on a real board, before all of them are made.
 
+*Ready to decide, 24 December 2026 (0.8.1).* The test bench has a section "Units in 3D" with three looks to try, and the choice
+counts for every battle on that device. The flat board stays the standard until one is chosen:
+- **Poster:** each side in its leader's colour, with ink lines, like the cards
+- **Painted:** real camouflage and colours, like a painted model kit
+- **Game pieces:** each side moulded in one colour, on a campaign map
+
+*Made so far, in every look:* a model for each of the five unit types, and own models for the Tiger I, the Spitfire and HMS
+Warspite. Deploying, attacks for all five types, hits, destroyed units and the Air Strike. The unit's card on mouseover. The
+3D part is 0.62 MB (0.16 MB to download) and works offline.
+
+*After the choice:* the other operations, the Directives, repairs and new keywords, own models for the other famous units, a
+setting for the flat board outside the test bench, and the speed on a real phone.
+
 **Done when** every card in the game has its own attack or effect, a battle holds 30 pictures a second on your phone with
 12 units in play, the numbers can still be read at 360 pixels wide, and the 3D part is under 2 MB and works offline.
 

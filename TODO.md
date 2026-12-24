@@ -8,8 +8,8 @@ Notes from play testing, and requests for later. Milestones are in `MILESTONES.m
   too hard or right, and whether the special rule felt like that battle
 - Watch: Ambush may be too strong on defence (22 December 2026). The balance report says it is the 88 mm Gun and not Ambush:
   Spitfire Squadron has it too and is only average. The gun is weaker since version 0.4, so see whether it still feels unfair
-- Units become 3D models on the board when played, with the original card on mouseover (milestone 9)
-- Animations for attacks and effects, such as an aircraft that flies in and bombs for Air Strike (milestone 9)
+- Choose the look of the units in 3D: poster, painted or game pieces (test bench, "Units in 3D"; milestone 9)
+- Animations for the other operations and the Directives. Attacks and Air Strike have theirs (milestone 9)
 
 ## Done
 

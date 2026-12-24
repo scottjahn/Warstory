@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { content } from '../../content';
 import { rulesInWords, type CampaignBattle } from '../../content/campaigns';
-import { attackBar, costOf, directiveDamage, leaderTarget, legalCommands, otherSeat, preview, sideRules, turnsToHold, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
+import { attackBar, costOf, directiveDamage, isSuppressed, leaderTarget, legalCommands, otherSeat, preview, sideRules, turnsToHold, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
 import type { Battle } from '../../game/battle';
 import type { Room } from '../../game/online/protocol';
 import { TYPE_NAMES } from '../../content/keywords';
 import { History } from '../campaign/History';
 import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
 import { Clock, TimeWarning } from '../online/Clock';
+import { currentBoard } from './currentBoard';
 import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
 import { CloseUp, type Look } from './CloseUp';
 import { CopyGame } from './CopyGame';
 import { Dialog } from './Dialog';
+import { HoverCard, useHover } from './HoverCard';
 import { LogLines, LogSheet } from './Log';
+import { Models } from './models/Models';
 import { Opening } from './Opening';
 import { useGestures, type Drop, type Source } from './useGestures';
 
@@ -86,6 +89,9 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   const [sheet, setSheet] = useState<'log' | null>(null);
   const [resultSeen, setResultSeen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const [board] = useState(currentBoard);
+  /** The models can be seen, so the units need no pictures of their own. */
+  const [modelled, setModelled] = useState(false);
   const { you, opponent } = view;
 
   // Everything stays lit while the player's own action is being shown. Touching the screen hurries that along, and the
@@ -106,7 +112,9 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   const outcomeFor = (id: TargetId): Outcome | undefined => aims.get(id)?.outcome ?? (expected?.changes[id] ? expected : undefined);
   const attacker = selection?.kind === 'unit' ? selection.id : null;
 
-  useEffect(() => lunge(root.current, events), [frame, events]);
+  useEffect(() => {
+    if (!modelled) lunge(root.current, events);
+  }, [frame, events, modelled]);
 
   function select(next: Selection): void {
     setSelection(next);
@@ -160,10 +168,30 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
     onLook: lookAt,
   });
 
+  const hover = useHover();
+
   const targeted = events.find((e) => e.type === 'cardPlayed' || e.type === 'directiveUsed');
   const marked = targeted && 'target' in targeted && targeted.seat !== view.seat ? targeted.target : null;
   const cheaper = events.flatMap((e) => (e.type === 'handDiscounted' && e.cards ? e.cards : []));
   const drawn = events.flatMap((e) => (e.type === 'cardDrawn' && e.card ? [e.card.id] : []));
+
+  /** The same as the units on the page, for the models that stand for them. */
+  const onBoard = (units: Unit[], mine: boolean) =>
+    units.map((unit) => {
+      const { type } = unitCard(unit, content);
+      const { keywords } = unitStats(unit, units, content);
+      const selected = selection !== null && 'id' in selection && selection.id === unit.id;
+      return {
+        id: unit.id,
+        card: unit.card,
+        type,
+        mine,
+        ring: aims.has(unit.id) || marked === unit.id ? ('aim' as const) : selected ? ('selected' as const) : mine && myTurn && !attackBar(unit, view, content) ? ('usable' as const) : null,
+        state: isSuppressed(unit, view.turn) ? ('suppressed' as const) : keywords.includes('concealed') ? ('concealed' as const) : ('plain' as const),
+        guard: keywords.includes('guard'),
+        dugIn: keywords.includes('dugIn'),
+      };
+    });
 
   const row = (units: Unit[], mine: boolean) => (
     <div className={`row ${mine ? 'mine' : 'theirs'}${mine && plain?.type === 'play' ? ' open' : ''}`} aria-label={mine ? 'Your units' : 'Enemy units'} role="group" onClick={(e) => e.target === e.currentTarget && (mine && plain?.type === 'play' && aims.size === 0 ? act(plain) : select(null))}>
@@ -268,12 +296,16 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   return (
     <div
       ref={root}
-      className={`battle you-${you.leader} against-${opponent.leader}${drag ? ' dragging' : ''}`}
+      className={`battle you-${you.leader} against-${opponent.leader}${drag ? ' dragging' : ''}${modelled ? ` modelled ${board}` : ''}`}
       {...handlers}
+      {...(modelled ? hover.handlers : {})}
       onPointerDownCapture={() => battle.hurry()}
       onKeyDown={(e) => e.key === 'Escape' && select(null)}
     >
       <h1 className="sr-only">{`${lastName(you.leader)} against ${enemyName(view)}`}</h1>
+      {board !== 'flat' && (
+        <Models look={board} battle={root} nations={{ mine: you.leader, theirs: opponent.leader }} seat={view.seat} units={[...onBoard(opponent.units, false), ...onBoard(you.units, true)]} events={events} frame={frame} onReady={setModelled} />
+      )}
       {bar(false)}
       {row(opponent.units, false)}
       <section className="desk" aria-label="Orders">
@@ -311,6 +343,7 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
         <LogLines log={log} />
       </aside>
 
+      {modelled && !drag && hover.at && <HoverCard units={[...you.units, ...opponent.units]} at={hover.at} />}
       {drag && <DragLine drag={drag} card={drag.source.startsWith('card:') ? content.cards[you.hand.find((c) => `card:${c.id}` === drag.source)?.card ?? ''] : undefined} aiming={aims.size > 0} />}
       <p className="sr-only" aria-live="polite">{log.at(-1)}</p>
 

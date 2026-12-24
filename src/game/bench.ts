@@ -45,6 +45,13 @@ export const emptyBench = (): BenchSetup => ({
   enemyPlays: false,
 });
 
+/** Every model there is, for choosing how they should look. */
+export const modelBench = (): BenchSetup => ({
+  you: { leader: 'churchill', life: 22, supply: 10, units: units('rifle-squad', 'spitfire-squadron', 'medium-tank', 'hms-warspite', 'field-gun'), hand: ['air-strike', 'air-strike', 'destroyer', 'light-tank', 'fighter-patrol', 'veteran-infantry', 'field-gun'] },
+  enemy: { leader: 'rommel', life: 22, supply: 10, units: units('veteran-infantry', 'tiger-i', 'fighter-patrol', '88-mm-gun', 'destroyer'), hand: ['air-strike', 'medium-bomber', 'rifle-squad'] },
+  enemyPlays: true,
+});
+
 export interface BenchCase {
   name: string;
   /** What to do, and what the rules say should come of it. */

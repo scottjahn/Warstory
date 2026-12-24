@@ -8,7 +8,8 @@ export default defineConfig(({ command, isSsrBuild }) => ({
   base: './',
   plugins: [react(), ...(isSsrBuild ? [] : [offlineCopy()])],
   define: command === 'build' ? { __WARSTORY_RULES__: JSON.stringify(rulesPrint()) } : {},
-  build: { copyPublicDir: !isSsrBuild },
+  // The models come in a file of their own, which is only fetched when they are wanted.
+  build: { copyPublicDir: !isSsrBuild, chunkSizeWarningLimit: 800 },
   // The server becomes one file with nothing to install beside it.
   ssr: isSsrBuild ? { noExternal: true } : {},
   // To play online while developing, run `npm run server` beside `npm run dev`.

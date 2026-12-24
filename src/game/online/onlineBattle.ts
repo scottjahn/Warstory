@@ -3,6 +3,7 @@ import { validate, type Command, type Content, type PlayerView } from '../../eng
 import type { Battle, BattleOptions } from '../battle';
 import { framesFor, type Frame } from '../playback';
 import { newStage } from '../stage';
+import { modelPace } from '../staging';
 import type { ServerMessage } from './protocol';
 
 export interface OnlineBattle extends Battle {
@@ -91,7 +92,7 @@ export function onlineBattle(first: Extract<ServerMessage, { type: 'welcome' }>,
       if (pace !== 'instant') {
         // The step that hands over the turn can be hurried along, like the player's own.
         const theirs = before.phase === 'main' && before.active !== before.seat && view.active !== view.seat;
-        stage.add(framesFor(before, view, message.events).map((frame) => ({ ...frame, theirs })));
+        stage.add(framesFor(before, view, message.events, pace === 'models' ? modelPace : undefined).map((frame) => ({ ...frame, theirs })));
       }
       if (idle) advance();
       askNext();

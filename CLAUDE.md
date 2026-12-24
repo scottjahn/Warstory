@@ -36,6 +36,9 @@ next. Scott's notes from testing go in `TODO.md`.
 - **The screens do no rules maths.** They ask `legalCommands`, `validate`, `preview` and `unitStats`.
 - **The battle screen never scrolls and must fit 360 x 560** with 6 units a side and 8 cards in hand, each at least 44
   pixels from the next. Check that size, a phone on its side, a tablet and a desktop after changing it.
+- **Models never decide anything.** `src/ui/battle/models/` shows the units and events it is given at the places the page has
+  for them. The flat board has to keep working without it, and nothing outside that folder may import three.js: it is
+  fetched only when wanted. A frame's length with models is in `src/game/staging.ts`.
 - **The computer player counts steps, never time,** so it plays the same on every device and in every test.
 - **Interface tests find things by accessible name,** so every button needs one that says what it does right now.
 - **The server believes nothing a browser says.** `readClientMessage` in `protocol.ts` copies out the fields it knows, so a new
@@ -78,12 +81,12 @@ next. Scott's notes from testing go in `TODO.md`.
   animation frames, `stage.ts` shows them one after another, `saves.ts` the battle kept in the browser, `decks.ts` the player's own decks, `deckCode.ts` a deck as a
   short code, `progress.ts` which campaign battles were won, `log.ts` the battle log, `record.ts` a game as text and
   back, `opponent.ts` the computer player in its web worker,
-  `bench.ts` the test bench and its odd cases. `online/`: `protocol.ts` every message, `session.ts` the connection and the seat,
+  `bench.ts` the test bench and its odd cases, `board.ts` the chosen board, `staging.ts` how long models take. `online/`: `protocol.ts` every message, `session.ts` the connection and the seat,
   `onlineBattle.ts` a battle on a server with the same face as `battle.ts`
 - `src/server/`: `match.ts` two seats and a game, `lobby.ts` rooms, keys and the clock, `store.ts` matches on disk, `app.ts`
   pages and sockets, `main.ts` the settings. `server/` has the Dockerfile and the hosting notes
 - `src/runner/`: headless games, the balance report, learning and the crowd
-- `src/ui/`: React screens; `battle/` is the battle screen, `decks/` the leader screen and deck builder, `campaign/` the overview of
+- `src/ui/`: React screens; `battle/` is the battle screen, `battle/models/` the units in 3D, `decks/` the leader screen and deck builder, `campaign/` the overview of
   all six wars, the maps and their coasts, `online/` making and joining games, `Picks.tsx` choosing a leader and deck, `address.ts` which
   screen is open, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
   and updating

@@ -11,6 +11,7 @@ import { addProgress } from './progress';
 import { moveText, type GameRecord } from './record';
 import { saveBattle, type SavedBattle, type Storage } from './saves';
 import { newStage, type BattleSnapshot } from './stage';
+import { modelPace } from './staging';
 
 export interface Battle {
   subscribe(listener: () => void): () => void;
@@ -33,8 +34,8 @@ export interface BattleOptions {
   content: Content;
   opponent: Opponent;
   storage: Storage | null;
-  /** `instant` shows nothing on the way, for tests. */
-  pace?: 'normal' | 'instant';
+  /** `models` leaves time for what the models on the board do. `instant` shows nothing on the way, for tests. */
+  pace?: 'normal' | 'models' | 'instant';
 }
 
 /** The least time each of the computer's actions takes, so a person can follow. */
@@ -78,13 +79,13 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
     // At the same moment as the save goes, so that a page closed too soon cannot lose the victory.
     if (campaign && state.result?.winner === human) addProgress({ [campaign]: level }, storage);
     saveBattle({ state, human, log, level, record, ...(campaign ? { campaign } : {}) }, storage);
-    if (pace === 'normal') stage.add(framesFor(before, after, events));
+    if (pace !== 'instant') stage.add(framesFor(before, after, events, pace === 'models' ? modelPace : undefined));
   }
 
   /** Shows the next frame, or lets the computer move, or hands over to the player. */
   function advance(): void {
     if (stage.next(advance)) return;
-    if (waitsFor(computer) && pace === 'normal') {
+    if (waitsFor(computer) && pace !== 'instant') {
       stage.show(viewFor(state, human), []);
       // The screen is drawn first, in case the computer has to think here and not in a worker.
       stage.after(0, () => computerMoves(THINKING));

@@ -166,8 +166,21 @@ battle (`src/game/online/onlineBattle.ts`) has the same face, and both show thei
    happen together, such as both hits of an attack, share a frame.
 3. The screen draws one frame at a time. CSS animates whatever its events mention.
 4. The player can act again without waiting for their own animations. The opponent's moves are always shown in full.
+   With models on the board the frames last as long as the models need: `src/game/staging.ts` says when each shot arrives.
 5. The opponent may answer later instead of at once, so the computer can think in a web worker and online play can use the
    same door. An answer that comes after the player has conceded or left is ignored.
+
+**Models on the board.** `src/ui/battle/models/` draws the units in 3D with three.js, on one canvas between the ground and the
+page's own numbers, signs and names. It is a file of its own, loaded only when a look
+is chosen; the installed game keeps a copy for playing offline.
+
+- **The page decides where everything is.** `board.ts` measures each unit's place on the page and puts the model there, so
+  the layout, the touch targets and the spoken names are the same with and without models.
+- **It only shows events.** It gets the units and events of a frame and never knows more than the page does.
+- **It draws only while something moves.** A resting board costs no battery.
+- **Models are code:** `units.ts` puts them together from simple shapes in `kit.ts`, so there are no files to load. A unit
+  without a model of its own gets the one for its type. `looks.ts` gives them their colours and light.
+- **The flat board takes over** when the device cannot draw 3D, takes its graphics memory back, or asks for less motion.
 
 **Copied games.** A battle remembers its seed, both decks and every command. "Copy this game" writes the log for people and
 one `Replay:` line from which `npm run headless -- --replay` plays it again exactly, on the same version of the game.

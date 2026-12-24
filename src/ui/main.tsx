@@ -6,6 +6,7 @@ import { App } from './App';
 import { keepOnDevice } from './install';
 import './styles.css';
 import './battle/battle.css';
+import './battle/models/models.css';
 import './decks/decks.css';
 import './online/online.css';
 import './campaign/campaign.css';

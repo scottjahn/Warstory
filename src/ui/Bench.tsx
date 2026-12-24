@@ -3,10 +3,13 @@ import { useState } from 'react';
 import { content } from '../content';
 import type { Card } from '../engine';
 import { openBattle, type Battle, type BattleOptions } from '../game/battle';
-import { BENCH_CASES, benchGame, emptyBench, passes, setupFor, type BenchCase, type BenchSetup, type BenchSide } from '../game/bench';
+import { BOARDS, loadBoard, saveBoard, type Board } from '../game/board';
+import { BENCH_CASES, benchGame, emptyBench, modelBench, passes, setupFor, type BenchCase, type BenchSetup, type BenchSide } from '../game/bench';
 import { opponentAt } from '../game/opponent';
+import { browserStorage } from '../game/saves';
 import { BattleScreen } from './battle/BattleScreen';
 import { FullCard } from './battle/cards';
+import { paceFor } from './battle/currentBoard';
 
 const { boardLimit, handLimit, maxSupply, startingLife } = content.rules;
 const byName = (a: Card, b: Card) => a.name.localeCompare(b.name);
@@ -14,14 +17,17 @@ const allCards = Object.values(content.cards).sort(byName);
 const unitCards = allCards.filter((c) => c.kind === 'unit');
 const POOLS = [...Object.values(content.leaders).map((l) => ({ id: l.id, name: l.name })), { id: 'common', name: 'Common' }, { id: 'token', name: 'Made by the game' }];
 
+const BOARD_NAMES: Record<Board, string> = { flat: 'Flat, as before', poster: 'Poster models', painted: 'Painted models', pieces: 'Game pieces' };
+
 export function Bench({ pace = 'normal' }: { pace?: BattleOptions['pace'] }) {
   const [setup, setSetup] = useState<BenchSetup>(emptyBench);
   const [trying, setTrying] = useState<BenchCase | null>(null);
+  const [board, setBoard] = useState(() => loadBoard(browserStorage()));
   const [battle, setBattle] = useState<{ id: number; battle: Battle } | null>(null);
 
   function start(from: BenchSetup): void {
     battle?.battle.leave();
-    const next = openBattle({ state: benchGame(from, content), human: 0, log: [], level: 'normal' }, { content, opponent: from.enemyPlays ? opponentAt('normal') : passes, storage: null, pace });
+    const next = openBattle({ state: benchGame(from, content), human: 0, log: [], level: 'normal' }, { content, opponent: from.enemyPlays ? opponentAt('normal') : passes, storage: null, pace: paceFor(pace) });
     setBattle({ id: (battle?.id ?? 0) + 1, battle: next });
   }
   function leave(): void {
@@ -87,6 +93,36 @@ export function Bench({ pace = 'normal' }: { pace?: BattleOptions['pace'] }) {
     <main className="menu-page bench">
       <h1>Test bench</h1>
       <p>Try a ready-made case, or put any cards on the table yourself. Your saved battle is not touched.</p>
+      <section aria-label="Board">
+        <h2>Units in 3D</h2>
+        <p>Three looks to choose from. Your choice counts for every battle on this device.</p>
+        <div className="bench-cases">
+          {BOARDS.map((b) => (
+            <button
+              key={b}
+              type="button"
+              aria-pressed={board === b}
+              onClick={() => {
+                saveBoard(b, browserStorage());
+                setBoard(b);
+              }}
+            >
+              {BOARD_NAMES[b]}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => {
+            setTrying(null);
+            setSetup(modelBench());
+            start(modelBench());
+          }}
+        >
+          Try all the models
+        </button>
+      </section>
       <section aria-label="Cases">
         <h2>Cases</h2>
         <div className="bench-cases">

@@ -136,9 +136,10 @@ const LENGTH: Partial<Record<Look, number>> = {
 };
 
 /** Cards the opponent plays are held up long enough to read. */
-const THEIR_CARD = 1100;
+export const THEIR_CARD = 1100;
 
-export function framesFor(before: PlayerView, after: PlayerView, events: GameEvent[]): Frame[] {
+/** `longer` gives the time for what takes longer to show than on the flat board. */
+export function framesFor(before: PlayerView, after: PlayerView, events: GameEvent[], longer?: (event: GameEvent, view: PlayerView) => number | undefined): Frame[] {
   // Opening cards change hands before play begins, so there is nothing to follow; just show the result.
   let view = before.phase === 'swap' ? after : before;
   const following = before.phase !== 'swap';
@@ -152,7 +153,8 @@ export function framesFor(before: PlayerView, after: PlayerView, events: GameEve
     if (TOGETHER.includes(look) && !(apart && look === 'hit')) while (end < events.length && lookOf(events[end]) === look) end++;
     const group = events.slice(i, end);
     const next = following ? group.reduce(applyEvent, view) : view;
-    const ms = type === 'cardPlayed' ? (group[0] as { seat: Seat }).seat === before.seat ? 0 : THEIR_CARD : (LENGTH[look] ?? 0);
+    const usual = type === 'cardPlayed' ? ((group[0] as { seat: Seat }).seat === before.seat ? 0 : THEIR_CARD) : (LENGTH[look] ?? 0);
+    const ms = Math.max(usual, (following && longer?.(group[0], view)) || 0);
     // A unit on its way out stays on screen while it is shown going, and is gone in the next frame.
     if (ms > 0) frames.push({ view: type === 'unitDestroyed' || type === 'returned' ? view : next, events: group, ms });
     view = next;
