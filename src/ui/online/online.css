@@ -79,3 +79,67 @@
   align-self: flex-start;
   font-size: 1.5rem;
 }
+
+/* What players say to each other */
+.said {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  width: max-content;
+  max-width: min(92vw, 22rem);
+  padding: 0.45rem 0.8rem;
+  transform: translateX(-50%);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  pointer-events: none;
+  animation: say 0.25s ease-out;
+}
+.said.theirs {
+  top: 3.4rem;
+}
+.said.mine {
+  bottom: 35%;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.6rem) scale(0.92);
+  }
+}
+.note > .talk {
+  align-self: center;
+  flex: none;
+  width: 5.4rem;
+  padding: 0.3rem 0.4rem;
+  line-height: 1.05;
+}
+.phrases .choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.phrases .check {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.0625rem;
+}
+.phrases .check input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--go);
+}
+@media (max-height: 420px) {
+  .phrases .choices {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .phrases {
+    width: min(100%, 44rem);
+  }
+}

@@ -6,9 +6,16 @@ import type { Content, PlayerSetup } from '../../engine';
 import type { BattleOptions } from '../battle';
 import type { Storage } from '../saves';
 import { onlineBattle, type OnlineBattle } from './onlineBattle';
-import type { ClientMessage, GameNow, Room, ServerMessage } from './protocol';
+import type { ClientMessage, GameNow, Phrase, Room, ServerMessage } from './protocol';
 import { loadSeat, saveSeat } from './seat';
 import { socketAddress } from './server';
+
+/** `id` counts, so that the same words twice are two things said. */
+export interface Said {
+  id: number;
+  mine: boolean;
+  phrase: Phrase;
+}
 
 export interface OnlineSnapshot {
   /** `lost` keeps trying by itself. `outdated` and `replaced` have stopped for good. */
@@ -22,6 +29,10 @@ export interface OnlineSnapshot {
   /** Something was asked for and has not been answered. */
   asking: boolean;
   room: Room | null;
+  /** The last thing said in this room. */
+  said: Said | null;
+  /** This player does not want to see what the other one says. */
+  muted: boolean;
   /** `id` changes with every new game. */
   battle: { id: number; battle: OnlineBattle } | null;
   /** When time runs out for whoever is to move, on this device's own clock. */
@@ -41,6 +52,8 @@ export interface Session {
   join(code: string, name: string, deck: PlayerSetup): void;
   quickMatch(deck: PlayerSetup, createKey: string): void;
   rematch(): void;
+  say(phrase: Phrase): void;
+  mute(muted: boolean): void;
   /** Gives up the seat. */
   leave(): void;
 }
@@ -71,12 +84,13 @@ export function openSession({ server, build, content, storage, pace = 'normal', 
   };
   // Also kept here, for browsers that store nothing.
   let key = storedKey();
-  let state: OnlineSnapshot = { link: 'connecting', seated: key !== undefined, needsKey: false, version: '', asking: false, room: null, battle: null, deadline: null, warned: false, notice: '' };
+  let state: OnlineSnapshot = { link: 'connecting', seated: key !== undefined, needsKey: false, version: '', asking: false, room: null, said: null, muted: false, battle: null, deadline: null, warned: false, notice: '' };
   let socket: Socket | null = null;
   let tries = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let doubt: ReturnType<typeof setTimeout> | undefined;
   let battles = 0;
+  let sayings = 0;
   let game = 0;
 
   function change(part: Partial<OnlineSnapshot>): void {
@@ -134,7 +148,7 @@ export function openSession({ server, build, content, storage, pace = 'normal', 
     // Another window may have taken a new seat since.
     if (loadSeat(storage)?.key === held) saveSeat(null, storage);
     state.battle?.battle.leave();
-    change({ seated: false, asking: false, room: null, battle: null, deadline: null, warned: false, notice });
+    change({ seated: false, asking: false, room: null, said: null, muted: false, battle: null, deadline: null, warned: false, notice });
   }
 
   function hear(message: ServerMessage): void {
@@ -154,6 +168,9 @@ export function openSession({ server, build, content, storage, pace = 'normal', 
         return change({ seated: true, asking: false, notice: '' });
       case 'room':
         return change({ room: message.room });
+      case 'said':
+        if (message.mine || !state.muted) change({ said: { id: ++sayings, mine: message.mine, phrase: message.phrase } });
+        return;
       case 'welcome':
         if (state.battle && message.game === game) {
           change({ ...now(message), notice: '' });
@@ -211,12 +228,14 @@ export function openSession({ server, build, content, storage, pace = 'normal', 
       drop();
       state.battle?.battle.leave();
       game = 0;
-      change({ link: 'connecting', asking: false, room: null, battle: null, deadline: null });
+      change({ link: 'connecting', asking: false, room: null, said: null, battle: null, deadline: null });
     },
     create: (name, deck, createKey) => ask({ type: 'create', name, deck, ...(createKey ? { createKey } : {}) }),
     join: (code, name, deck) => ask({ type: 'join', code, name, deck }),
     quickMatch: (deck, createKey) => ask({ type: 'quickMatch', deck, ...(createKey ? { createKey } : {}) }),
     rematch: () => send({ type: 'rematch' }),
+    say: (phrase) => send({ type: 'say', phrase }),
+    mute: (muted) => change({ muted, ...(muted && !state.said?.mine ? { said: null } : {}) }),
     leave() {
       send({ type: 'leave' });
       forget('');

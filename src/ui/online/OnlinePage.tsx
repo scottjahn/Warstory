@@ -153,7 +153,7 @@ function Connected({ server, code, pace, decks, settings, onSettings, onOtherSer
       <BattleScreen
         key={battle.id}
         battle={battle.battle}
-        online={{ connected: link === 'on', deadline: online.deadline, warned: online.warned, room, onRematch: session.rematch }}
+        online={{ connected: link === 'on', deadline: online.deadline, warned: online.warned, room, onRematch: session.rematch, talk: { said: online.said, muted: online.muted, onSay: session.say, onMute: session.mute } }}
         onAgain={session.rematch}
         onLeave={leave}
         exit="Main menu"

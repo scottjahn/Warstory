@@ -218,6 +218,42 @@ describe('an online battle', () => {
     expect(back.now().view.active).toBe(back.now().view.seat);
   });
 
+  it('has phrases instead of a chat, and the other player can be muted', async () => {
+    const ben = await playing();
+    const said = () => document.querySelector('.said')?.textContent ?? null;
+    ben.say({ type: 'say', phrase: 'hello' });
+    wait(200);
+    expect(said()).toBe('Ben says: Hello, and good luck.');
+    wait(5000);
+    expect(said()).toBeNull();
+    // One's own leader has them too.
+    press(/^You, Churchill/);
+    press(/^Say something$/);
+    press(/^Nice move\.$/);
+    expect(ben.last('said')).toEqual({ type: 'said', mine: false, phrase: 'nice' });
+    expect(said()).toBe('You say: Nice move.');
+    // Only one at a time.
+    press(/^Say something$/);
+    expect(find(/^Thank you\.$/)).toBeUndefined();
+    wait(4000);
+    expect(find(/^Thank you\.$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show me what they say' }));
+    press(/^Close$/);
+    wait(1000);
+    ben.say({ type: 'say', phrase: 'mistake' });
+    wait(200);
+    expect(said()).toBeNull();
+    ben.act({ type: 'concede' });
+    wait(200);
+    press(/^Say something$/);
+    press(/^Good game\.$/);
+    expect(ben.last('said')).toMatchObject({ phrase: 'goodGame' });
+    // Nobody is there to hear any more.
+    ben.say({ type: 'leave' });
+    wait(200);
+    expect(find(/^Say something$/)).toBeUndefined();
+  });
+
   it('can be left for the main menu and taken up again', async () => {
     const ben = await playing();
     press(/^Battle log and menu$/);

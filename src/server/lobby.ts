@@ -4,7 +4,7 @@
  */
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { deckProblems, type Content, type PlayerSetup, type RngState, type Seat } from '../engine';
-import { CODE_LENGTH, CODE_LETTERS, readClientMessage, type ClientMessage, type GameNow, type Room, type ServerMessage } from '../game/online/protocol';
+import { CODE_LENGTH, CODE_LETTERS, PHRASE_GAP, readClientMessage, type ClientMessage, type GameNow, type Room, type ServerMessage } from '../game/online/protocol';
 import { begin, gameFor, isPlaying, newPlace, play, timeUp, type Match, type News } from './match';
 import type { Store } from './store';
 
@@ -99,6 +99,7 @@ export class Lobby {
     let at: { room: OpenRoom; seat: Seat } | null = null;
     let messages = 0;
     let since = Date.now();
+    let lastSaid = 0;
 
     /** The seat this connection holds, unless the room has gone or the seat was opened somewhere else. */
     const held = () => (at && this.rooms.get(at.room.match.code) === at.room && at.room.links[at.seat] === link ? at : null);
@@ -128,6 +129,11 @@ export class Lobby {
           return this.command(room, seat, message);
         case 'rematch':
           return this.rematch(room, seat);
+        case 'say':
+          // Sooner than any page allows, so it is not passed on. The page still has to hear that the connection works.
+          if (Date.now() - lastSaid < PHRASE_GAP - GRACE) return link.send({ type: 'pong' });
+          lastSaid = Date.now();
+          return room.links.forEach((to, n) => to?.send({ type: 'said', mine: n === seat, phrase: message.phrase }));
         case 'leave':
           at = null;
           return this.leave(room, seat);

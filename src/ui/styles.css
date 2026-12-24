@@ -76,6 +76,8 @@ button:disabled {
 .menu-page button,
 .dialog > button,
 .dialog footer button,
+.dialog .choices button,
+.note > .talk,
 .play,
 .end-turn {
   min-height: 2.75rem;

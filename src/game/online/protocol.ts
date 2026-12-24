@@ -18,6 +18,21 @@ export function readCode(text: string): string | null {
   return CODE.test(code) ? code : null;
 }
 
+/** All that players can say to each other. */
+export const PHRASES = {
+  hello: 'Hello, and good luck.',
+  thinking: 'Give me a moment.',
+  sorry: 'Sorry, I was away.',
+  nice: 'Nice move.',
+  surprise: 'I did not see that coming.',
+  mistake: 'That was a mistake.',
+  thanks: 'Thank you.',
+  goodGame: 'Good game.',
+} as const;
+export type Phrase = keyof typeof PHRASES;
+/** Milliseconds from one phrase of a player to their next. */
+export const PHRASE_GAP = 4000;
+
 export type ClientMessage =
   /** `build` says which rules this copy of the game has; `key` is a seat's private key. */
   | { type: 'hello'; build: string; key?: string }
@@ -28,6 +43,7 @@ export type ClientMessage =
   /** `number` counts this player's commands in this game from 1, so that one sent twice counts once. */
   | { type: 'command'; game: number; number: number; command: Command }
   | { type: 'rematch' }
+  | { type: 'say'; phrase: Phrase }
   | { type: 'leave' }
   /** Asks for a `pong`, to find out whether the connection still works. */
   | { type: 'ping' };
@@ -75,6 +91,8 @@ export type ServerMessage =
   | ({ type: 'welcome'; log: string[] } & GameNow)
   /** One step of the game. `log` is what it adds. */
   | ({ type: 'update'; events: GameEvent[]; log: string[] } & GameNow)
+  /** Somebody in the room said something: the other player, or this one, who hears it back. */
+  | { type: 'said'; mine: boolean; phrase: Phrase }
   | { type: 'rejected'; message: string }
   /** The seat is no more. `message` says why, or is empty when the player gave it up. */
   | { type: 'gone'; message: string }
@@ -168,6 +186,8 @@ export function readClientMessage(raw: string): ClientMessage | null {
       const number = count(value.number, 1e6);
       return command && game !== undefined && number !== undefined ? { type: 'command', game, number, command } : null;
     }
+    case 'say':
+      return typeof value.phrase === 'string' && Object.hasOwn(PHRASES, value.phrase) ? { type: 'say', phrase: value.phrase as Phrase } : null;
     case 'rematch':
     case 'leave':
     case 'ping':

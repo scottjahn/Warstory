@@ -7,7 +7,7 @@ import { randomCommand } from '../src/ai/randomPlayer';
 import { content } from '../src/content';
 import { legalCommands, seedRng, viewFor, type Content, type GameEvent, type RngState, type Seat } from '../src/engine';
 import { applyEvent } from '../src/game/playback';
-import { cleanName, readClientMessage, readCode, type ServerMessage } from '../src/game/online/protocol';
+import { cleanName, PHRASE_GAP, readClientMessage, readCode, type ServerMessage } from '../src/game/online/protocol';
 import type { Lobby } from '../src/server/lobby';
 import { diskStore } from '../src/server/store';
 import { memoryStore, newLobby, pair, player, setupFor, type Player } from './onlineFixture';
@@ -285,6 +285,34 @@ describe('messages that are repeated or tampered with', () => {
     expect(shy.heard).toEqual([]);
     for (let i = 0; i < 100; i++) shy.raw('nonsense');
     expect(shy.isOpen()).toBe(false);
+  });
+});
+
+describe('phrases', () => {
+  const heardBy = (p: Player) => p.heard.flatMap((m) => (m.type === 'said' ? [[m.mine ? 'me' : 'them', m.phrase]] : []));
+
+  it('reach both players, and nothing but the fixed ones does', () => {
+    const [ada, ben] = pair(lobby);
+    ada.say({ type: 'say', phrase: 'hello' });
+    ben.say({ type: 'say', phrase: 'thanks' });
+    expect(heardBy(ada)).toEqual([['me', 'hello'], ['them', 'thanks']]);
+    expect(heardBy(ben)).toEqual([['them', 'hello'], ['me', 'thanks']]);
+    vi.advanceTimersByTime(PHRASE_GAP);
+    for (const phrase of ['You are bad at this', 'toString', '__proto__', '', 7, null, ['hello']]) ada.say({ type: 'say', phrase });
+    expect(heardBy(ben)).toHaveLength(2);
+  });
+
+  it('cannot be sent one after another, and change nothing in the game', () => {
+    const [ada, ben] = pair(lobby);
+    const before = JSON.stringify(store.match());
+    for (let i = 0; i < 5; i++) ada.say({ type: 'say', phrase: 'hello' });
+    expect(heardBy(ben)).toHaveLength(1);
+    // Every message gets an answer, or the page would think the connection dead.
+    expect(messagesOf(ada, 'pong')).toBe(4);
+    vi.advanceTimersByTime(PHRASE_GAP);
+    ada.say({ type: 'say', phrase: 'hello' });
+    expect(heardBy(ben)).toHaveLength(2);
+    expect(JSON.stringify(store.match())).toBe(before);
   });
 });
 

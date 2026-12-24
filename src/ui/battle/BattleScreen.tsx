@@ -9,6 +9,7 @@ import { TYPE_NAMES } from '../../content/keywords';
 import { History } from '../campaign/History';
 import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
 import { Clock, TimeWarning } from '../online/Clock';
+import { Bubble, TalkButton, type Talk } from '../online/Phrases';
 import { SettingsButton } from '../SettingsDialog';
 import { wantsStillness } from '../settings';
 import { hush, play } from '../sound/player';
@@ -63,11 +64,15 @@ export interface OnlineStatus {
   /** This player's time ran out last turn. */
   warned: boolean;
   room: Room;
+  talk: Talk;
   onRematch: () => void;
 }
 
 /** Someone playing online, by name if they gave one. */
 const nameOf = ({ opponent }: Room): string => opponent?.name || 'The other player';
+
+/** There is somebody to hear it. */
+const canTalk = ({ connected, room: { opponent } }: OnlineStatus): boolean => connected && !!opponent?.here && !opponent.left;
 
 /** What a campaign battle has besides the game itself. */
 export interface Story {
@@ -390,6 +395,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
       {teaching && <Pointer at={find(pickedUp ? teaching.then!.spot : teaching.spot)} within={root} />}
       <p className="sr-only" aria-live="polite">{log.at(-1)}</p>
 
+      {online && <Bubble said={online.talk.said} name={nameOf(online.room)} />}
       {online && <TimeWarning deadline={myTurn ? online.deadline : null} />}
 
       {view.phase === 'swap' && !you.swapped && (online?.connected ?? true) && <Opening view={view} battle={story?.battle.name} clock={online && <Clock deadline={online.deadline} />} onSwap={(cards) => act({ type: 'swap', cards })} />}
@@ -407,6 +413,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
           exit={exit}
           copy={
             <>
+              {online && <TalkButton talk={online.talk} disabled={!canTalk(online)} />}
               <SettingsButton />
               <CopyGame battle={battle} />
             </>
@@ -537,7 +544,10 @@ function Desk({ lesson, pickedUp, online, view, events, myTurn, selection, aims,
         {directive.name} <small>{`Directive, ${directive.cost} Supply`}</small>
       </>,
       `${directive.text}${extra > 0 ? ` ${mine ? 'Your' : 'Their'} units add ${extra} damage.` : ''}`,
-      { hint: refused ?? (pickedUp ? lesson!.then!.text : aims > 0 ? 'Choose a target.' : undefined), action: plain?.type === 'directive' && <button type="button" className="primary play" onClick={onPlay}>Use</button> },
+      {
+        hint: refused ?? (pickedUp ? lesson!.then!.text : aims > 0 ? 'Choose a target.' : undefined),
+        action: plain?.type === 'directive' ? <button type="button" className="primary play" onClick={onPlay}>Use</button> : online && selection.kind === 'leader' && mine && <TalkButton talk={online.talk} disabled={!canTalk(online)} />,
+      },
     );
   }
 
@@ -566,14 +576,23 @@ function DragLine({ drag, card, aiming }: { drag: { from: { x: number; y: number
 }
 
 /** Both have to want a rematch, so the button also says what the other player has done about it. */
-function Rematch({ online: { connected, room, onRematch } }: { online: OnlineStatus }) {
+function Rematch({ online }: { online: OnlineStatus }) {
+  const { connected, room, onRematch } = online;
   const { opponent } = room;
   if (!opponent || opponent.left) return <p role="status">{`${nameOf(room)} has left.`}</p>;
-  if (room.rematch) return <p role="status">{`Waiting for ${opponent.name || 'the other player'} to accept a rematch…`}</p>;
+  if (room.rematch) {
+    return (
+      <>
+        <p role="status">{`Waiting for ${opponent.name || 'the other player'} to accept a rematch…`}</p>
+        <TalkButton talk={online.talk} disabled={!canTalk(online)} />
+      </>
+    );
+  }
   return (
     <>
       {opponent.rematch && <p role="status">{`${nameOf(room)} wants a rematch.`}</p>}
       <button type="button" className="primary" disabled={!connected} onClick={onRematch}>{opponent.rematch ? 'Accept the rematch' : 'Ask for a rematch'}</button>
+      <TalkButton talk={online.talk} disabled={!canTalk(online)} />
     </>
   );
 }
