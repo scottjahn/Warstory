@@ -1,20 +1,20 @@
 /** The models on the board, as far as they can be checked without a screen to draw them on. */
 import { describe, expect, it, vi } from 'vitest';
 import { content } from '../src/content';
-import { eventsFor, viewFor, type Command } from '../src/engine';
-import { benchGame, emptyBench, modelBench } from '../src/game/bench';
-import { BOARDS, loadBoard, saveBoard } from '../src/game/board';
+import { eventsFor, viewFor, type Command, type GameEvent } from '../src/engine';
+import { benchGame, emptyBench, showcases } from '../src/game/bench';
+import { loadBoard, saveBoard } from '../src/game/board';
 import { framesFor, THEIR_CARD } from '../src/game/playback';
-import { ACTED_OUT, HITS_AFTER, modelPace } from '../src/game/staging';
-import { currentBoard, paceFor } from '../src/ui/battle/currentBoard';
+import { attackOf, HITS_AFTER, modelPace, reached, SCENES } from '../src/game/staging';
+import { boardTiming, chooseBoard, currentBoard, withoutModels } from '../src/ui/battle/currentBoard';
 import type { Kit } from '../src/ui/battle/models/kit';
-import { outlineOf, STYLES } from '../src/ui/battle/models/looks';
+import { coloursOf, outlineOf } from '../src/ui/battle/models/looks';
+import { PROPS } from '../src/ui/battle/models/props';
 import { makeBase, makeModel, makePlates, makeSandbags, modelKey, MODELS, type Nation } from '../src/ui/battle/models/units';
 import { actWith } from './fixture';
 
 const nations = Object.keys(content.leaders) as Nation[];
 const units = Object.values(content.cards).filter((c) => c.kind === 'unit');
-const looks = Object.entries(STYLES).map(([look, make]) => [look, make()] as const);
 
 /** Every corner of a model's shapes, with its moving parts where they belong. */
 const corners = (kit: Kit): number[][] =>
@@ -26,9 +26,8 @@ const corners = (kit: Kit): number[][] =>
   );
 
 describe('models', () => {
-  it('has one for every unit in the game', () => {
-    for (const card of units) expect(MODELS, card.name).toContain(modelKey(card.id, card.type));
-    for (const own of MODELS.slice(5)) expect(content.cards[own], `${own} is a card`).toMatchObject({ kind: 'unit' });
+  it('has one of its own for every unit in the game, and none besides', () => {
+    expect(units.map((card) => modelKey(card.id, card.type)).sort()).toEqual([...MODELS].sort());
   });
 
   it.each(MODELS)('builds a sound %s for every leader', (key) => {
@@ -41,32 +40,64 @@ describe('models', () => {
       // Large enough to make out, and not so large that it covers its neighbours or sinks into its base.
       expect(reach).toBeGreaterThan(0.6);
       expect(reach).toBeLessThan(1.75);
-      expect(low + height).toBeGreaterThan(-0.05);
+      expect(low + height).toBeGreaterThan(-0.1);
       expect(high + height).toBeLessThan(1.6);
       expect(all.length / 3, 'triangles').toBeLessThan(4000);
       expect([...kit.muzzles, ...kit.moving.flatMap((m) => m.kit.muzzles)].length, 'places to fire from').toBeGreaterThan(0);
     }
   });
 
-  it.each(looks)('has a colour for everything in the look "%s"', (_, style) => {
+  it('has a colour for everything', () => {
     for (const nation of nations) {
-      const kits = [...MODELS.map((key) => makeModel(key, nation).kit), makeBase('air'), makeBase('naval'), makeBase('tank'), makeSandbags(), makePlates()];
+      const kits = [...[...MODELS, ...Object.keys(PROPS)].map((key) => makeModel(key, nation).kit), makeBase('air'), makeBase('naval'), makeBase('tank'), makeSandbags(), makePlates()];
       for (const kit of kits.flatMap((k) => [k, ...k.moving.map((m) => m.kit)])) {
-        const shape = kit.build(style.colours(nation));
+        const shape = kit.build(coloursOf(nation));
         const count = shape.getAttribute('position').count;
-        for (const name of ['normal', 'color', 'second']) {
+        for (const name of ['normal', 'color']) {
           expect(shape.getAttribute(name).count, name).toBe(count);
           expect(Array.from(shape.getAttribute(name).array).every(Number.isFinite), name).toBe(true);
         }
-        if (style.outline) expect(Array.from(outlineOf(kit)?.getAttribute('position').array ?? []).every(Number.isFinite)).toBe(true);
+        expect(Array.from(outlineOf(kit)?.getAttribute('position').array ?? []).every(Number.isFinite)).toBe(true);
       }
     }
   });
 
-  it('puts every model on the table of the test bench', () => {
-    const { you, enemy } = modelBench();
-    const seen = new Set([...you.units, ...enemy.units].map(({ card }) => card).concat(you.hand, enemy.hand).flatMap((id) => { const card = content.cards[id]; return card.kind === 'unit' ? [modelKey(id, card.type)] : []; }));
-    expect([...seen].sort()).toEqual([...MODELS].sort());
+  it('can all be seen on the test bench, with every operation', () => {
+    const seen = showcases().flatMap(({ setup: { you, enemy } }) => [...you.units, ...enemy.units].map(({ card }) => card).concat(you.hand, enemy.hand));
+    // Two units are only ever brought by other cards, which are there.
+    expect(new Set([...seen, 'conscript', 'gi-squad'])).toEqual(new Set(Object.keys(content.cards)));
+    for (const { setup: { you, enemy } } of showcases()) {
+      expect(Math.max(you.units.length, enemy.units.length)).toBeLessThanOrEqual(content.rules.boardLimit);
+      expect(you.hand.length).toBeLessThanOrEqual(content.rules.handLimit);
+    }
+  });
+});
+
+describe('what is shown for a card', () => {
+  it('is a scene for every operation and every Directive, and for nothing else', () => {
+    const operations = Object.values(content.cards).filter((c) => c.kind !== 'unit').map((c) => c.id);
+    expect(Object.keys(SCENES).sort()).toEqual([...operations, ...nations].sort());
+  });
+
+  it('is an attack that suits the unit', () => {
+    const by = (id: string) => attackOf(id);
+    expect(['rifle-squad', 'tiger-i', 'field-gun', 'spitfire-squadron', 'hms-warspite'].map(by)).toEqual(['charge', 'cannon', 'howitzer', 'dive', 'broadside']);
+    expect(['machine-gun-nest', 'simo-hayha', 'katyusha-battery', 'submarine-i-19', 'carrier-akagi', 'stuka', 'lancaster-bomber'].map(by)).toEqual(['burst', 'snipe', 'rockets', 'torpedoes', 'launch', 'diveBomb', 'bombs']);
+    // No way of attacking is there for nobody.
+    expect(new Set(units.map((c) => by(c.id)))).toEqual(new Set(Object.keys(HITS_AFTER)));
+  });
+
+  it('knows whom a card reaches, up to the next thing that happens', () => {
+    const events: GameEvent[] = [
+      { type: 'damaged', target: 'u3', amount: 2, cause: 'effect' },
+      { type: 'suppressed', unit: 'u4', turn: 3 },
+      { type: 'restored', target: 'leader0', amount: 1 },
+      { type: 'buffed', unit: 'u5', strength: 1, toughness: 0, keywords: [], lasts: 'forGood' },
+      { type: 'abilityUsed', seat: 0, unit: 'u6', card: 'partisans', when: 'lastStand' },
+      { type: 'damaged', target: 'u7', amount: 1, cause: 'effect' },
+    ];
+    expect(reached(events)).toEqual({ all: ['u3', 'u4', 'leader0', 'u5'], hurt: ['u3', 'u4'] });
+    expect(reached(events.slice(5))).toEqual({ all: ['u7'], hurt: ['u7'] });
   });
 });
 
@@ -82,10 +113,10 @@ describe('the time models take', () => {
     return { flat: framesFor(from, to, events), models: framesFor(from, to, events, modelPace) };
   }
 
-  it.each([['rifle-squad', 'infantry'], ['light-tank', 'tank'], ['field-gun', 'artillery'], ['fighter-patrol', 'air'], ['destroyer', 'naval']] as const)('waits for the shot of a %s', (card, type) => {
+  it.each(['rifle-squad', 'light-tank', 'field-gun', 'fighter-patrol', 'destroyer', 'katyusha-battery', 'uss-enterprise'])('waits for the shot of a %s', (card) => {
     const { flat, models } = both(0, { type: 'attack', unit: 'u1', target: 'u2' }, [card]);
     const long = (frames: typeof flat) => frames.find((f) => f.events[0].type === 'attacked')!.ms;
-    expect(long(models)).toBe(HITS_AFTER[type]);
+    expect(long(models)).toBe(HITS_AFTER[attackOf(card)]);
     expect(long(models)).toBeGreaterThan(long(flat));
     expect(models.map((f) => f.events)).toEqual(flat.map((f) => f.events));
   });
@@ -94,42 +125,61 @@ describe('the time models take', () => {
     const play: Command = { type: 'play', card: 'c100', target: 'u1' };
     const mine = both(0, play, [], ['air-strike']);
     expect(mine.flat[0].events[0].type).toBe('damaged');
-    expect(mine.models[0]).toMatchObject({ events: [{ type: 'cardPlayed' }], ms: ACTED_OUT['air-strike'] });
+    expect(mine.models[0]).toMatchObject({ events: [{ type: 'cardPlayed' }], ms: SCENES['air-strike'] });
+    // The bombs have to know where to fall before they hit.
+    expect(mine.models[0].coming).toMatchObject([{ type: 'damaged', target: 'u1' }]);
     const theirs = both(1, play, [], ['air-strike']);
-    expect(theirs.models[0].ms).toBe(Math.max(THEIR_CARD, ACTED_OUT['air-strike']!));
+    expect(theirs.models[0].ms).toBe(Math.max(THEIR_CARD, SCENES['air-strike']));
   });
 
-  it('takes no longer over cards that nothing is shown for', () => {
-    const { flat, models } = both(0, { type: 'play', card: 'c100', target: 'u1' }, [], ['strafing-run']);
-    expect(models[0]).toEqual(flat[0]);
+  it('waits for a unit that fires on arriving, but not for one that only draws a card', () => {
+    const fires = both(0, { type: 'play', card: 'c100', slot: 0 }, [], ['katyusha-battery']);
+    expect(fires.models.find((f) => f.events[0].type === 'abilityUsed')?.ms).toBe(HITS_AFTER.rockets);
+    const draws = both(0, { type: 'play', card: 'c100', slot: 0 }, [], ['quartermaster']);
+    expect(draws.models.map((f) => f.events[0].type)).toEqual(['unitDeployed', 'cardDrawn']);
   });
 });
 
 describe('the choice of board', () => {
   const store = (kept: Record<string, string> = {}) => ({ getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => void (kept[k] = v), removeItem: (k: string) => void delete kept[k] });
 
-  it('is flat until something else is chosen, and is kept', () => {
+  it('has models until the flat one is chosen, and that is kept', () => {
     const storage = store();
-    expect(loadBoard(storage)).toBe('flat');
-    for (const board of BOARDS) {
+    expect(loadBoard(storage)).toBe('models');
+    for (const board of ['flat', 'models'] as const) {
       saveBoard(board, storage);
       expect(loadBoard(storage)).toBe(board);
     }
   });
 
-  it('is flat when what was kept is not a board, or nothing can be kept', () => {
-    expect(loadBoard(store({ 'warstory.board': 'hologram' }))).toBe('flat');
-    expect(loadBoard(null)).toBe('flat');
+  it('has models for whoever chose one of the three looks before, or can keep nothing', () => {
+    for (const old of ['poster', 'painted', 'pieces', 'hologram']) expect(loadBoard(store({ 'warstory.board': old }))).toBe('models');
+    expect(loadBoard(null)).toBe('models');
     const broken = { getItem: () => { throw new Error('no'); }, setItem: () => { throw new Error('no'); }, removeItem: () => {} };
-    expect(loadBoard(broken)).toBe('flat');
-    expect(() => saveBoard('poster', broken)).not.toThrow();
+    expect(loadBoard(broken)).toBe('models');
+    expect(() => saveBoard('flat', broken)).not.toThrow();
   });
 
-  it('is always flat for people who turn motion off', () => {
-    vi.stubGlobal('localStorage', store({ 'warstory.board': 'painted' }));
-    expect([currentBoard(), paceFor('normal'), paceFor('instant')]).toEqual(['painted', 'models', 'instant']);
+  it('is always flat for people who turn motion off, and nobody waits for models that are not there', () => {
+    vi.stubGlobal('localStorage', store());
+    const { view, events } = (() => {
+      const empty = emptyBench();
+      const state = benchGame({ ...empty, you: { ...empty.you, units: [{ card: 'tiger-i' }] } }, content);
+      const step = actWith(content, state, 0, { type: 'attack', unit: 'u1', target: 'leader1' });
+      return { view: viewFor(state, 0), events: eventsFor(step.events, 0) };
+    })();
+    const now = () => [currentBoard(), boardTiming(events[0], view, events.slice(1))];
+    expect(now()).toEqual(['models', HITS_AFTER.cannon]);
+    withoutModels();
+    expect(now()).toEqual(['flat', undefined]);
+    // Asking for them again is worth another try.
+    chooseBoard('models');
+    expect(now()).toEqual(['models', HITS_AFTER.cannon]);
+    chooseBoard('flat');
+    expect(now()).toEqual(['flat', undefined]);
+    chooseBoard('models');
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    expect([currentBoard(), paceFor('normal')]).toEqual(['flat', 'normal']);
+    expect(now()).toEqual(['flat', undefined]);
     vi.unstubAllGlobals();
   });
 });

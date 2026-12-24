@@ -285,20 +285,21 @@ enemies and the one at Suomussalmi are a little stronger. With the new decks Nor
 1. Play three games on the tablet and one on the oldest phone you have.
 2. Hand it to the play testers again.
 
-**Decide first:** the look, from two or three sample units on a real board, before all of them are made.
+**Decided 24 December 2026:** the Poster look, out of three samples on a real board: each side in its leader's colour, with ink
+lines, like the cards.
 
-*Ready to decide, 24 December 2026 (0.8.1).* The test bench has a section "Units in 3D" with three looks to try, and the choice
-counts for every battle on that device. The flat board stays the standard until one is chosen:
-- **Poster:** each side in its leader's colour, with ink lines, like the cards
-- **Painted:** real camouflage and colours, like a painted model kit
-- **Game pieces:** each side moulded in one colour, on a campaign map
+*Built 24 December 2026 (0.9.0), and waiting for your tests:*
+- Every unit in the game has a model of its own, and all 29 operations and six Directives are acted out on the board
+- 15 ways to attack, from a rifle squad's charge to rockets, torpedoes, dive bombers and aircraft from a carrier's deck
+- Units arrive in their own way. Deploy effects, end-of-turn effects and Last Stands are fired by the unit they belong to
+- Plates go up for Guard, sandbags drop for Dug In, a Concealed unit turns to glass, and repairs give off sparks
+- Units in 3D are the standard. "Show flat cards" in the main menu and in the battle log menu brings the flat board back, and
+  people who turn motion off always have it
+- The test bench has a battle for each leader under "Units in 3D". Together they show every card
 
-*Made so far, in every look:* a model for each of the five unit types, and own models for the Tiger I, the Spitfire and HMS
-Warspite. Deploying, attacks for all five types, hits, destroyed units and the Air Strike. The unit's card on mouseover. The
-3D part is 0.62 MB (0.16 MB to download) and works offline.
-
-*After the choice:* the other operations, the Directives, repairs and new keywords, own models for the other famous units, a
-setting for the flat board outside the test bench, and the speed on a real phone.
+*Measured:* the 3D part is 0.67 MB (0.18 MB to download) and works offline. On a computer slowed to a sixth of its processor
+speed it held 50 pictures a second or more with 12 units, but only a real phone can say how it does there. A device that
+falls behind draws fewer pixels, then no shadows, then no ink lines.
 
 **Done when** every card in the game has its own attack or effect, a battle holds 30 pictures a second on your phone with
 12 units in play, the numbers can still be read at 360 pixels wide, and the 3D part is under 2 MB and works offline.

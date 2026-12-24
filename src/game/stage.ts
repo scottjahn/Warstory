@@ -7,6 +7,8 @@ export interface BattleSnapshot {
   view: PlayerView;
   /** What is being shown right now. */
   events: GameEvent[];
+  /** What follows in the same step. */
+  coming: GameEvent[];
   /** Counts frames, so the screen can tell two alike apart. */
   frame: number;
   /** The player may act: it is their move and everything has been shown. */
@@ -18,7 +20,7 @@ export interface Stage<F extends Frame> {
   subscribe(listener: () => void): () => void;
   getSnapshot(): BattleSnapshot;
   /** Draws this now. */
-  show(view: PlayerView, events: GameEvent[]): void;
+  show(view: PlayerView, events: GameEvent[], coming?: GameEvent[]): void;
   add(frames: F[]): void;
   /** Draws the next frame and calls `then` when its time is up. False when there is none left. */
   next(then: () => void): boolean;
@@ -38,7 +40,7 @@ export function newStage<F extends Frame>(first: PlayerView, now: () => { ready:
   let queue: F[] = [];
   let current: F | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let snapshot: BattleSnapshot = { view: first, events: [], frame: 0, ...now() };
+  let snapshot: BattleSnapshot = { view: first, events: [], coming: [], frame: 0, ...now() };
 
   function after(ms: number, then: () => void): void {
     clearTimeout(timer);
@@ -54,9 +56,9 @@ export function newStage<F extends Frame>(first: PlayerView, now: () => { ready:
     current = undefined;
     queue = [];
   }
-  function show(view: PlayerView, events: GameEvent[]): void {
+  function show(view: PlayerView, events: GameEvent[], coming: GameEvent[] = []): void {
     const { ready, log } = now();
-    snapshot = { view, events, frame: snapshot.frame + 1, ready: ready && events.length === 0 && queue.length === 0, log };
+    snapshot = { view, events, coming, frame: snapshot.frame + 1, ready: ready && events.length === 0 && queue.length === 0, log };
     listeners.forEach((listener) => listener());
   }
 
@@ -73,7 +75,7 @@ export function newStage<F extends Frame>(first: PlayerView, now: () => { ready:
       if (!frame) return false;
       after(frame.ms, then);
       current = frame;
-      show(frame.view, frame.events);
+      show(frame.view, frame.events, frame.coming);
       return true;
     },
     after,

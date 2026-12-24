@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { version } from '../../package.json';
 import { content } from '../content';
 import { campaigns, findBattle } from '../content/campaigns';
@@ -7,6 +8,8 @@ import type { Progress } from '../game/progress';
 import { leading, type Choices, type SavedBattle } from '../game/saves';
 import { open } from './address';
 import { wonOf } from './campaign/wonOf';
+import { BoardSwitch } from './battle/BoardSwitch';
+import { currentBoard } from './battle/currentBoard';
 import { install, takeUpdate, useInstall } from './install';
 import { DeckPick, lastName, LeaderPick, LEVEL_NAMES, LevelPick } from './Picks';
 
@@ -33,6 +36,7 @@ export function describeSaved({ state, human, level, campaign }: SavedBattle): s
 export function Menu({ saved, seated, choices, decks, progress, onChoose, onContinue, onStart }: Props) {
   const { you, opponent, level } = choices;
   const device = useInstall();
+  const [board, setBoard] = useState(currentBoard);
 
   const { directive } = content.leaders[you];
   const deck = chosenDeck(you, choices.decks[you], decks);
@@ -92,6 +96,7 @@ export function Menu({ saved, seated, choices, decks, progress, onChoose, onCont
       <footer>
         <span>{`Version ${version}`}</span>
         <a href="#bench">Test bench</a>
+        <BoardSwitch board={board} onChange={setBoard} />
         {device.install && (
           <button type="button" onClick={install}>
             Install on this device

@@ -54,6 +54,7 @@ export interface SessionOptions {
   content: Content;
   storage: Storage | null;
   pace?: BattleOptions['pace'];
+  timing?: BattleOptions['timing'];
   connect?: (address: string) => Socket;
 }
 
@@ -62,7 +63,7 @@ const TRIES = [300, 1000, 2000, 4000, 8000];
 /** With no answer for this long, the connection counts as lost, whatever the browser believes. */
 const PATIENCE = 6000;
 
-export function openSession({ server, build, content, storage, pace = 'normal', connect = (address) => new WebSocket(address) }: SessionOptions): Session {
+export function openSession({ server, build, content, storage, pace = 'normal', timing, connect = (address) => new WebSocket(address) }: SessionOptions): Session {
   const listeners = new Set<() => void>();
   const storedKey = () => {
     const seat = loadSeat(storage);
@@ -163,7 +164,7 @@ export function openSession({ server, build, content, storage, pace = 'normal', 
         return change({
           ...now(message),
           notice: '',
-          battle: { id: ++battles, battle: onlineBattle(message, { content, pace, send: (command, number) => send({ type: 'command', game: message.game, number, command }) }) },
+          battle: { id: ++battles, battle: onlineBattle(message, { content, pace, timing, send: (command, number) => send({ type: 'command', game: message.game, number, command }) }) },
         });
       case 'update':
         change(now(message));

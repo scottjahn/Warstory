@@ -16,6 +16,7 @@ export default defineConfig(({ command, isSsrBuild }) => ({
   server: { proxy: { '/api': 'http://localhost:8080', '/ws': { target: 'ws://localhost:8080', ws: true } } },
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],
+    setupFiles: ['tests/setupBoard.ts'],
     testTimeout: 60_000,
   },
 }));

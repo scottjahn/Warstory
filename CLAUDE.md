@@ -39,6 +39,11 @@ next. Scott's notes from testing go in `TODO.md`.
 - **Models never decide anything.** `src/ui/battle/models/` shows the units and events it is given at the places the page has
   for them. The flat board has to keep working without it, and nothing outside that folder may import three.js: it is
   fetched only when wanted. A frame's length with models is in `src/game/staging.ts`.
+- **A new unit needs a model** in `soldiers.ts`, `vehicles.ts`, `aircraft.ts` or `ships.ts` and, if its type's attack does not suit it,
+  a style in `staging.ts`. **A new operation or leader needs a scene:** its time in `SCENES` in `staging.ts` and its show in `SHOWS` in
+  `scenes.ts`. Add either to `showcases` in `bench.ts`. Tests check that none is missing and that each leaves nothing behind.
+- **Interface tests get the flat board** from `tests/setupBoard.ts`; `tests/ui/board.test.ts` runs the board of models with a
+  stand-in for the graphics card.
 - **The computer player counts steps, never time,** so it plays the same on every device and in every test.
 - **Interface tests find things by accessible name,** so every button needs one that says what it does right now.
 - **The server believes nothing a browser says.** `readClientMessage` in `protocol.ts` copies out the fields it knows, so a new
@@ -86,7 +91,8 @@ next. Scott's notes from testing go in `TODO.md`.
 - `src/server/`: `match.ts` two seats and a game, `lobby.ts` rooms, keys and the clock, `store.ts` matches on disk, `app.ts`
   pages and sockets, `main.ts` the settings. `server/` has the Dockerfile and the hosting notes
 - `src/runner/`: headless games, the balance report, learning and the crowd
-- `src/ui/`: React screens; `battle/` is the battle screen, `battle/models/` the units in 3D, `decks/` the leader screen and deck builder, `campaign/` the overview of
+- `src/ui/`: React screens; `battle/` is the battle screen, `battle/models/` the units in 3D (`board.ts` the canvas and arrivals, `attacks.ts`, `scenes.ts`,
+  `effects.ts` smoke and sparks, `props.ts` things that only come by), `decks/` the leader screen and deck builder, `campaign/` the overview of
   all six wars, the maps and their coasts, `online/` making and joining games, `Picks.tsx` choosing a leader and deck, `address.ts` which
   screen is open, `Bench.tsx` the test bench (`#bench`), `install.ts` installing
   and updating

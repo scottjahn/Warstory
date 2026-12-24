@@ -282,6 +282,8 @@ export type GameEvent =
   | { type: 'cardPlayed'; seat: Seat; id: string | null; card: string; cost: number; target: TargetId | null }
   | { type: 'unitDeployed'; seat: Seat; unit: string; card: string; slot: number }
   | { type: 'directiveUsed'; seat: Seat; cost: number; target: TargetId | null }
+  /** What a unit does by itself: on arriving, at the end of its owner's turn, or as it falls. Only when something comes of it. */
+  | { type: 'abilityUsed'; seat: Seat; unit: string; card: string; when: 'deploy' | 'endOfTurn' | 'lastStand' }
   | { type: 'attacked'; seat: Seat; unit: string; target: TargetId }
   | { type: 'damaged'; target: TargetId; amount: number; cause: 'attack' | 'effect' | 'attrition' }
   | { type: 'restored'; target: TargetId; amount: number }

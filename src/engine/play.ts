@@ -46,7 +46,7 @@ export function settle(play: Play): void {
   const fallen = SEATS.filter((seat) => state.players[seat].life <= 0);
   if (fallen.length === 2) finish(play, 'draw', 'life');
   else if (fallen.length === 1) finish(play, otherSeat(fallen[0]), 'life');
-  for (const { seat, unit, ability } of lastStands) runAbility(play, seat, ability, { self: unit.id });
+  for (const { seat, unit, ability } of lastStands) runOwn(play, seat, unit, 'lastStand', ability);
 }
 
 const ownerOf = (state: GameState, id: TargetId): Seat | undefined => SEATS.find((seat) => state.players[seat].units.some((u) => u.id === id));
@@ -295,6 +295,15 @@ function runAbility(play: Play, seat: Seat, ability: Ability, use: Use): void {
   }
 }
 
+/** Runs an ability that is a unit's own, and says whose it is if anything came of it. */
+function runOwn(play: Play, seat: Seat, { id, card }: Unit, when: 'deploy' | 'endOfTurn' | 'lastStand', ability: Ability, target?: TargetId): void {
+  const { events } = play;
+  events.push({ type: 'abilityUsed', seat, unit: id, card, when });
+  const before = events.length;
+  runAbility(play, seat, ability, { target, self: id });
+  if (events.length === before) events.pop();
+}
+
 export function playCard(play: Play, seat: Seat, id: string, target: TargetId | undefined, slot: number | undefined): void {
   const { state, events, content } = play;
   const player = state.players[seat];
@@ -313,7 +322,7 @@ export function playCard(play: Play, seat: Seat, id: string, target: TargetId | 
   for (const discount of used) events.push({ type: 'discountUsed', seat, discount });
   player.discounts = player.discounts.filter((d) => !used.includes(d));
   const unit = arrive(play, seat, card.id, slot ?? player.units.length);
-  if (card.deploy) runAbility(play, seat, card.deploy, { target, self: unit.id });
+  if (card.deploy) runOwn(play, seat, unit, 'deploy', card.deploy, target);
 }
 
 export function attack(play: Play, seat: Seat, id: string, target: TargetId): void {
@@ -376,7 +385,7 @@ export function endTurn(play: Play, seat: Seat): void {
   for (const { id } of [...state.players[seat].units]) {
     const unit = state.players[seat].units.find((u) => u.id === id);
     const ability = unit && unitCard(unit, content).endOfTurn;
-    if (ability) runAbility(play, seat, ability, { self: id });
+    if (ability) runOwn(play, seat, unit, 'endOfTurn', ability);
   }
   if (state.result) return;
   for (const player of state.players) {

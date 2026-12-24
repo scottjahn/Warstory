@@ -6,12 +6,11 @@ import type { Level } from '../ai/planner';
 import { apply, createGame, eventsFor, seedRng, viewFor, type BattleRules, type Command, type Content, type PlayerSetup, type RuleError, type Seat, type Step } from '../engine';
 import { describeStep } from './log';
 import type { Opponent } from './opponent';
-import { framesFor } from './playback';
+import { framesFor, type Timing } from './playback';
 import { addProgress } from './progress';
 import { moveText, type GameRecord } from './record';
 import { saveBattle, type SavedBattle, type Storage } from './saves';
 import { newStage, type BattleSnapshot } from './stage';
-import { modelPace } from './staging';
 
 export interface Battle {
   subscribe(listener: () => void): () => void;
@@ -34,8 +33,10 @@ export interface BattleOptions {
   content: Content;
   opponent: Opponent;
   storage: Storage | null;
-  /** `models` leaves time for what the models on the board do. `instant` shows nothing on the way, for tests. */
-  pace?: 'normal' | 'models' | 'instant';
+  /** `instant` shows nothing on the way, for tests. */
+  pace?: 'normal' | 'instant';
+  /** Leaves more time for some things to be shown. */
+  timing?: Timing;
 }
 
 /** The least time each of the computer's actions takes, so a person can follow. */
@@ -56,7 +57,7 @@ export function newBattle({ seed, players, human, level = 'normal', campaign }: 
   return openBattle({ state, human, log: [], level, record: { seed, players, moves: [], ...story }, ...story }, options);
 }
 
-export function openBattle(saved: SavedBattle, { content, opponent, storage, pace = 'normal' }: BattleOptions): Battle {
+export function openBattle(saved: SavedBattle, { content, opponent, storage, pace = 'normal', timing }: BattleOptions): Battle {
   const { human, level, campaign } = saved;
   const computer: Seat = human === 0 ? 1 : 0;
   let { state, log, record } = saved;
@@ -79,7 +80,7 @@ export function openBattle(saved: SavedBattle, { content, opponent, storage, pac
     // At the same moment as the save goes, so that a page closed too soon cannot lose the victory.
     if (campaign && state.result?.winner === human) addProgress({ [campaign]: level }, storage);
     saveBattle({ state, human, log, level, record, ...(campaign ? { campaign } : {}) }, storage);
-    if (pace !== 'instant') stage.add(framesFor(before, after, events, pace === 'models' ? modelPace : undefined));
+    if (pace !== 'instant') stage.add(framesFor(before, after, events, timing));
   }
 
   /** Shows the next frame, or lets the computer move, or hands over to the player. */

@@ -73,6 +73,9 @@ export function describeEvents(events: GameEvent[], before: Sides, after: Sides,
         const { name, cost } = content.leaders[after.players[e.seat].leader].directive;
         return [`${side(e.seat)} uses ${name} (${cost})${on(e.target)}.`];
       }
+      case 'abilityUsed':
+        // What a unit does on arriving stands right below the line that says it was played.
+        return e.when === 'deploy' ? [] : [e.when === 'endOfTurn' ? `${target(e.unit)} acts at the end of the turn.` : `  ${target(e.unit)} makes a Last Stand.`];
       case 'attacked':
         return [`${target(e.unit)} attacks ${target(e.target)}.`];
       case 'damaged':

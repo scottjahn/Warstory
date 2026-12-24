@@ -12,7 +12,7 @@ import { addProgress, loadProgress, nextBattle } from '../game/progress';
 import { browserStorage, clearBattle, loadBattle, leading, loadChoices, saveChoices, type Choices, type SavedBattle } from '../game/saves';
 import { goUp, open, swap, useAddress } from './address';
 import { BattleScreen } from './battle/BattleScreen';
-import { paceFor } from './battle/currentBoard';
+import { boardTiming } from './battle/currentBoard';
 import { Bench } from './Bench';
 import { CampaignPage } from './campaign/CampaignPage';
 import { CampaignsPage } from './campaign/CampaignsPage';
@@ -75,7 +75,7 @@ export function App({ pace = 'normal', seed = anySeed }: Props) {
 /** The main menu or a campaign's map, and the battles begun there. */
 function Game({ campaign, place, pace, seed, decks }: Required<Props> & { campaign: Campaign | undefined; place: string | undefined; decks: SavedDeck[] }) {
   const storage = browserStorage();
-  const options = (level: Level): BattleOptions => ({ content, opponent: opponentAt(level), storage, pace: paceFor(pace) });
+  const options = (level: Level): BattleOptions => ({ content, opponent: opponentAt(level), storage, pace, timing: boardTiming });
   const [choices, setChoices] = useState(() => loadChoices(content, storage));
   const [battle, setBattle] = useState<{ id: number; battle: Battle } | null>(null);
   // Leaving in any way, such as the device's Back button, stops the battle. It is saved, so it can be carried on.

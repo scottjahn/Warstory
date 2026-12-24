@@ -45,12 +45,27 @@ export const emptyBench = (): BenchSetup => ({
   enemyPlays: false,
 });
 
-/** Every model there is, for choosing how they should look. */
-export const modelBench = (): BenchSetup => ({
-  you: { leader: 'churchill', life: 22, supply: 10, units: units('rifle-squad', 'spitfire-squadron', 'medium-tank', 'hms-warspite', 'field-gun'), hand: ['air-strike', 'air-strike', 'destroyer', 'light-tank', 'fighter-patrol', 'veteran-infantry', 'field-gun'] },
-  enemy: { leader: 'rommel', life: 22, supply: 10, units: units('veteran-infantry', 'tiger-i', 'fighter-patrol', '88-mm-gun', 'destroyer'), hand: ['air-strike', 'medium-bomber', 'rifle-squad'] },
-  enemyPlays: true,
-});
+/** For each leader a battle with all their units and operations. Together they have every card in the game, for looking at the models. */
+export function showcases(): { leader: string; setup: BenchSetup }[] {
+  const leaders = Object.keys(real.leaders);
+  const cards = Object.values(real.cards);
+  const pool = (name: string, kind: 'unit' | 'operation') => cards.filter((c) => c.pool === name && (c.kind === 'unit') === (kind === 'unit')).map((c) => c.id);
+  const [units, operations] = [pool('common', 'unit'), [...pool('common', 'operation'), ...pool('token', 'operation')]];
+  // A share of the common cards for each, going round so that a battle has units of several kinds.
+  const share = (list: string[], i: number) => list.filter((_, at) => at % leaders.length === i);
+  return leaders.map((leader, i) => {
+    const own = pool(leader, 'unit');
+    return {
+      leader,
+      setup: {
+        // With room on the board for whom the operations bring, and for one more Supply.
+        you: { leader, life: 22, supply: 9, units: own.slice(0, 4).map((card) => ({ card })), hand: [...pool(leader, 'operation'), ...share(operations, i), ...own.slice(4)] },
+        enemy: { leader: leaders[(i + 1) % leaders.length], life: 22, supply: 10, units: share(units, i).map((card) => ({ card })), hand: ['air-strike', 'field-repairs', 'rifle-squad'] },
+        enemyPlays: true,
+      },
+    };
+  });
+}
 
 export interface BenchCase {
   name: string;

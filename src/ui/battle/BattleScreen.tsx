@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { content } from '../../content';
 import { rulesInWords, type CampaignBattle } from '../../content/campaigns';
 import { attackBar, costOf, directiveDamage, isSuppressed, leaderTarget, legalCommands, otherSeat, preview, sideRules, turnsToHold, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
@@ -8,6 +8,7 @@ import { TYPE_NAMES } from '../../content/keywords';
 import { History } from '../campaign/History';
 import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
 import { Clock, TimeWarning } from '../online/Clock';
+import { BoardSwitch } from './BoardSwitch';
 import { currentBoard } from './currentBoard';
 import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
 import { CloseUp, type Look } from './CloseUp';
@@ -81,7 +82,7 @@ interface Props {
 }
 
 export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: Props) {
-  const { view, events, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
+  const { view, events, coming, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
   const [selection, setSelection] = useState<Selection>(null);
   /** One of the player's own units, about to be hit by their own card if they tap it again. */
   const [friendlyFire, setFriendlyFire] = useState<TargetId | null>(null);
@@ -89,9 +90,14 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   const [sheet, setSheet] = useState<'log' | null>(null);
   const [resultSeen, setResultSeen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const [board] = useState(currentBoard);
+  const [board, setBoard] = useState(currentBoard);
   /** The models can be seen, so the units need no pictures of their own. */
   const [modelled, setModelled] = useState(false);
+  const modelsReady = useCallback((ready: boolean) => {
+    setModelled(ready);
+    // A device that cannot draw them has the flat board from now on.
+    setBoard(currentBoard());
+  }, []);
   const { you, opponent } = view;
 
   // Everything stays lit while the player's own action is being shown. Touching the screen hurries that along, and the
@@ -296,7 +302,7 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   return (
     <div
       ref={root}
-      className={`battle you-${you.leader} against-${opponent.leader}${drag ? ' dragging' : ''}${modelled ? ` modelled ${board}` : ''}`}
+      className={`battle you-${you.leader} against-${opponent.leader}${drag ? ' dragging' : ''}${modelled ? ' modelled' : ''}`}
       {...handlers}
       {...(modelled ? hover.handlers : {})}
       onPointerDownCapture={() => battle.hurry()}
@@ -304,7 +310,7 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
     >
       <h1 className="sr-only">{`${lastName(you.leader)} against ${enemyName(view)}`}</h1>
       {board !== 'flat' && (
-        <Models look={board} battle={root} nations={{ mine: you.leader, theirs: opponent.leader }} seat={view.seat} units={[...onBoard(opponent.units, false), ...onBoard(you.units, true)]} events={events} frame={frame} onReady={setModelled} />
+        <Models battle={root} nations={{ mine: you.leader, theirs: opponent.leader }} seat={view.seat} units={[...onBoard(opponent.units, false), ...onBoard(you.units, true)]} events={events} coming={coming} frame={frame} onReady={modelsReady} />
       )}
       {bar(false)}
       {row(opponent.units, false)}
@@ -362,7 +368,12 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
           }}
           onLeave={onLeave}
           exit={exit}
-          copy={<CopyGame battle={battle} />}
+          copy={
+            <>
+              <BoardSwitch board={board} onChange={setBoard} />
+              <CopyGame battle={battle} />
+            </>
+          }
           home={story ? 'Campaign map' : undefined}
           title={story?.battle.name}
           about={story ? rulesInWords(story.battle, content).join(' ') : online && `${nameOf(online.room)} leads ${enemyName(view)}.${over ? '' : ' The clock keeps running.'}`}

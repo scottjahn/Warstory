@@ -92,6 +92,7 @@ export function applyEvent(view: PlayerView, event: GameEvent): PlayerView {
       return { ...view, phase: 'over', result: event.result };
     case 'gameStarted':
     case 'cardsSwapped':
+    case 'abilityUsed':
     case 'ambushed':
     case 'pickedAtRandom':
     case 'drawMissed':
@@ -103,9 +104,14 @@ export interface Frame {
   view: PlayerView;
   /** What is happening in this frame, for the screen to animate. */
   events: GameEvent[];
+  /** The rest of the same step, so that a shell can be on its way before it hits. */
+  coming: GameEvent[];
   /** How long to show it. */
   ms: number;
 }
+
+/** How long an event takes to show, or undefined if that is as long as on the flat board. `coming` is what follows it. */
+export type Timing = (event: GameEvent, view: PlayerView, coming: GameEvent[]) => number | undefined;
 
 /** What an event looks like. Dug In stopping a hit is one of the ways a hit can look. */
 type Look = GameEvent['type'] | 'hit';
@@ -138,8 +144,8 @@ const LENGTH: Partial<Record<Look, number>> = {
 /** Cards the opponent plays are held up long enough to read. */
 export const THEIR_CARD = 1100;
 
-/** `longer` gives the time for what takes longer to show than on the flat board. */
-export function framesFor(before: PlayerView, after: PlayerView, events: GameEvent[], longer?: (event: GameEvent, view: PlayerView) => number | undefined): Frame[] {
+/** `timing` is for what takes longer to show than on the flat board. */
+export function framesFor(before: PlayerView, after: PlayerView, events: GameEvent[], timing?: Timing): Frame[] {
   // Opening cards change hands before play begins, so there is nothing to follow; just show the result.
   let view = before.phase === 'swap' ? after : before;
   const following = before.phase !== 'swap';
@@ -154,9 +160,9 @@ export function framesFor(before: PlayerView, after: PlayerView, events: GameEve
     const group = events.slice(i, end);
     const next = following ? group.reduce(applyEvent, view) : view;
     const usual = type === 'cardPlayed' ? ((group[0] as { seat: Seat }).seat === before.seat ? 0 : THEIR_CARD) : (LENGTH[look] ?? 0);
-    const ms = Math.max(usual, (following && longer?.(group[0], view)) || 0);
+    const ms = Math.max(usual, (following && timing?.(group[0], view, events.slice(end))) || 0);
     // A unit on its way out stays on screen while it is shown going, and is gone in the next frame.
-    if (ms > 0) frames.push({ view: type === 'unitDestroyed' || type === 'returned' ? view : next, events: group, ms });
+    if (ms > 0) frames.push({ view: type === 'unitDestroyed' || type === 'returned' ? view : next, events: group, coming: events.slice(end), ms });
     view = next;
     i = end;
   }

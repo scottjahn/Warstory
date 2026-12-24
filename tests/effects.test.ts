@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { unitStats } from '../src/engine';
+import { unitStats, viewFor, type GameEvent, type GameState, type Step } from '../src/engine';
+import { describeStep } from '../src/game/log';
 import { act, fixture, refusal, table } from './fixture';
 
 const play = (target?: string, slot?: number) => ({ type: 'play', card: 'h1', target, slot }) as const;
@@ -132,5 +133,39 @@ describe('Directives', () => {
     const theirs = { ...table(), active: 1 as const };
     expect(refusal(theirs, 1, { type: 'directive' })).toBe('needsTarget');
     expect(refusal({ ...table({ units: ['grunt'] }, { units: ['grunt'] }), active: 1 }, 1, { type: 'directive', target: 'a1' })).toBe('badTarget');
+  });
+});
+
+describe('what a unit does by itself', () => {
+  const types = (events: GameEvent[]) => events.map((e) => e.type);
+  const lines = (before: GameState, { state, events }: Step) => describeStep(events, viewFor(before, 0), viewFor(state, 0), fixture);
+
+  it('says whose Deploy it is, just before what comes of it', () => {
+    const before = table({ hand: ['sapper'] }, { units: ['grunt'] });
+    const step = act(before, 0, play('b1'));
+    expect(types(step.events)).toEqual(['cardPlayed', 'unitDeployed', 'abilityUsed', 'damaged']);
+    expect(step.events[2]).toEqual({ type: 'abilityUsed', seat: 0, unit: 'u1', card: 'sapper', when: 'deploy' });
+    // The line above already says who was played.
+    expect(lines(before, step)).toHaveLength(2);
+  });
+
+  it('says nothing when nothing comes of it', () => {
+    expect(types(act(table({ hand: ['sapper'] }), 0, play()).events)).toEqual(['cardPlayed', 'unitDeployed']);
+    // Already at full Toughness.
+    expect(types(act(table({ units: ['phoenix'] }), 0, { type: 'endTurn' }).events)).not.toContain('abilityUsed');
+  });
+
+  it('says so at the end of a turn and for a Last Stand, in the log too', () => {
+    const ending = table({ units: ['sniper'] }, { units: ['giant'] });
+    const ended = act(ending, 0, { type: 'endTurn' });
+    expect(ended.events.slice(0, 2)).toMatchObject([{ type: 'abilityUsed', unit: 'a1', when: 'endOfTurn' }, { type: 'damaged', target: 'b1' }]);
+    expect(lines(ending, ended).join(' ')).toContain('sniper acts at the end of the turn');
+
+    const falling = table({ units: ['giant'] }, { units: ['mine'] });
+    const fallen = act(falling, 0, { type: 'attack', unit: 'a1', target: 'b1' });
+    const [died, last] = [types(fallen.events).indexOf('unitDestroyed'), types(fallen.events).indexOf('abilityUsed')];
+    expect(last).toBe(died + 1);
+    expect(fallen.events[last]).toEqual({ type: 'abilityUsed', seat: 1, unit: 'b1', card: 'mine', when: 'lastStand' });
+    expect(lines(falling, fallen).join(' ')).toContain('mine makes a Last Stand');
   });
 });

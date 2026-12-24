@@ -11,7 +11,7 @@ import { openSession, type OnlineSnapshot, type Session } from '../../game/onlin
 import { browserStorage, leading, loadChoices, saveChoices, type Choices } from '../../game/saves';
 import { goUp, open } from '../address';
 import { BattleScreen } from '../battle/BattleScreen';
-import { paceFor } from '../battle/currentBoard';
+import { boardTiming } from '../battle/currentBoard';
 import { CopyText } from '../CopyText';
 import { updateNow } from '../install';
 import { DeckPick, lastName, LeaderPick } from '../Picks';
@@ -118,7 +118,7 @@ interface ConnectedProps extends Props {
 }
 
 function Connected({ server, code, pace, decks, settings, onSettings, onOtherServer }: ConnectedProps) {
-  const [session] = useState(() => openSession({ server, build: BUILD, content, storage: browserStorage(), pace: paceFor(pace) }));
+  const [session] = useState(() => openSession({ server, build: BUILD, content, storage: browserStorage(), pace, timing: boardTiming }));
   const online = useSyncExternalStore(session.subscribe, session.getSnapshot);
   useEffect(() => {
     session.open();

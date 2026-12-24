@@ -1,19 +1,17 @@
-/** How units look on the board, chosen on the test bench and kept on this device. */
+/** How units look on the board, chosen in the menu and kept on this device. */
 import type { Storage } from './saves';
 
-/** The flat board shows cards. The others show models, all the same ones in another look. */
-export const BOARDS = ['flat', 'poster', 'painted', 'pieces'] as const;
-export type Board = (typeof BOARDS)[number];
-/** A look for models. */
-export type Look = Exclude<Board, 'flat'>;
+/** Models, or the flat board with cards for slow devices and quiet eyes. */
+export type Board = 'models' | 'flat';
 
 const KEY = 'warstory.board';
 
 export function loadBoard(storage: Storage | null): Board {
   try {
-    return BOARDS.find((board) => board === storage?.getItem(KEY)) ?? 'flat';
+    // Version 0.8.1 kept the names of three looks here. All of them mean models now.
+    return storage?.getItem(KEY) === 'flat' ? 'flat' : 'models';
   } catch {
-    return 'flat';
+    return 'models';
   }
 }
 
@@ -21,6 +19,6 @@ export function saveBoard(board: Board, storage: Storage | null): void {
   try {
     storage?.setItem(KEY, board);
   } catch {
-    // The flat board stays.
+    // It counts until the page is closed.
   }
 }

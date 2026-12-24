@@ -2,11 +2,10 @@
 import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry, Vector2, Vector3, type BufferGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-/** What a piece of a model is made of. Each look has its own colours for them. */
+/** What a piece of a model is made of. Its colour is in `looks.ts`. */
 export type Stuff = 'paint' | 'trim' | 'dark' | 'steel' | 'glass' | 'skin' | 'cloth' | 'helmet' | 'wood' | 'brass' | 'deck' | 'hull' | 'wing' | 'belly' | 'white' | 'black' | 'red' | 'blue' | 'land' | 'grass' | 'sky' | 'cloud' | 'sea' | 'foam' | 'rim' | 'bags' | 'plate';
 
-/** A colour, and how much of a second one is mixed in as camouflage. */
-export type Colours = Record<Stuff, { colour: Color; second: Color }>;
+export type Colours = Record<Stuff, Color>;
 
 /** Where a shape goes and how it is turned, in radians. */
 export interface Place {
@@ -111,10 +110,8 @@ export class Kit {
       const copy = geometry.clone();
       copy.deleteAttribute('uv');
       const count = copy.getAttribute('position').count;
-      const { colour, second } = colours[stuff];
-      const fill = ({ r, g, b }: Color) => new BufferAttribute(Float32Array.from({ length: count * 3 }, (_, i) => [r, g, b][i % 3]), 3);
-      copy.setAttribute('color', fill(colour));
-      copy.setAttribute('second', fill(second));
+      const { r, g, b } = colours[stuff];
+      copy.setAttribute('color', new BufferAttribute(Float32Array.from({ length: count * 3 }, (_, i) => [r, g, b][i % 3]), 3));
       return copy;
     });
     return mergeGeometries(ready)!;

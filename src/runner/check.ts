@@ -78,6 +78,12 @@ export function gameChecker(players: [PlayerSetup, PlayerSetup], content: Conten
         // A unit made by another card was never in the deck.
         else given[e.seat].push(e.card);
       }
+      if (e.type === 'abilityUsed') {
+        const card = content.cards[e.card];
+        must(card.kind === 'unit' && card[e.when] !== undefined, 'only a unit whose card says so does something by itself');
+        must(e.when !== 'endOfTurn' || e.seat === before.active, 'a unit acts at the end of its own side\'s turn');
+        must(events.indexOf(e) < events.length - 1, 'something comes of an ability that is used');
+      }
       if (e.type === 'readied') attacks.set(e.unit, { turn: before.turn, left: turnFor(e.unit).left + 1 });
       if (e.type === 'suppressed') {
         const own = before.players[before.active].units.some((u) => u.id === e.unit);

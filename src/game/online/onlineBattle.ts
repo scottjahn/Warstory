@@ -1,9 +1,8 @@
 /** A battle that is played on a server, with the same face as one on this device. */
 import { validate, type Command, type Content, type PlayerView } from '../../engine';
 import type { Battle, BattleOptions } from '../battle';
-import { framesFor, type Frame } from '../playback';
+import { framesFor, type Frame, type Timing } from '../playback';
 import { newStage } from '../stage';
-import { modelPace } from '../staging';
 import type { ServerMessage } from './protocol';
 
 export interface OnlineBattle extends Battle {
@@ -23,6 +22,7 @@ interface OnlineFrame extends Frame {
 interface Options {
   content: Content;
   pace: BattleOptions['pace'];
+  timing?: Timing | undefined;
   /** Sends a command to the server. */
   send: (command: Command, number: number) => void;
 }
@@ -30,7 +30,7 @@ interface Options {
 /** Taps made faster than the server answers wait their turn. More than this many are not meant. */
 const WAITING = 3;
 
-export function onlineBattle(first: Extract<ServerMessage, { type: 'welcome' }>, { content, pace, send }: Options): OnlineBattle {
+export function onlineBattle(first: Extract<ServerMessage, { type: 'welcome' }>, { content, pace, timing, send }: Options): OnlineBattle {
   let { view, log, number } = first;
   /** The number of the command the server has not answered yet, or 0. */
   let asked = 0;
@@ -92,7 +92,7 @@ export function onlineBattle(first: Extract<ServerMessage, { type: 'welcome' }>,
       if (pace !== 'instant') {
         // The step that hands over the turn can be hurried along, like the player's own.
         const theirs = before.phase === 'main' && before.active !== before.seat && view.active !== view.seat;
-        stage.add(framesFor(before, view, message.events, pace === 'models' ? modelPace : undefined).map((frame) => ({ ...frame, theirs })));
+        stage.add(framesFor(before, view, message.events, timing).map((frame) => ({ ...frame, theirs })));
       }
       if (idle) advance();
       askNext();

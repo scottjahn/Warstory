@@ -306,9 +306,10 @@ device's text size.
 
 ### Look and sound
 
-Wartime poster style: flat shapes, few colours, bold type. Each leader has a colour and an emblem. Until milestones 9
-and 10, cards and units use a simple silhouette for their unit type, so art never holds up play testing. Strength is
-green and Toughness is red. Any photograph used needs its licence checked one by one.
+Wartime poster style: flat shapes, few colours, bold type. Each leader has a colour and an emblem. On the
+board every unit is a 3D model in its leader's colour with ink lines around it, and every operation and Directive is acted out;
+the flat board is one button away. Until milestone 10, cards use a simple silhouette for their unit type, so art never holds up
+play testing. Strength is green and Toughness is red. Any photograph used needs its licence checked one by one.
 
 ## 8. What "balanced" means
 
