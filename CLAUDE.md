@@ -54,7 +54,9 @@ next. Scott's notes from testing go in `TODO.md`.
   the version it was played on
 - `npm run balance -- --games 2000`: computer against computer, as a report against the targets in `DESIGN.md` section 8.
   `--set rules.startingLife=25` tries a change without editing a file; `--players hard,normal` compares two levels;
-  `--mirrors` plays every leader against the same leader, to see what going first is worth
+  `--mirrors` plays every leader against the same leader, to see what going first is worth. The targets have to be met with
+  `--players normal` and with `--players hard`: decks tuned on one alone were not fair on the other
+- After a change to a starter deck, run `npm run campaign` too: you play the battles with those decks
 - `npm run campaign -- --games 1000 --levels normal`: how often the enemy wins each campaign battle. `--battles dunkirk,tobruk`
   picks some, and `npm run headless -- --battle dunkirk --players normal,hard` prints one
 - `npm run learn`: works out `src/ai/weights.json` again from self-played games. Run it, twice over, after cards or rules

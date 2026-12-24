@@ -13,6 +13,8 @@ Notes from play testing, and requests for later. Milestones are in `MILESTONES.m
 
 ## Done
 
+- 24 December 2026: the starter decks are balanced for the Normal computer player too, not only for Hard. Yamamoto against
+  Roosevelt was 40/60 on Normal. Every deck now has at least two cards that cost 1 (`BALANCE.md`)
 - 23 December 2026: the campaigns of the other five leaders, 25 battles in the format of Churchill's, and an overview of all
   six wars (`CAMPAIGN.md`)
 - 23 December 2026: Churchill's campaign, five battles with rules of their own, a map, and history after each battle

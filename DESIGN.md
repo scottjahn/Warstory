@@ -320,6 +320,9 @@ Measured by computer-against-computer games, the way Accord does it:
 - The middle game lasts 7 to 10 turns each.
 - Fewer than 2% of games reach Attrition damage.
 
+All of this has to hold for the Normal and for the Hard computer player. They play the same decks differently: decks that
+were even on Hard gave Roosevelt 57% of games on Normal and Rommel 42%.
+
 If games run long or short, change starting life first (decision 10), because it touches no card.
 
 ## 9. Later Stories

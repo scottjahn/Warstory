@@ -260,6 +260,12 @@ the tests catch all 21. Every number and date in the scenes and notes was looked
 fit 360 x 560, a phone on its side, a tablet and a desktop. An installed copy went from version 0.7.1 to 0.8.0 with its deck,
 its campaign battle in progress and its progress as they were, and a progress code from 0.7.1 still loads.
 
+**Balanced again before publishing** (24 December 2026, still version 0.8.0): the starter decks had been tuned with the Hard
+computer player alone, and on Normal Yamamoto won only 40% against Roosevelt. 11 cards were swapped, and now every target is met
+on both levels, in 30,000 games on Normal and 15,000 on Hard. That made Khalkhin Gol and Tali-Ihantala too easy, so their
+enemies and the one at Suomussalmi are a little stronger. With the new decks Normal wins 32% to 59% of the 30 battles, Hard 37% to
+80% and Easy 1% to 27% (`BALANCE.md`, `CAMPAIGN.md`).
+
 ## 9. Units in 3D
 
 *Asked for by the play testers, 22 December 2026.*

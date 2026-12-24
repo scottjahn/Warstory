@@ -2,7 +2,7 @@
   "churchill": {
     "name": "Hold the Line",
     "cards": {
-      "home-guard": 1,
+      "home-guard": 2,
       "commandos": 2,
       "spitfire-squadron": 2,
       "desert-rats": 2,
@@ -10,17 +10,17 @@
       "bletchley-park": 2,
       "lancaster-bomber": 2,
       "hms-warspite": 1,
+      "veteran-infantry": 2,
       "machine-gun-nest": 1,
       "field-medic": 1,
-      "veteran-infantry": 2,
+      "torpedo-boat": 1,
+      "anti-tank-gun": 1,
+      "destroyer": 1,
+      "heavy-tank": 2,
+      "cruiser": 2,
       "air-strike": 2,
       "artillery-barrage": 1,
-      "direct-hit": 2,
-      "anti-tank-gun": 1,
-      "destroyer": 2,
-      "cruiser": 2,
-      "heavy-tank": 1,
-      "torpedo-boat": 1
+      "direct-hit": 1
     }
   },
   "rommel": {
@@ -37,12 +37,13 @@
       "afrika-korps": 2,
       "tiger-i": 1,
       "motorcycle-scout": 2,
+      "veteran-infantry": 1,
+      "sharpshooter": 2,
       "light-tank": 1,
+      "entrenched-infantry": 1,
       "medium-tank": 1,
       "field-officer": 1,
       "forced-march": 1,
-      "strafing-run": 2,
-      "sharpshooter": 2,
       "artillery-barrage": 1
     }
   },
@@ -55,18 +56,19 @@
       "p-51-mustang": 2,
       "101st-airborne": 2,
       "us-marines": 2,
-      "b-17-flying-fortress": 2,
+      "b-17-flying-fortress": 1,
       "operation-overlord": 1,
       "uss-enterprise": 1,
+      "production-line": 1,
+      "rifle-squad": 1,
+      "motorcycle-scout": 1,
+      "veteran-infantry": 2,
       "machine-gun-nest": 2,
       "entrenched-infantry": 2,
-      "flak-battery": 1,
-      "air-strike": 2,
-      "artillery-barrage": 2,
-      "veteran-infantry": 2,
       "medium-tank": 1,
       "destroyer": 2,
-      "production-line": 1
+      "air-strike": 2,
+      "artillery-barrage": 2
     }
   },
   "zhukov": {
@@ -82,15 +84,16 @@
       "shock-army": 2,
       "operation-bagration": 1,
       "pavlovs-house": 1,
-      "veteran-infantry": 2,
-      "field-officer": 2,
+      "rifle-squad": 1,
+      "veteran-infantry": 1,
+      "entrenched-infantry": 1,
       "medium-tank": 2,
       "anti-tank-gun": 1,
+      "field-officer": 2,
       "heavy-tank": 1,
       "strafing-run": 1,
       "air-strike": 2,
-      "entrenched-infantry": 1,
-      "rifle-squad": 1
+      "artillery-barrage": 1
     }
   },
   "yamamoto": {
@@ -106,15 +109,16 @@
       "dawn-raid": 2,
       "carrier-akagi": 2,
       "yamato": 1,
-      "machine-gun-nest": 2,
+      "rifle-squad": 1,
+      "motorcycle-scout": 1,
+      "machine-gun-nest": 1,
+      "field-medic": 1,
       "quartermaster": 1,
       "fighter-patrol": 1,
-      "torpedo-boat": 1,
       "medium-bomber": 2,
       "cruiser": 1,
       "strafing-run": 2,
-      "air-strike": 1,
-      "field-medic": 1
+      "air-strike": 1
     }
   },
   "mannerheim": {
@@ -130,15 +134,16 @@
       "captured-t-26": 2,
       "deep-winter": 1,
       "simo-hayha": 1,
+      "rifle-squad": 1,
       "veteran-infantry": 2,
-      "heavy-tank": 1,
-      "artillery-barrage": 1,
-      "medium-bomber": 2,
-      "cruiser": 2,
-      "flak-battery": 2,
       "torpedo-boat": 1,
-      "medium-tank": 1,
-      "destroyer": 1
+      "flak-battery": 2,
+      "destroyer": 1,
+      "medium-bomber": 2,
+      "heavy-tank": 1,
+      "cruiser": 1,
+      "fortify": 1,
+      "artillery-barrage": 1
     }
   }
 }

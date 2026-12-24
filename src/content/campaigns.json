@@ -488,7 +488,7 @@
             {
               "name": "Kwantung Army",
               "units": [{ "card": "veteran-infantry", "keywords": ["dugIn"] }, { "card": "entrenched-infantry" }, { "card": "machine-gun-nest" }],
-              "life": 26
+              "life": 30
             }
           ]
         },
@@ -497,7 +497,7 @@
           "deck": {
             "rifle-squad": 2, "veteran-infantry": 2, "entrenched-infantry": 2, "machine-gun-nest": 2, "field-gun": 2, "mortar-team": 2, "anti-tank-gun": 2,
             "sharpshooter": 2, "field-officer": 2, "light-tank": 2, "medium-tank": 1, "fighter-patrol": 2, "medium-bomber": 1, "strafing-run": 1, "air-strike": 1,
-            "forced-march": 1, "field-medic": 1, "fortify": 1, "combat-engineers": 1
+            "motorcycle-scout": 1, "fortify": 1, "combat-engineers": 2
           }
         },
         "note": "Zhukov attacked on 20 August 1939. His tanks went around both ends of the Japanese line and met behind it five days later. By the end of the month the division inside was destroyed, and in September both sides agreed to stop. After that Japan left the Soviet Union alone. It turned south instead, and in 1941 attacked Pearl Harbor. The Red Army used the same kind of plan again at Stalingrad.",
@@ -861,8 +861,8 @@
           "leader": "zhukov",
           "deck": {
             "light-tank": 2, "medium-tank": 2, "conscript-squad": 2, "siberian-reserves": 2, "rifle-squad": 2, "veteran-infantry": 2, "field-gun": 2,
-            "anti-tank-gun": 2, "machine-gun-nest": 2, "mortar-team": 1, "field-officer": 2, "combat-engineers": 1, "motorcycle-scout": 1, "sharpshooter": 1,
-            "field-medic": 2, "artillery-barrage": 1, "ura": 1, "strafing-run": 1, "air-strike": 1
+            "anti-tank-gun": 2, "machine-gun-nest": 2, "mortar-team": 1, "field-officer": 2, "combat-engineers": 2, "motorcycle-scout": 2, "sharpshooter": 1,
+            "artillery-barrage": 1, "ura": 1, "strafing-run": 1, "air-strike": 1
           }
         },
         "note": "The Finns cut the road behind the enemy. One division was destroyed, and a second one that came up the road was beaten too. The Finns had 17,000 men against 48,000. They lost about 2,700, and the Soviet side somewhere between 13,000 and 29,000. The Finns also captured 43 tanks, 70 field guns and 278 trucks, which they badly needed. It is seen as the clearest Finnish victory in the north.",
@@ -917,7 +917,7 @@
           "first": 1,
           "sides": [
             { "holdsFor": 8, "units": [{ "card": "mannerheim-line" }, { "card": "captured-t-26" }] },
-            { "name": "Red Army", "units": [{ "card": "t-34" }, { "card": "t-34" }, { "card": "conscript-squad" }], "life": 30 }
+            { "name": "Red Army", "units": [{ "card": "t-34" }, { "card": "t-34" }, { "card": "veteran-infantry" }], "life": 30 }
           ]
         },
         "enemy": {

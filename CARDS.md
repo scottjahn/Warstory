@@ -174,30 +174,32 @@ These cannot go in a deck.
 
 A ready deck for each leader, so nobody has to build one before playing.
 
-**Churchill, "Hold the Line" (30):** 1 Home Guard, 2 Commandos, 2 Spitfire Squadron, 2 Desert Rats, 2 Matilda II,
-2 Bletchley Park, 2 Lancaster Bomber, 1 HMS Warspite, 2 Veteran Infantry, 1 Machine-Gun Nest, 1 Field Medic, 1 Torpedo
-Boat, 1 Anti-Tank Gun, 2 Destroyer, 1 Heavy Tank, 2 Cruiser, 2 Air Strike, 1 Artillery Barrage, 2 Direct Hit
+**Churchill, "Hold the Line" (30):** 2 Home Guard, 2 Commandos, 2 Spitfire Squadron, 2 Desert Rats, 2 Matilda II, 2
+Bletchley Park, 2 Lancaster Bomber, 1 HMS Warspite, 2 Veteran Infantry, 1 Machine-Gun Nest, 1 Field Medic, 1 Torpedo
+Boat, 1 Anti-Tank Gun, 1 Destroyer, 2 Heavy Tank, 2 Cruiser, 2 Air Strike, 1 Artillery Barrage, 1 Direct Hit
 
-**Rommel, "Desert Fox" (30):** 2 Armored Car, 2 Panzergrenadiers, 2 Captured Fuel, 2 Devil's Gardens, 2 Panzer III,
-2 Relentless Advance, 2 88 mm Gun, 2 Stuka, 2 Afrika Korps, 1 Tiger I, 2 Motorcycle Scout, 2 Sharpshooter, 1 Light Tank,
-1 Medium Tank, 1 Field Officer, 1 Forced March, 2 Strafing Run, 1 Artillery Barrage
+**Rommel, "Desert Fox" (30):** 2 Armored Car, 2 Panzergrenadiers, 2 Captured Fuel, 2 Devil's Gardens, 2 Panzer III, 2
+Relentless Advance, 2 88 mm Gun, 2 Stuka, 2 Afrika Korps, 1 Tiger I, 2 Motorcycle Scout, 1 Veteran Infantry, 2
+Sharpshooter, 1 Light Tank, 1 Entrenched Infantry, 1 Medium Tank, 1 Field Officer, 1 Forced March, 1 Artillery Barrage
 
-**Roosevelt, "Arsenal of Democracy" (30):** 1 War Bonds, 1 Production Line, 2 Liberty Ship, 2 M4 Sherman, 2 P-51
-Mustang, 2 101st Airborne, 2 US Marines, 2 B-17 Flying Fortress, 1 Operation Overlord, 1 USS Enterprise, 2 Veteran
-Infantry, 2 Machine-Gun Nest, 2 Entrenched Infantry, 1 Flak Battery, 1 Medium Tank, 2 Destroyer, 2 Air Strike,
-2 Artillery Barrage
+**Roosevelt, "Arsenal of Democracy" (30):** 1 War Bonds, 2 Liberty Ship, 2 M4 Sherman, 2 P-51 Mustang, 2 101st Airborne,
+2 US Marines, 1 B-17 Flying Fortress, 1 Operation Overlord, 1 USS Enterprise, 1 Production Line, 1 Rifle Squad, 1
+Motorcycle Scout, 2 Veteran Infantry, 2 Machine-Gun Nest, 2 Entrenched Infantry, 1 Medium Tank, 2 Destroyer, 2 Air
+Strike, 2 Artillery Barrage
 
-**Zhukov, "Deep Battle" (30):** 2 Conscript Squad, 2 Partisans, 1 Ura!, 2 Night Witches, 2 T-34, 2 Siberian Reserves,
-2 Katyusha Battery, 2 Shock Army, 1 Operation Bagration, 1 Pavlov's House, 1 Rifle Squad, 2 Veteran Infantry,
-1 Entrenched Infantry, 2 Medium Tank, 1 Anti-Tank Gun, 2 Field Officer, 1 Heavy Tank, 1 Strafing Run, 2 Air Strike
+**Zhukov, "Deep Battle" (30):** 2 Conscript Squad, 2 Partisans, 1 Ura!, 2 Night Witches, 2 T-34, 2 Siberian Reserves, 2
+Katyusha Battery, 2 Shock Army, 1 Operation Bagration, 1 Pavlov's House, 1 Rifle Squad, 1 Veteran Infantry, 1 Entrenched
+Infantry, 2 Medium Tank, 1 Anti-Tank Gun, 2 Field Officer, 1 Heavy Tank, 1 Strafing Run, 2 Air Strike, 1 Artillery
+Barrage
 
-**Yamamoto, "Combined Fleet" (30):** 2 A6M Zero, 2 Long Lance Torpedo, 1 Night Action, 2 Kate Torpedo Bomber,
-2 Submarine I-19, 2 Yukikaze, 2 Decisive Battle, 2 Dawn Raid, 2 Carrier Akagi, 1 Yamato, 2 Machine-Gun Nest, 1 Field
-Medic, 1 Quartermaster, 1 Fighter Patrol, 1 Torpedo Boat, 2 Medium Bomber, 1 Cruiser, 2 Strafing Run, 1 Air Strike
+**Yamamoto, "Combined Fleet" (30):** 2 A6M Zero, 2 Long Lance Torpedo, 1 Night Action, 2 Kate Torpedo Bomber, 2
+Submarine I-19, 2 Yukikaze, 2 Decisive Battle, 2 Dawn Raid, 2 Carrier Akagi, 1 Yamato, 1 Rifle Squad, 1 Motorcycle
+Scout, 1 Machine-Gun Nest, 1 Field Medic, 1 Quartermaster, 1 Fighter Patrol, 2 Medium Bomber, 1 Cruiser, 2 Strafing Run,
+1 Air Strike
 
 **Mannerheim, "Winter War" (30):** 2 Ski Patrol, 2 Molotov Cocktail, 2 Lotta Svärd Medics, 2 Mannerheim Line, 2 Sissi
-Rangers, 1 Motti Tactics, 2 Brewster Squadron, 2 Captured T-26, 1 Deep Winter, 1 Simo Häyhä, 2 Veteran Infantry,
-1 Torpedo Boat, 2 Flak Battery, 1 Medium Tank, 1 Destroyer, 2 Medium Bomber, 1 Heavy Tank, 2 Cruiser, 1 Artillery
+Rangers, 1 Motti Tactics, 2 Brewster Squadron, 2 Captured T-26, 1 Deep Winter, 1 Simo Häyhä, 1 Rifle Squad, 2 Veteran
+Infantry, 1 Torpedo Boat, 2 Flak Battery, 1 Destroyer, 2 Medium Bomber, 1 Heavy Tank, 1 Cruiser, 1 Fortify, 1 Artillery
 Barrage
 
 ## Pricing guide
