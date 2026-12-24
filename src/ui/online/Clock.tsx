@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { play } from '../sound/player';
 
 /** Under this many seconds the clock stands out. */
 const SOON = 15;
@@ -30,5 +31,9 @@ export function Clock({ deadline }: { deadline: number | null }) {
 /** Tells a screen reader when little time is left, without reading out every second. */
 export function TimeWarning({ deadline }: { deadline: number | null }) {
   const seconds = useSeconds(deadline);
-  return <p className="sr-only" role="status">{seconds !== null && seconds <= SOON && seconds > 0 ? `Less than ${SOON} seconds left` : ''}</p>;
+  const soon = seconds !== null && seconds <= SOON && seconds > 0;
+  useEffect(() => {
+    if (soon) play([{ sound: 'hurry', at: 0 }]);
+  }, [soon]);
+  return <p className="sr-only" role="status">{soon ? `Less than ${SOON} seconds left` : ''}</p>;
 }

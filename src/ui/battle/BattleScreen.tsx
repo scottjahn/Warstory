@@ -9,8 +9,11 @@ import { TYPE_NAMES } from '../../content/keywords';
 import { History } from '../campaign/History';
 import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
 import { Clock, TimeWarning } from '../online/Clock';
-import { BoardSwitch } from './BoardSwitch';
-import { currentBoard } from './currentBoard';
+import { SettingsButton } from '../SettingsDialog';
+import { wantsStillness } from '../settings';
+import { hush, play } from '../sound/player';
+import { useBattleSound } from '../sound/useSound';
+import { useBoard } from './currentBoard';
 import { cardSummary, cardText, Forecast, HandCard, Hits, targetLabel, typeName, unitSummary, UnitTile } from './cards';
 import { CloseUp, type Look } from './CloseUp';
 import { CopyGame } from './CopyGame';
@@ -42,7 +45,7 @@ const enemyName = (view: PlayerView): string => sideRules(view, otherSeat(view.s
 /** Moves an attacking unit to its target and back. */
 function lunge(root: HTMLElement | null, events: GameEvent[]): void {
   const attack = events.find((e) => e.type === 'attacked');
-  if (!root || attack?.type !== 'attacked' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (!root || attack?.type !== 'attacked' || wantsStillness()) return;
   const unit = root.querySelector<HTMLElement>(`[data-id="${attack.unit}"]`);
   const target = root.querySelector<HTMLElement>(`[data-target="${attack.target}"]`);
   if (!unit?.animate || !target) return;
@@ -89,7 +92,8 @@ interface Props {
 }
 
 export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, exit }: Props) {
-  const { view, events, coming, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
+  const snapshot = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
+  const { view, events, coming, frame, ready, log } = snapshot;
   const lesson = useSyncExternalStore(guide?.subscribe ?? neverChanges, guide?.getSnapshot ?? noLesson);
   const [selection, setSelection] = useState<Selection>(null);
   /** One of the player's own units, about to be hit by their own card if they tap it again. */
@@ -98,15 +102,13 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
   const [sheet, setSheet] = useState<'log' | null>(null);
   const [resultSeen, setResultSeen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const [board, setBoard] = useState(currentBoard);
+  const board = useBoard();
   /** The models can be seen, so the units need no pictures of their own. */
   const [modelled, setModelled] = useState(false);
-  const modelsReady = useCallback((ready: boolean) => {
-    setModelled(ready);
-    // A device that cannot draw them has the flat board from now on.
-    setBoard(currentBoard());
-  }, []);
+  const modelsReady = useCallback((ready: boolean) => setModelled(ready), []);
   const { you, opponent } = view;
+  const over = view.phase === 'over' && events.length === 0;
+  useBattleSound(snapshot, modelled, over);
 
   // Everything stays lit while the player's own action is being shown. Touching the screen hurries that along, and the
   // battle checks every command again anyway.
@@ -151,8 +153,15 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
     setFriendlyFire(null);
   }
 
+  function hurry(): void {
+    hush();
+    battle.hurry();
+  }
+
   function act(command: Command): void {
     select(null);
+    // The rest of the board has been told by the events, but a card of one's own leaves the hand at once.
+    if (command.type === 'play') play([{ sound: 'lay', at: 0 }]);
     battle.dispatch(command);
   }
 
@@ -320,7 +329,6 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
     );
   };
 
-  const over = view.phase === 'over' && events.length === 0;
   const finished = ready && commands.length === 1 && commands[0].type === 'endTurn';
 
   return (
@@ -329,7 +337,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
       className={`battle you-${you.leader} against-${opponent.leader}${drag ? ' dragging' : ''}${modelled ? ' modelled' : ''}`}
       {...handlers}
       {...(modelled ? hover.handlers : {})}
-      onPointerDownCapture={() => battle.hurry()}
+      onPointerDownCapture={hurry}
       onKeyDown={(e) => e.key === 'Escape' && select(null)}
     >
       <h1 className="sr-only">{`${lastName(you.leader)} against ${enemyName(view)}`}</h1>
@@ -399,7 +407,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
           exit={exit}
           copy={
             <>
-              <BoardSwitch board={board} onChange={setBoard} />
+              <SettingsButton />
               <CopyGame battle={battle} />
             </>
           }

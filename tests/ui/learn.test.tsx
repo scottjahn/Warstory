@@ -13,13 +13,13 @@ const lesson = () => screen.getByRole('status').textContent;
 const locked = (name: string | RegExp) => (screen.getByRole('button', { name }) as HTMLButtonElement).disabled;
 
 it('offers the lessons first to someone new, and further down to everyone else', () => {
-  const place = () => screen.getAllByRole('button').findIndex((b) => /^Learn to play/.test(b.textContent!));
+  const place = (name = 'Learn to play') => screen.getAllByRole('button').findIndex((b) => b.textContent!.startsWith(name));
   render(<App pace="instant" />);
   expect(place()).toBe(0);
   press(/^Start battle/);
   cleanup();
   render(<App pace="instant" />);
-  expect(place()).toBeGreaterThan(5);
+  expect(place()).toBeGreaterThan(place('Start battle'));
 });
 
 it('leads through the first turns by what the screen says', () => {

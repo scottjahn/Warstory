@@ -7,9 +7,9 @@ import { BENCH_CASES, benchGame, emptyBench, passes, setupFor, showcases, type B
 import { opponentAt } from '../game/opponent';
 import { BattleScreen } from './battle/BattleScreen';
 import { FullCard } from './battle/cards';
-import { BoardSwitch } from './battle/BoardSwitch';
-import { boardTiming, currentBoard } from './battle/currentBoard';
+import { boardTiming } from './battle/currentBoard';
 import { lastName } from './Picks';
+import { SettingsButton } from './SettingsDialog';
 
 const { boardLimit, handLimit, maxSupply, startingLife } = content.rules;
 const byName = (a: Card, b: Card) => a.name.localeCompare(b.name);
@@ -20,7 +20,6 @@ const POOLS = [...Object.values(content.leaders).map((l) => ({ id: l.id, name: l
 export function Bench({ pace = 'normal' }: { pace?: BattleOptions['pace'] }) {
   const [setup, setSetup] = useState<BenchSetup>(emptyBench);
   const [trying, setTrying] = useState<BenchCase | null>(null);
-  const [board, setBoard] = useState(currentBoard);
   const [battle, setBattle] = useState<{ id: number; battle: Battle } | null>(null);
 
   function start(from: BenchSetup): void {
@@ -108,7 +107,7 @@ export function Bench({ pace = 'normal' }: { pace?: BattleOptions['pace'] }) {
               {`Show ${lastName(leader)}`}
             </button>
           ))}
-          <BoardSwitch board={board} onChange={setBoard} />
+          <SettingsButton />
         </div>
       </section>
       <section aria-label="Cases">

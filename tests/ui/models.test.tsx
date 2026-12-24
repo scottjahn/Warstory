@@ -120,28 +120,27 @@ it('closes the board when the battle is left', async () => {
   expect(board.open).toBe(0);
 });
 
+const in3D = () => screen.getByRole('checkbox', { name: /^Units in 3D/ });
+
 it('goes to the flat board and back in the middle of a battle', async () => {
   carryOn([{ card: 'light-tank' }], [{ card: 'tiger-i' }]);
   await waitFor(() => expect(battle().className).toContain('modelled'));
   fireEvent.click(screen.getByRole('button', { name: 'Battle log and menu' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Show flat cards' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+  fireEvent.click(in3D());
   expect(battle().className).not.toContain('modelled');
   expect(board.open).toBe(0);
   expect(localStorage.getItem('warstory.board')).toBe('flat');
-  fireEvent.click(screen.getByRole('button', { name: 'Show units in 3D' }));
+  fireEvent.click(in3D());
   await waitFor(() => expect(battle().className).toContain('modelled'));
   expect(shown().map((u) => u.card)).toEqual(['tiger-i', 'light-tank']);
 });
 
-it('has the same choice in the main menu, except for people who turn motion off', () => {
-  render(<App pace="instant" />);
-  fireEvent.click(screen.getByRole('button', { name: 'Show flat cards' }));
-  expect(localStorage.getItem('warstory.board')).toBe('flat');
-  expect(screen.getByRole('button', { name: 'Show units in 3D' })).toBeTruthy();
-  cleanup();
+it('stays flat for people who turn motion off', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
-  render(<App pace="instant" />);
-  expect(screen.queryByRole('button', { name: /flat cards|in 3D/ })).toBeNull();
+  carryOn([{ card: 'light-tank' }], []);
+  expect(battle().className).not.toContain('modelled');
+  expect(board.open).toBe(0);
   vi.unstubAllGlobals();
 });
 

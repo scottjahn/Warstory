@@ -1073,12 +1073,12 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .battle *,
-  .veil * {
-    animation: none !important;
-    transition: none !important;
-  }
+.still *,
+.still *::before,
+.still *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
 
 /* What a lesson is about */
@@ -1102,4 +1102,69 @@
 }
 .lesson {
   display: contents;
+}
+
+/* Settings */
+.settings label {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.1875rem;
+  line-height: 1.15;
+}
+.settings .volume span {
+  width: 4rem;
+}
+.settings .volume input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  accent-color: var(--go);
+}
+.settings output {
+  width: 2rem;
+  text-align: right;
+}
+.settings .check input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--go);
+}
+.settings small {
+  display: block;
+  color: var(--muted);
+}
+.settings .choice {
+  flex-wrap: wrap;
+}
+.settings select {
+  flex: 1;
+  min-width: 10rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--ground-2);
+  color: var(--paper);
+  font: inherit;
+}
+/* On a phone on its side everything has to fit without scrolling. */
+@media (max-height: 420px) {
+  .settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    width: min(100%, 40rem);
+    gap: 0.4rem 1.2rem;
+  }
+  .settings h2,
+  .settings footer {
+    grid-column: 1 / -1;
+  }
+}
+.settings footer {
+  display: flex;
+  justify-content: flex-end;
 }
