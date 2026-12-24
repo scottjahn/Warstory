@@ -4,6 +4,7 @@ import { rulesInWords, type CampaignBattle } from '../../content/campaigns';
 import { attackBar, costOf, directiveDamage, isSuppressed, leaderTarget, legalCommands, otherSeat, preview, sideRules, turnsToHold, unitCard, unitStats, validate, type Card, type Command, type GameEvent, type Outcome, type PlayerView, type TargetId, type Unit } from '../../engine';
 import type { Battle } from '../../game/battle';
 import type { Room } from '../../game/online/protocol';
+import type { Guide, Lesson, Spot } from '../../game/tutorial';
 import { TYPE_NAMES } from '../../content/keywords';
 import { History } from '../campaign/History';
 import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
@@ -18,6 +19,7 @@ import { HoverCard, useHover } from './HoverCard';
 import { LogLines, LogSheet } from './Log';
 import { Models } from './models/Models';
 import { Opening } from './Opening';
+import { Pointer } from './Pointer';
 import { useGestures, type Drop, type Source } from './useGestures';
 
 /** What the player has picked up or is reading about. */
@@ -71,18 +73,24 @@ export interface Story {
   next: () => CampaignBattle | undefined;
 }
 
+const noLesson = () => null;
+const neverChanges = () => () => {};
+
 interface Props {
   battle: Battle;
   online?: OnlineStatus;
   story?: Story;
+  /** Teaches the game while it is played. */
+  guide?: Guide;
   onLeave: () => void;
   onAgain: () => void;
   /** Where leaving goes, for a battle that is not saved. */
   exit?: string;
 }
 
-export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: Props) {
+export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, exit }: Props) {
   const { view, events, coming, frame, ready, log } = useSyncExternalStore(battle.subscribe, battle.getSnapshot);
+  const lesson = useSyncExternalStore(guide?.subscribe ?? neverChanges, guide?.getSnapshot ?? noLesson);
   const [selection, setSelection] = useState<Selection>(null);
   /** One of the player's own units, about to be hit by their own card if they tap it again. */
   const [friendlyFire, setFriendlyFire] = useState<TargetId | null>(null);
@@ -103,7 +111,11 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   // Everything stays lit while the player's own action is being shown. Touching the screen hurries that along, and the
   // battle checks every command again anyway.
   const myTurn = view.phase === 'main' && view.active === view.seat && (online?.connected ?? true);
-  const commands = useMemo(() => (myTurn ? legalCommands(view, content) : []), [view, myTurn]);
+  const commands = useMemo(() => {
+    const legal = myTurn ? legalCommands(view, content) : [];
+    // During a lesson only what it asks for can be done, and nothing before the last action has been shown.
+    return lesson ? legal.filter((c) => ready && guide!.allows(c)) : legal;
+  }, [view, myTurn, lesson, guide, ready]);
   const source = toSource(selection);
   const chosen = useMemo(() => commandsFor(source, commands), [source, commands]);
   /** Each thing the selection can be used on, with the command that does it and what would come of it. */
@@ -117,6 +129,18 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   const expected = useMemo(() => (plain && aims.size === 0 ? preview(view, plain, content) : null), [plain, aims, view]);
   const outcomeFor = (id: TargetId): Outcome | undefined => aims.get(id)?.outcome ?? (expected?.changes[id] ? expected : undefined);
   const attacker = selection?.kind === 'unit' ? selection.id : null;
+  const canAttack = (unit: Unit) => myTurn && !attackBar(unit, view, content) && (!lesson || commandsFor(`unit:${unit.id}`, commands).length > 0);
+
+  /** What to do now in a lesson, once what happened before has been shown. */
+  const teaching = lesson && ready && view.phase === 'main' ? lesson : null;
+  const pickedUp = teaching?.then && chosen.length > 0;
+  function find(spot: Spot): string | null {
+    const [first] = commands;
+    if (spot === 'ready') return first?.type === 'attack' ? `[data-id="${first.unit}"]` : null;
+    if (typeof spot === 'string') return { supply: '.bar.mine .supply', endTurn: '.end-turn', directive: '.bar.mine .directive', play: '.play', enemyLeader: '.bar.theirs .leader' }[spot];
+    if ('card' in spot) return `[data-source="card:${you.hand.find((c) => c.card === spot.card)?.id}"]`;
+    return `[data-id="${[...you.units, ...opponent.units].find((u) => u.card === spot.unit)?.id}"]`;
+  }
 
   useEffect(() => {
     if (!modelled) lunge(root.current, events);
@@ -192,7 +216,7 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
         card: unit.card,
         type,
         mine,
-        ring: aims.has(unit.id) || marked === unit.id ? ('aim' as const) : selected ? ('selected' as const) : mine && myTurn && !attackBar(unit, view, content) ? ('usable' as const) : null,
+        ring: aims.has(unit.id) || marked === unit.id ? ('aim' as const) : selected ? ('selected' as const) : mine && canAttack(unit) ? ('usable' as const) : null,
         state: isSuppressed(unit, view.turn) ? ('suppressed' as const) : keywords.includes('concealed') ? ('concealed' as const) : ('plain' as const),
         guard: keywords.includes('guard'),
         dugIn: keywords.includes('dugIn'),
@@ -208,7 +232,7 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
           row={units}
           turn={view.turn}
           mine={mine}
-          usable={mine && myTurn && !attackBar(unit, view, content)}
+          usable={mine && canAttack(unit)}
           selected={selection !== null && 'id' in selection && selection.id === unit.id}
           aimed={aims.has(unit.id)}
           outcome={outcomeFor(unit.id)}
@@ -297,7 +321,7 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
   };
 
   const over = view.phase === 'over' && events.length === 0;
-  const finished = ready && commands.length === 1;
+  const finished = ready && commands.length === 1 && commands[0].type === 'endTurn';
 
   return (
     <div
@@ -315,13 +339,17 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
       {bar(false)}
       {row(opponent.units, false)}
       <section className="desk" aria-label="Orders">
-        <Desk online={online} view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} random={expected?.random ?? false} onPlay={() => plain && act(plain)} onLook={lookAt} />
+        <Desk lesson={teaching} pickedUp={!!pickedUp} online={online} view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} random={expected?.random ?? false} onPlay={() => plain && act(plain)} onLook={lookAt} />
         {over ? (
           <button type="button" className="end-turn" onClick={() => setResultSeen(false)}>
             Show result
           </button>
+        ) : teaching && !teaching.move ? (
+          <button type="button" className="end-turn usable" onClick={() => guide!.next()}>
+            Go on
+          </button>
         ) : (
-          <button type="button" className={`end-turn${finished ? ' usable' : ''}${online ? ' timed' : ''}`} disabled={!myTurn} aria-label="End turn" onClick={() => act({ type: 'endTurn' })}>
+          <button type="button" className={`end-turn${finished ? ' usable' : ''}${online ? ' timed' : ''}`} disabled={!myTurn || (!!lesson && !finished)} aria-label="End turn" onClick={() => act({ type: 'endTurn' })}>
             <span>End turn</span>
             {online && <Clock deadline={online.deadline} />}
           </button>
@@ -351,6 +379,7 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
 
       {modelled && !drag && hover.at && <HoverCard units={[...you.units, ...opponent.units]} at={hover.at} />}
       {drag && <DragLine drag={drag} card={drag.source.startsWith('card:') ? content.cards[you.hand.find((c) => `card:${c.id}` === drag.source)?.card ?? ''] : undefined} aiming={aims.size > 0} />}
+      {teaching && <Pointer at={find(pickedUp ? teaching.then!.spot : teaching.spot)} within={root} />}
       <p className="sr-only" aria-live="polite">{log.at(-1)}</p>
 
       {online && <TimeWarning deadline={myTurn ? online.deadline : null} />}
@@ -380,12 +409,16 @@ export function BattleScreen({ battle, online, story, onLeave, onAgain, exit }: 
           offline={online && !online.connected}
         />
       )}
-      {over && !resultSeen && sheet === null && <ResultDialog view={view} story={story} copy={<CopyGame battle={battle} />} again={online ? <Rematch online={online} /> : <button type="button" className={story && view.result?.winner === view.seat ? '' : 'primary'} onClick={onAgain}>Play again</button>} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
+      {over && !resultSeen && sheet === null && <ResultDialog view={view} story={story} taught={!!guide} copy={<CopyGame battle={battle} />} again={online ? <Rematch online={online} /> : <button type="button" className={story && view.result?.winner === view.seat ? '' : 'primary'} onClick={onAgain}>Play again</button>} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
     </div>
   );
 }
 
 interface DeskProps {
+  /** What the player is asked to do now. */
+  lesson: Lesson | null;
+  /** They have picked up what they were asked to. */
+  pickedUp: boolean;
   online?: OnlineStatus;
   view: PlayerView;
   events: GameEvent[];
@@ -401,7 +434,7 @@ interface DeskProps {
 }
 
 /** The strip between the two rows: what is happening, or what the player has picked up and can do with it. */
-function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFire, random, onPlay, onLook }: DeskProps) {
+function Desk({ lesson, pickedUp, online, view, events, myTurn, selection, aims, plain, friendlyFire, random, onPlay, onLook }: DeskProps) {
   /** `about` makes the text a button that opens the close-up, where every special word is explained. */
   const note = (title: ReactNode, text: ReactNode, extra: { hint?: string; big?: boolean; action?: ReactNode; about?: { name: string; what: string } } = {}) => {
     const words = (
@@ -466,7 +499,7 @@ function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFi
       const skipping = plain && aims > 0;
       return note(cardTitle(card), cardSummary(card), {
         about: { name: card.name, what: `card:${held.id}` },
-        hint: refused ?? (friendlyFire ? 'That is your own unit. Tap it again to go ahead.' : aims > 0 ? 'Choose a target.' : random ? 'Chance decides which.' : undefined),
+        hint: refused ?? (lesson ? (pickedUp ? lesson.then!.text : 'Not now. Tap it again to go back.') : friendlyFire ? 'That is your own unit. Tap it again to go ahead.' : aims > 0 ? 'Choose a target.' : random ? 'Chance decides which.' : undefined),
         action: plain && (
           <button type="button" className="primary play" onClick={onPlay}>
             {skipping ? 'No target' : 'Play'}
@@ -481,7 +514,7 @@ function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFi
     if (unit) {
       const card = unitCard(unit, content);
       const stats = unitStats(unit, side.units, content);
-      const hint = selection.kind === 'enemy' ? undefined : aims > 0 ? 'Choose what to attack.' : myTurn ? attackBar(unit, view, content)?.message : undefined;
+      const hint = lesson ? (pickedUp ? lesson.then!.text : 'Tap it again to go back.') : selection.kind === 'enemy' ? undefined : aims > 0 ? 'Choose what to attack.' : myTurn ? attackBar(unit, view, content)?.message : undefined;
       return note(cardTitle(card, stats), unitSummary(unit, side.units, view.turn), { hint, about: { name: card.name, what: `unit:${unit.id}` } });
     }
   }
@@ -496,11 +529,12 @@ function Desk({ online, view, events, myTurn, selection, aims, plain, friendlyFi
         {directive.name} <small>{`Directive, ${directive.cost} Supply`}</small>
       </>,
       `${directive.text}${extra > 0 ? ` ${mine ? 'Your' : 'Their'} units add ${extra} damage.` : ''}`,
-      { hint: refused ?? (aims > 0 ? 'Choose a target.' : undefined), action: plain?.type === 'directive' && <button type="button" className="primary play" onClick={onPlay}>Use</button> },
+      { hint: refused ?? (pickedUp ? lesson!.then!.text : aims > 0 ? 'Choose a target.' : undefined), action: plain?.type === 'directive' && <button type="button" className="primary play" onClick={onPlay}>Use</button> },
     );
   }
 
   if (view.phase === 'over') return note('The battle is over', null);
+  if (lesson) return <div className="lesson" role="status">{note(lesson.title, lesson.text)}</div>;
   const away = online?.room.opponent?.here === false ? 'They have lost the connection. The game goes on when they are back or their time runs out.' : null;
   if (view.phase === 'swap') return note(`Waiting for ${enemy}`, away ?? 'They are still choosing their opening cards.');
   if (view.active !== view.seat) return note(`${enemy}'s turn`, away ?? holding);
@@ -536,7 +570,7 @@ function Rematch({ online: { connected, room, onRematch } }: { online: OnlineSta
   );
 }
 
-function ResultDialog({ view, story, copy, again, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; story?: Story; copy: ReactNode; again: ReactNode; onLeave: () => void; exit?: string; onLook: () => void }) {
+function ResultDialog({ view, story, taught = false, copy, again, onLeave, exit = 'Main menu', onLook }: { view: PlayerView; story?: Story; taught?: boolean; copy: ReactNode; again: ReactNode; onLeave: () => void; exit?: string; onLook: () => void }) {
   const { winner, reason } = view.result!;
   const won = winner === view.seat;
   const next = story && won ? story.next() : undefined;
@@ -551,6 +585,7 @@ function ResultDialog({ view, story, copy, again, onLeave, exit = 'Main menu', o
       <h2>{title}</h2>
       <p>{text}</p>
       <p>{view.turn === 1 ? 'Over in 1 turn.' : `${view.turn} turns between you.`}</p>
+      {taught && <p>{won ? 'You know the game now. In a real battle you first swap the opening cards you do not want, and both leaders have 22 life.' : 'It takes a few tries. Clear away what can hurt you first, then go for Rommel.'}</p>}
       {story && <History battle={story.battle} />}
       <footer className={story ? 'pairs' : ''}>
         {next && <button type="button" className="primary" onClick={onLeave}>{`On to ${next.name}`}</button>}

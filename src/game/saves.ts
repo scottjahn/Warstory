@@ -59,6 +59,15 @@ export const leading = (choices: Choices, you: string): Choices => ({ ...choices
 
 const CHOICES = 'warstory.choices';
 
+/** Whether a battle has ever been set up on this device. */
+export function hasChosen(storage: Storage | null): boolean {
+  try {
+    return storage?.getItem(CHOICES) != null;
+  } catch {
+    return false;
+  }
+}
+
 export function saveChoices(choices: Choices, storage: Storage | null): void {
   try {
     storage?.setItem(CHOICES, JSON.stringify(choices));

@@ -1080,3 +1080,26 @@
     transition: none !important;
   }
 }
+
+/* What a lesson is about */
+.pointer {
+  position: absolute;
+  z-index: 20;
+  margin: -4px;
+  padding: 4px;
+  box-sizing: content-box;
+  border: 3px solid var(--go);
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--ink), 0 0 14px 4px rgb(255 206 71 / 0.55);
+  pointer-events: none;
+  animation: point 1.2s ease-in-out infinite;
+}
+@keyframes point {
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 2px var(--ink), 0 0 4px 1px rgb(255 206 71 / 0.3);
+  }
+}
+.lesson {
+  display: contents;
+}

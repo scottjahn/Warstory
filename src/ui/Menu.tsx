@@ -21,6 +21,8 @@ interface Props {
   choices: Choices;
   decks: SavedDeck[];
   progress: Progress;
+  /** They have played before, so the lessons need not come first. */
+  learned: boolean;
   onChoose: (choices: Choices) => void;
   onContinue: () => void;
   onStart: () => void;
@@ -33,7 +35,7 @@ export function describeSaved({ state, human, level, campaign }: SavedBattle): s
   return `${battle ? `${you}: ${battle}` : `${you} against ${enemy}`} (${LEVEL_NAMES[level]}), turn ${Math.max(1, state.turn)}`;
 }
 
-export function Menu({ saved, seated, choices, decks, progress, onChoose, onContinue, onStart }: Props) {
+export function Menu({ saved, seated, choices, decks, progress, learned, onChoose, onContinue, onStart }: Props) {
   const { you, opponent, level } = choices;
   const device = useInstall();
   const [board, setBoard] = useState(currentBoard);
@@ -41,6 +43,13 @@ export function Menu({ saved, seated, choices, decks, progress, onChoose, onCont
   const { directive } = content.leaders[you];
   const deck = chosenDeck(you, choices.decks[you], decks);
   const problems = deckProblems(deck.cards, you, content);
+
+  const lessons = (
+    <button type="button" className={learned ? '' : 'primary'} onClick={() => open('#learn')}>
+      Learn to play
+      <small>{learned ? 'A first battle with lessons' : 'New here? Start with a short battle that explains itself'}</small>
+    </button>
+  );
 
   return (
     <main className="menu-page">
@@ -57,6 +66,7 @@ export function Menu({ saved, seated, choices, decks, progress, onChoose, onCont
           <small>The clock keeps running without you</small>
         </button>
       )}
+      {!learned && lessons}
       {saved && (
         <button type="button" className="primary" onClick={onContinue}>
           Carry on your battle
@@ -78,7 +88,7 @@ export function Menu({ saved, seated, choices, decks, progress, onChoose, onCont
         </DeckPick>
         <LeaderPick label="Against" value={opponent} onPick={(id) => onChoose({ ...choices, opponent: id })} />
         <LevelPick value={level} onPick={(level) => onChoose({ ...choices, level })} />
-        <button type="submit" className={saved ? '' : 'primary'} disabled={problems.length > 0} aria-describedby={problems.length > 0 ? 'deck-problems' : undefined}>
+        <button type="submit" className={saved || !learned ? '' : 'primary'} disabled={problems.length > 0} aria-describedby={problems.length > 0 ? 'deck-problems' : undefined}>
           Start battle
           {saved && <small>Gives up the battle in progress</small>}
         </button>
@@ -93,6 +103,7 @@ export function Menu({ saved, seated, choices, decks, progress, onChoose, onCont
           <small>Against a friend, or whoever is waiting</small>
         </button>
       )}
+      {learned && lessons}
       <footer>
         <span>{`Version ${version}`}</span>
         <a href="#bench">Test bench</a>

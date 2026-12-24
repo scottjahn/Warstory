@@ -9,13 +9,15 @@ import { readCode } from '../game/online/protocol';
 import { loadSeat } from '../game/online/seat';
 import { opponentAt } from '../game/opponent';
 import { addProgress, loadProgress, nextBattle } from '../game/progress';
-import { browserStorage, clearBattle, loadBattle, leading, loadChoices, saveChoices, type Choices, type SavedBattle } from '../game/saves';
+import { hasLearned } from '../game/tutorial';
+import { browserStorage, clearBattle, hasChosen, loadBattle, leading, loadChoices, saveChoices, type Choices, type SavedBattle } from '../game/saves';
 import { goUp, open, swap, useAddress } from './address';
 import { BattleScreen } from './battle/BattleScreen';
 import { boardTiming } from './battle/currentBoard';
 import { Bench } from './Bench';
 import { CampaignPage } from './campaign/CampaignPage';
 import { CampaignsPage } from './campaign/CampaignsPage';
+import { Learn } from './Learn';
 import { DeckEditor } from './decks/DeckEditor';
 import { LeaderPage } from './decks/LeaderPage';
 import { Menu } from './Menu';
@@ -42,6 +44,7 @@ export function App({ pace = 'normal', seed = anySeed }: Props) {
   }, [screen, leader]);
 
   if (screen === 'bench') return <Bench pace={pace} />;
+  if (screen === 'learn') return <Learn pace={pace} />;
   // In the address of an invitation the code stands where a leader does for the other screens.
   if (screen === 'online' || screen === 'join') return <OnlinePage code={screen === 'join' ? readCode(leader ?? '') : null} pace={pace} decks={decks} />;
   const campaign = screen === 'campaign' ? campaigns.find((c) => c.leader === leader) : undefined;
@@ -97,6 +100,7 @@ function Game({ campaign, place, pace, seed, decks }: Required<Props> & { campai
     // Back to the menu, which says what is wrong with the deck.
     if (deckProblems(players[0].deck, you, content).length > 0) return setBattle(null);
     clearBattle(storage);
+    saveChoices(choices, storage);
     show(newBattle({ seed: seed(), players, human: 0, level, ...(story ? { campaign: { id: story.battle.id, rules: story.battle.rules } } : {}) }, options(level)));
   }
   function carryOn(saved: SavedBattle): void {
@@ -141,6 +145,7 @@ function Game({ campaign, place, pace, seed, decks }: Required<Props> & { campai
       choices={choices}
       decks={decks}
       progress={progress}
+      learned={hasLearned(storage) || hasChosen(storage)}
       onChoose={choose}
       onStart={() => start()}
       onContinue={() => saved && carryOn(saved)}
