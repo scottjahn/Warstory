@@ -83,6 +83,7 @@ export function DeckEditor({ deck, kept, onChange, onDelete, onPlay }: Props) {
   return (
     <main className={`menu-page deck-page you-${leader}`}>
       <header>
+        <h1 className="sr-only">{`Deck for ${lastName}`}</h1>
         <button type="button" className="back" aria-label={`Back to ${lastName}`} onClick={() => goUp(`#leader/${leader}`)}>‹</button>
         <input aria-label="Deck name" value={deck.name} maxLength={NAME_LENGTH} placeholder="Name this deck" autoComplete="off" onChange={(e) => onChange({ name: e.target.value })} />
         <span className={`total${problems.length === 0 ? ' ready' : ''}`} aria-label={`${cards.length} of ${deckSize} cards`}>{`${cards.length}/${deckSize}`}</span>

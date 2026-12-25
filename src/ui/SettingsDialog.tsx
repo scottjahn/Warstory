@@ -46,6 +46,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         </select>
         {motion === 'device' && deviceIsStill() && <small>This device asks for as little as possible.</small>}
       </label>
+      {globalThis.matchMedia?.('(any-pointer: fine)').matches && <p className="keys">With a keyboard: the arrows move, Enter picks up and uses, Escape puts back.</p>}
       <footer>
         <button type="button" className="primary" onClick={onClose}>Done</button>
       </footer>

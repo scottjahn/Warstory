@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from './Dialog';
 
+const said = (line: string): string => line.replace(/^# /, '').trim();
+
+/** Reads the log out as it grows. Only the last lines are here, or a screen reader would find the whole battle twice. */
+export function Announcer({ log }: { log: string[] }) {
+  const from = Math.max(0, log.length - 8);
+  return (
+    <div className="sr-only" role="log" aria-label="What is happening">
+      {log.slice(from).map((line, i) => <p key={from + i}>{said(line)}</p>)}
+    </div>
+  );
+}
+
 export function LogLines({ log }: { log: string[] }) {
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -10,7 +22,7 @@ export function LogLines({ log }: { log: string[] }) {
     <ol ref={list} className="log-lines">
       {log.map((line, i) => (
         <li key={i} className={line.startsWith('# ') ? 'turn' : line.startsWith('  ') ? 'detail' : ''}>
-          {line.replace(/^# /, '').trim()}
+          {said(line)}
         </li>
       ))}
     </ol>

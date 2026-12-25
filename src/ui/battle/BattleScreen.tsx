@@ -21,10 +21,11 @@ import { CloseUp, type Look } from './CloseUp';
 import { CopyGame } from './CopyGame';
 import { Dialog } from './Dialog';
 import { HoverCard, useHover } from './HoverCard';
-import { LogLines, LogSheet } from './Log';
+import { Announcer, LogLines, LogSheet } from './Log';
 import { Models } from './models/Models';
 import { Opening } from './Opening';
 import { Pointer } from './Pointer';
+import { useKeys } from './useKeys';
 import { useGestures, type Drop, type Source } from './useGestures';
 
 /** What the player has picked up or is reading about. */
@@ -214,6 +215,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
   });
 
   const hover = useHover();
+  const keys = useKeys(root, source, () => select(null));
 
   const targeted = events.find((e) => e.type === 'cardPlayed' || e.type === 'directiveUsed');
   const marked = targeted && 'target' in targeted && targeted.seat !== view.seat ? targeted.target : null;
@@ -338,13 +340,17 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
   const finished = ready && commands.length === 1 && commands[0].type === 'endTurn';
 
   return (
-    <div
+    <main
       ref={root}
       className={`battle you-${you.leader} against-${opponent.leader}${drag ? ' dragging' : ''}${modelled ? ' modelled' : ''}`}
       {...handlers}
       {...(modelled ? hover.handlers : {})}
-      onPointerDownCapture={hurry}
-      onKeyDown={(e) => e.key === 'Escape' && select(null)}
+      onPointerDownCapture={() => {
+        keys.onPointerDown();
+        hurry();
+      }}
+      onFocus={(e) => keys.onFocus(e.target)}
+      onKeyDown={keys.onKeyDown}
     >
       <h1 className="sr-only">{`${lastName(you.leader)} against ${enemyName(view)}`}</h1>
       {board !== 'flat' && (
@@ -352,7 +358,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
       )}
       {bar(false)}
       {row(opponent.units, false)}
-      <section className="desk" aria-label="Orders">
+      <section className="desk" aria-label="Orders" tabIndex={-1}>
         <Desk lesson={teaching} pickedUp={!!pickedUp} online={online} view={view} events={events} myTurn={myTurn} selection={selection} aims={aims.size} plain={plain} friendlyFire={friendlyFire !== null} random={expected?.random ?? false} onPlay={() => plain && act(plain)} onLook={lookAt} />
         {over ? (
           <button type="button" className="end-turn" onClick={() => setResultSeen(false)}>
@@ -394,7 +400,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
       {modelled && !drag && hover.at && <HoverCard units={[...you.units, ...opponent.units]} at={hover.at} />}
       {drag && <DragLine drag={drag} card={drag.source.startsWith('card:') ? content.cards[you.hand.find((c) => `card:${c.id}` === drag.source)?.card ?? ''] : undefined} aiming={aims.size > 0} />}
       {teaching && <Pointer at={find(pickedUp ? teaching.then!.spot : teaching.spot)} within={root} />}
-      <p className="sr-only" aria-live="polite">{log.at(-1)}</p>
+      <Announcer log={log} />
 
       {online && <Bubble said={online.talk.said} name={nameOf(online.room)} />}
       {online && <TimeWarning deadline={myTurn ? online.deadline : null} />}
@@ -426,7 +432,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
         />
       )}
       {over && !resultSeen && sheet === null && <ResultDialog view={view} story={story} taught={!!guide} copy={<CopyGame battle={battle} />} again={online ? <Rematch online={online} /> : <button type="button" className={story && view.result?.winner === view.seat ? '' : 'primary'} onClick={onAgain}>Play again</button>} onLeave={onLeave} exit={exit} onLook={() => setResultSeen(true)} />}
-    </div>
+    </main>
   );
 }
 
@@ -517,7 +523,7 @@ function Desk({ lesson, pickedUp, online, view, events, myTurn, selection, aims,
         about: { name: card.name, what: `card:${held.id}` },
         hint: refused ?? (lesson ? (pickedUp ? lesson.then!.text : 'Not now. Tap it again to go back.') : friendlyFire ? 'That is your own unit. Tap it again to go ahead.' : aims > 0 ? 'Choose a target.' : random ? 'Chance decides which.' : undefined),
         action: plain && (
-          <button type="button" className="primary play" onClick={onPlay}>
+          <button type="button" className="primary play" aria-describedby="desk-text" onClick={onPlay}>
             {skipping ? 'No target' : 'Play'}
           </button>
         ),
@@ -547,7 +553,7 @@ function Desk({ lesson, pickedUp, online, view, events, myTurn, selection, aims,
       `${directive.text}${extra > 0 ? ` ${mine ? 'Your' : 'Their'} units add ${extra} damage.` : ''}`,
       {
         hint: refused ?? (pickedUp ? lesson!.then!.text : aims > 0 ? 'Choose a target.' : undefined),
-        action: plain?.type === 'directive' ? <button type="button" className="primary play" onClick={onPlay}>Use</button> : online && selection.kind === 'leader' && mine && <TalkButton talk={online.talk} disabled={!canTalk(online)} />,
+        action: plain?.type === 'directive' ? <button type="button" className="primary play" aria-describedby="desk-text" onClick={onPlay}>Use</button> : online && selection.kind === 'leader' && mine && <TalkButton talk={online.talk} disabled={!canTalk(online)} />,
       },
     );
   }

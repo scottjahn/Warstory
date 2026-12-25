@@ -151,6 +151,14 @@
   line-height: 1.2;
 }
 @media (max-width: 340px) {
+  .hand-card {
+    --number: 0.9375rem;
+  }
+  .hand-card :is(.strength, .toughness) {
+    width: 50%;
+    min-width: 0;
+    padding: 0;
+  }
   .bar:has(.waiting) .mark {
     display: none;
   }

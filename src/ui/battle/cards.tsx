@@ -41,6 +41,10 @@ const named = (keywords: Keyword[]): string[] => keywords.map((k) => `${KEYWORDS
 /** What a card does, keywords first, in one line. */
 export const cardText = (card: Card): string => [...named(card.kind === 'unit' ? card.keywords : []), card.text].filter(Boolean).join(' ');
 
+/** All that is on a card, for someone who hears it. */
+export const cardInWords = (card: Card): string =>
+  `${card.name}, costs ${card.cost}, ${typeName(card)}${card.kind === 'unit' ? `, ${card.strength} Strength, ${card.toughness} Toughness` : ''}.${cardText(card) ? ` ${cardText(card)}` : ''}`;
+
 /** The same with room to spare: a keyword with nothing else beside it is explained at once. */
 export function cardSummary(card: Card): string {
   const alone = card.kind === 'unit' && card.text === '' && card.keywords.length === 1 ? KEYWORDS[card.keywords[0]] : null;

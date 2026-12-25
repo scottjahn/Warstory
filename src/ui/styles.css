@@ -2,6 +2,8 @@
   --ground: #1d2420;
   --ground-2: #2a332d;
   --edge: #46524a;
+  /* Around things to press or fill in: three to one against the ground, so that it can be seen. */
+  --edge-2: #7a877c;
   --paper: #e8d9b0;
   --paper-2: #cfbd8d;
   --ink: #1b1d18;
@@ -11,7 +13,7 @@
   --go: #ffcf4d;
   --field: #2f5a45;
   --churchill: #2c4f74;
-  --rommel: #8a6a2c;
+  --rommel: #755819;
   --roosevelt: #525c2b;
   --zhukov: #732c2c;
   --yamamoto: #5b3f66;
@@ -193,7 +195,7 @@ button small {
   align-items: center;
   column-gap: 0.5rem;
   padding: 0.35rem 0.45rem;
-  border: 2px solid var(--edge);
+  border: 2px solid var(--edge-2);
   border-radius: 4px;
   background: var(--ground-2);
   cursor: pointer;
@@ -229,7 +231,7 @@ button small {
   min-height: 2.75rem;
   display: grid;
   place-items: center;
-  border: 2px solid var(--edge);
+  border: 2px solid var(--edge-2);
   border-radius: 4px;
   background: var(--ground-2);
   font-size: 1.1875rem;
@@ -258,6 +260,11 @@ button small {
     font-size: 2.6rem;
   }
 }
+@media (max-width: 310px) {
+  .leaders {
+    grid-template-columns: 1fr !important;
+  }
+}
 @media (max-width: 340px) {
   .leaders label {
     column-gap: 0.35rem;
@@ -274,6 +281,10 @@ button small {
 }
 
 .menu-page a {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: grid;
+  align-content: center;
   color: var(--paper);
 }
 
@@ -322,7 +333,7 @@ button small {
 .bench input[type='number'] {
   min-height: 2.75rem;
   padding: 0.3rem 0.6rem;
-  border: 2px solid var(--edge);
+  border: 2px solid var(--edge-2);
   border-radius: 4px;
   background: var(--ground-2);
   color: var(--paper);
@@ -385,4 +396,19 @@ button small {
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   gap: 0.5rem;
   padding: 0.5rem 0;
+}
+
+/* With the device's own few colours, shadows are gone. What glows gets a line instead. */
+@media (forced-colors: active) {
+  .usable {
+    outline: 3px solid Highlight;
+  }
+  .selected,
+  .chosen {
+    outline: 4px double CanvasText;
+  }
+  .aim,
+  .marked {
+    outline: 3px dashed Mark;
+  }
 }

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { content } from '../../content';
 import type { PlayerView } from '../../engine';
 import { NATION_MARKS } from '../icons';
-import { FullCard } from './cards';
+import { cardInWords, FullCard } from './cards';
 import { Dialog } from './Dialog';
 
 /** Who goes first, by the toss of a coin or a battle's own rules, and the one chance to swap opening cards. */
@@ -26,7 +26,7 @@ export function Opening({ view, battle, clock, onSwap }: { view: PlayerView; bat
         {view.you.hand.map(({ id, card }) => {
           const swap = chosen.includes(id);
           return (
-            <button key={id} type="button" className={swap ? 'swap' : ''} aria-pressed={swap} aria-label={`${content.cards[card].name}${swap ? ', to be swapped' : ''}`} onClick={() => toggle(id)}>
+            <button key={id} type="button" className={swap ? 'swap' : ''} aria-pressed={swap} aria-label={`${cardInWords(content.cards[card])}${swap ? ' To be swapped.' : ''}`} onClick={() => toggle(id)}>
               <FullCard card={content.cards[card]} />
               {swap && <strong className="stamp">Swap</strong>}
             </button>

@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
-/** A sheet over the battle. Escape closes it when it can be closed, and focus moves into it. */
+/** What the Tab key stops at. */
+const STOPS = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea';
+
+/** A sheet over the battle. Escape closes it when it can be closed. Focus moves into it and stays there until then. */
 export function Dialog({ label, className = '', onClose, children }: { label: string; className?: string; onClose?: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -18,6 +21,15 @@ export function Dialog({ label, className = '', onClose, children }: { label: st
         tabIndex={-1}
         className={`dialog ${className}`}
         onKeyDown={(e) => {
+          if (e.key === 'Tab') {
+            // A dialog over another one is inside it as React sees it, and only the upper one counts.
+            e.stopPropagation();
+            const stops = [...box.current!.querySelectorAll<HTMLElement>(STOPS)];
+            const leaving = document.activeElement === (e.shiftKey ? stops[0] : stops.at(-1)) || (e.shiftKey && document.activeElement === box.current);
+            if (!leaving) return;
+            e.preventDefault();
+            stops.at(e.shiftKey ? -1 : 0)?.focus();
+          }
           if (e.key !== 'Escape' || !onClose) return;
           e.stopPropagation();
           onClose();

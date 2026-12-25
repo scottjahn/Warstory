@@ -22,6 +22,7 @@ import { DeckEditor } from './decks/DeckEditor';
 import { LeaderPage } from './decks/LeaderPage';
 import { Menu } from './Menu';
 import { OnlinePage } from './online/OnlinePage';
+import { useArrival } from './useArrival';
 
 interface Props {
   /** Tests play at once and with a known seed. */
@@ -42,6 +43,7 @@ export function App({ pace = 'normal', seed = anySeed }: Props) {
   useEffect(() => {
     document.documentElement.scrollTop = 0;
   }, [screen, leader]);
+  useArrival(screen, leader);
 
   if (screen === 'bench') return <Bench pace={pace} />;
   if (screen === 'learn') return <Learn pace={pace} />;
@@ -83,6 +85,7 @@ function Game({ campaign, place, pace, seed, decks }: Required<Props> & { campai
   const [battle, setBattle] = useState<{ id: number; battle: Battle } | null>(null);
   // Leaving in any way, such as the device's Back button, stops the battle. It is saved, so it can be carried on.
   useEffect(() => () => battle?.battle.leave(), [battle]);
+  useArrival(battle?.id);
 
   const show = (next: Battle) => setBattle({ id: (battle?.id ?? 0) + 1, battle: next });
   function choose(next: Choices): void {

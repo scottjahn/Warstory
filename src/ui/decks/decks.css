@@ -83,7 +83,7 @@
 }
 .deck-list button {
   width: 100%;
-  border-color: var(--edge);
+  border-color: var(--edge-2);
   background: var(--ground-2);
   text-align: left;
   overflow-wrap: anywhere;
@@ -112,7 +112,7 @@
   min-height: 2.75rem;
   margin-top: 0.2rem;
   padding: 0.3rem 0.5rem;
-  border: 2px solid var(--edge);
+  border: 2px solid var(--edge-2);
   border-radius: 4px;
   background: var(--ground-2);
   color: var(--paper);
@@ -128,7 +128,7 @@
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.3rem 0.6rem;
-  border: 2px solid var(--edge);
+  border: 2px solid var(--edge-2);
   border-radius: 4px;
   background: var(--ground);
   color: var(--paper);
@@ -170,7 +170,7 @@
 .filters .kinds button,
 .filters .search button {
   padding: 0.2rem;
-  border-color: var(--edge);
+  border-color: var(--edge-2);
   background: var(--ground-2);
 }
 .filters button[aria-pressed='true'],
@@ -378,5 +378,15 @@
   }
   .search {
     grid-column: 1 / -1;
+  }
+}
+
+/* A small phone with everything made larger */
+@media (max-width: 319px) {
+  .filters .kinds {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .filters .curve {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
