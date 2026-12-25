@@ -318,6 +318,22 @@ falls behind draws fewer pixels, then no shadows, then no ink lines.
 1. Hand it to someone who has never seen it. They finish a game without your help.
 2. Try it on the oldest phone you can find.
 
+*Built 24 December 2026 (0.10.0), and waiting for your tests. It becomes 1.0.0 once they are passed:*
+- **Tutorial:** "Learn to play" in the main menu is a real battle with a chosen deal. Each lesson lets you make only the move it is
+  about, and then you finish the battle on your own
+- **Pictures:** all 95 cards and the six leaders, drawn by the game's own 3D models with `npm run art`. Each leader's side of
+  the table has its own colours and pattern
+- **Sound:** every attack, operation and Directive, two pieces of music, and a settings box with volumes, vibration, 3D and
+  motion. All of it is made by the program, so there are no files to load and no licences to check
+- **Online:** eight fixed phrases, and a button that mutes the other player
+- **Accessibility:** a whole battle can be played with a keyboard, and a screen reader says what happens. Text meets a contrast of
+  4.5 to 1. All pages work down to 280 pixels wide, which is also a phone with everything enlarged
+- **History:** every card has a short note, shown when you look at it closely. Every note, biography and battle names its
+  sources, and the tests fail if one is missing
+
+*Measured:* the first load is 0.22 MB, and 1.5 MB with everything the installed game keeps, before 1.2 MB of pictures. 10,000
+random games broke no rule. The rules, cards and decks are the same as in 0.9.0, so the balance is too.
+
 **Done when** a new player can start alone, the first load is under 2 MB before art, and no card or note is unchecked.
 
 ---

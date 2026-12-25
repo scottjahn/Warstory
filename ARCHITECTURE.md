@@ -40,6 +40,7 @@ units and battle effects behind these elements, which keep the numbers, the touc
 | `src/ui/` | React screens and styles | `engine`, `content`, `ai`, `game` |
 | `src/server/` | Rooms, the clock, WebSocket, storage, page serving | `engine`, `content`, and from `game` the messages, the battle log and the check of old saves |
 | `src/runner/` | Headless games, balance reports and the crowd for a running server | `engine`, `content`, `ai`, `game` |
+| `art/` | Draws the pictures on the cards and of the leaders from the 3D models. Runs only when asked, never in the game | `content`, and from `ui` the models |
 | `pwa/` | Service worker, the build step that fills it in, and the fingerprint of the rules | nothing |
 | `server/` | Dockerfile and hosting notes | |
 | `tests/` | All tests | anything |
@@ -188,6 +189,22 @@ board; the installed game keeps a copy for playing offline.
   their colours and light.
 - **The flat board takes over** when the device cannot draw 3D, takes its graphics memory back, or asks for less motion.
 
+**Pictures.** `npm run art` opens `art/studio.ts` in a browser without a window, sets up the game's own models as
+`art/pictures.ts` and `art/leaders.ts` say, and saves `public/art/<card>.webp` and `public/art/leader-<leader>.webp`. The files are kept
+in the repository, so building the game needs no browser. They are smaller than 40 KB each and part of the offline copy.
+
+**Sound.** `src/ui/sound/recipes.ts` makes every sound from noise and simple tones, and `music.ts` holds two pieces as notes, so there
+are no files to load. `player.ts` works each one out once, after the first tap, since browsers allow no sound before.
+`cues.ts` says which sounds belong to a frame and when they are heard, from the same times in `staging.ts` as the models.
+
+**The tutorial** (`src/game/tutorial.ts`) is a battle like any other with the same face as `battle.ts`. It adds a guide: which lesson
+is on, and which moves it allows. The screen passes on only those, and `Pointer.tsx` draws a ring around what the lesson is
+about. The rules know nothing of it.
+
+**Without a pointer.** Everything that can be done is a button with a name that says what it does now, so Tab, Enter and a screen
+reader work by themselves. `useKeys.ts` adds the arrow keys and keeps the focus when what had it goes away. `Announcer` in
+`Log.tsx` reads out the battle log line by line as it is shown. `useArrival.ts` moves to the heading of a new screen.
+
 **Copied games.** A battle remembers its seed, both decks and every command. "Copy this game" writes the log for people and
 one `Replay:` line from which `npm run headless -- --replay` plays it again exactly, on the same version of the game.
 
@@ -237,6 +254,7 @@ it gets with these cards; the rest is the luck of the draw.
 | | `welcome` (the whole view, the log, time left), when a game begins and after every new connection |
 | `command` (game, number, command) | `update` (events, view, time left) to both players |
 | `rematch`, `leave` | `room`, `gone` (the seat is no more) |
+| `say` (one of the fixed phrases) | `said` to both players; muting happens in the browser |
 | `ping` | `pong`; `rejected` (reason); `replaced` (the seat was opened in a newer window) |
 
 - Commands are numbered, so one sent twice after a dropped connection counts once, and one meant for the last game does
@@ -265,8 +283,8 @@ Phones cut connections whenever the screen locks, so this must be routine:
 
 Messages are checked for shape and size, copied field by field, and limited to 60 in 10 seconds per connection. Codes and keys
 cannot be guessed at speed: 30 wrong ones a minute per address, after which not even a right one is looked at. The server
-keeps only a fingerprint of each seat key. Player names are limited in length and shown as plain text. There is no chat; a few
-fixed phrases come in milestone 10.
+keeps only a fingerprint of each seat key. Player names are limited in length and shown as plain text. There is no chat. The
+fixed phrases are sent by name, so nobody can send words of their own, and at most one every four seconds.
 
 ## 6. Hosting
 

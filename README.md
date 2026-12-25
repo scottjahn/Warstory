@@ -5,7 +5,7 @@ Churchill, Roosevelt, Zhukov, Rommel, Yamamoto and Mannerheim.
 
 **Status:** you can lead any of the six, with a starter deck or one you build and share as a short code, against a computer
 opponent that is Easy, Normal or Hard, or against a friend online through a server you run. Every leader has a campaign
-of five battles with rules of their own, and a note on what really happened. It installs on a phone or tablet and plays offline.
+of five battles with rules of their own, and a note on what really happened. A first battle teaches the game. It installs on a phone or tablet and plays offline.
 
 | Read | For |
 | --- | --- |
@@ -30,6 +30,7 @@ Needs Node 24. Run `npm install` once.
 | `npm run balance` | Plays 2,000 games between computer players and reports how fair the game is |
 | `npm run campaign` | Plays every campaign battle 400 times and reports how hard each one is |
 | `npm run learn` | Teaches the computer player from its own games, after cards or rules change |
+| `npm run art` | Draws the pictures of all cards and leaders again, from the 3D models. Needs Chrome or Edge |
 | `npm run server` | The game server on port 8080, for online play beside `npm run dev` |
 | `npm run crowd` | Plays 50 games at once against a running server and reports how fast it answers |
 | `npm run build` | Typecheck and build into `dist/` |

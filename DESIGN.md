@@ -214,6 +214,7 @@ Churchill and Roosevelt, as heads of government, stand for their own countries.
 
 | Mode | What it is | Milestone |
 | --- | --- | --- |
+| **Learn to play** | A first battle that teaches the rules, one move at a time | 10 |
 | **Skirmish** | One game against the computer: pick both leaders and a difficulty | 2, improved in 4 |
 | **Online** | A live game by invite link or code, or against the next person waiting | 6 |
 | **Campaign** | A series of battles from one leader's war, each with its own special rule | 8 |
@@ -226,7 +227,13 @@ choice again.
 connected. A turn has a 90-second timer. If your connection drops, the game waits for you up to the timer and you rejoin
 where you were. When the timer runs out your turn ends as it stands, and missing two turns in a row loses the game. Both
 choose their opening cards at the same time, against one timer; whoever runs out keeps theirs, which does not count as a missed
-turn. In a quick match neither player sees the other's name.
+turn. In a quick match neither player sees the other's name. There is no chat. Eight fixed, friendly phrases take its place, one
+every four seconds at most, and either player can mute the other's.
+
+**Learn to play.** An ordinary battle, Churchill against Rommel, with a chosen deal, in which Rommel has only 12 life. While a lesson is
+about one move, only that move can be made, a ring shows where, and the words say it too. The enemy follows a script. After the
+last lesson both sides are on their own, and the battle is played to its end. It takes about five minutes. It is not saved, so a battle
+in progress is still there afterwards.
 
 **Campaign.** Five battles for each of the six leaders, each with rules that capture the event. Churchill's as an example:
 
@@ -301,15 +308,28 @@ is in the enemy's hand, only how many cards it holds.
 
 ### Accessibility
 
-Touch targets are at least 44 pixels. Colour is never the only signal. A setting reduces motion, and the text follows the
-device's text size.
+- Touch targets are at least 44 pixels, and colour is never the only signal.
+- Text has a contrast of at least 4.5 to 1, and the edges of buttons and fields 3 to 1.
+- The text follows the device's text size, and every page works down to 280 pixels wide.
+- A setting reduces motion. Without it the game does what the device asks for.
+- **Keyboard:** the arrows move over the board, Enter picks up and uses, Escape puts back. Whatever is picked up takes you to
+  its targets or to Play, and you never lose your place when a card or unit goes away.
+- **Screen readers:** every card, unit and button says what it is and what it does right now. What happens in a battle is read out
+  as it is shown.
 
 ### Look and sound
 
 Wartime poster style: flat shapes, few colours, bold type. Each leader has a colour and an emblem. On the
 board every unit is a 3D model in its leader's colour with ink lines around it, and every operation and Directive is acted out;
-the flat board is one button away. Until milestone 10, cards use a simple silhouette for their unit type, so art never holds up
-play testing. Strength is green and Toughness is red. Any photograph used needs its licence checked one by one.
+the flat board is one setting away. Strength is green and Toughness is red.
+
+- **Pictures** on the cards and of the leaders are drawn from the same models, so everything is in one style and no licence has to
+  be checked. The sign for the unit type stays in the corner.
+- **Tables:** each side of the board has its leader's ground and pattern, such as hedges, desert or snow.
+- **Sounds and music** are made by the program. There is a piece for the menus and one for battles. Volumes run from 0 to 10,
+  apart for sounds and music, and nothing is heard before the first tap.
+- **Vibration** where the device has it, when your leader or units are hit.
+- **History:** looking at a card closely shows a sentence or two about the real thing, and where that was checked.
 
 ## 8. What "balanced" means
 

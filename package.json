@@ -1,7 +1,7 @@
 {
   "name": "warstory",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Warstory - a card battle game between leaders from history",
   "type": "module",
   "scripts": {

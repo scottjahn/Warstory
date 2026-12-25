@@ -8,13 +8,17 @@ Notes from play testing, and requests for later. Milestones are in `MILESTONES.m
   too hard or right, and whether the special rule felt like that battle
 - Watch: Ambush may be too strong on defence (22 December 2026). The balance report says it is the 88 mm Gun and not Ambush:
   Spitfire Squadron has it too and is only average. The gun is weaker since version 0.4, so see whether it still feels unfair
+- Hand the game to someone who has never seen it (milestone 10). They start with "Learn to play" and finish a battle without help
+- Listen to the two pieces of music and the sounds on a phone and on a tablet: is anything too loud, or tiresome after three games?
 - Three games with the units in 3D on the tablet and one on the oldest phone (milestone 9): is it smooth, can the numbers be
   read, and does any attack or operation take too long?
 
 ## Done
 
+- 24 December 2026: a tutorial, pictures on every card, leader portraits, a table for each leader, sounds and music, fixed phrases
+  online, playing with a keyboard or a screen reader, and a sourced note on every card
 - 24 December 2026: every unit is a 3D model in the Poster look, with attacks to suit it, and every operation and Directive is
-  acted out on the board. "Show flat cards" goes back to the flat board
+  acted out on the board. Switching off "Units in 3D" in the settings goes back to the flat board
 - 24 December 2026: the starter decks are balanced for the Normal computer player too, not only for Hard. Yamamoto against
   Roosevelt was 40/60 on Normal. Every deck now has at least two cards that cost 1 (`BALANCE.md`)
 - 23 December 2026: the campaigns of the other five leaders, 25 battles in the format of Churchill's, and an overview of all
