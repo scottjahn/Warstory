@@ -75,6 +75,7 @@ button:disabled {
 /* Buttons outside the cards and units */
 .menu-page button,
 .dialog > button,
+.close-up button,
 .dialog footer button,
 .dialog .choices button,
 .note > .talk,

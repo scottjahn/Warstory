@@ -14,8 +14,12 @@ interface Man {
   coat?: Stuff;
 }
 
-const NATION_HAT: Record<Nation, Man['hat']> = { churchill: 'brim', rommel: 'helmet', roosevelt: 'helmet', zhukov: 'helmet', yamamoto: 'helmet', mannerheim: 'helmet' };
+const NATION_HAT: Record<Nation, Man['hat']> = { churchill: 'brim', rommel: 'helmet', roosevelt: 'helmet', zhukov: 'helmet', yamamoto: 'helmet', mannerheim: 'helmet', neutral: 'helmet' };
 
+/** A head whose middle is at this height, looking ahead. */
+function head(one: Kit, y: number, z = 0): void {
+  one.ball('skin', 0.115, { y, z }).both((s) => one.box('black', 0.022, 0.036, 0.02, { x: s * 0.042, y: y - 0.005, z: z - 0.106 }));
+}
 /** What is on a head whose middle is at this height. */
 function hatOn(one: Kit, nation: Nation, hat: Man['hat'], y: number, z = 0): void {
   if (hat === 'brim') one.dome('helmet', 0.135, { y: y + 0.045, z, sy: 0.7 }).bar('helmet', 'y', 0.185, 0.2, 0.025, { y: y + 0.045, z }, 12);
@@ -37,7 +41,7 @@ export function soldier(kit: Kit, nation: Nation, x: number, z: number, turn: nu
   if (pose === 'prone') {
     one.both((s) => one.bar(coat, 'z', 0.06, 0.05, 0.42, { x: s * 0.09, y: 0.07, z: 0.42, ry: s * 0.14 }, 6));
     one.bar(coat, 'z', 0.13, 0.12, 0.38, { y: 0.13, z: 0.08, sy: 0.8 }, 8).both((s) => one.bar(coat, 'z', 0.045, 0.05, 0.24, { x: s * 0.14, y: 0.11, z: -0.16, ry: s * 0.5 }, 6));
-    one.ball('skin', 0.115, { y: 0.24, z: -0.2 });
+    head(one, 0.24, -0.2);
     hatOn(one, nation, hat, 0.24, -0.2);
     one.box('wood', 0.045, 0.06, 0.4, { x: 0.05, y: 0.17, z: -0.42 }).bar('steel', 'z', 0.017, 0.017, barrel, { x: 0.05, y: 0.19, z: -0.6 - barrel / 2 }, 5);
     kit.muzzle(x + 0.05 * cos(turn) - sin(turn) * (0.62 + barrel), 0.2, z - cos(turn) * (0.62 + barrel));
@@ -50,7 +54,7 @@ export function soldier(kit: Kit, nation: Nation, x: number, z: number, turn: nu
     if (pack) one.box('trim', 0.2, 0.2, 0.1, { y: up + 0.19, z: 0.15 });
     if (arms === 'point') one.bar(coat, 'z', 0.04, 0.055, 0.36, { x: 0.17, y: up + 0.3, z: -0.18, rx: 0.3 }, 6).ball('skin', 0.05, { x: 0.17, y: up + 0.36, z: -0.38 }, 6).bar(coat, 'y', 0.055, 0.045, 0.24, { x: -0.18, y: up + 0.16, rz: -0.25 }, 6);
     else one.both((s) => one.bar(coat, 'z', 0.045, 0.055, 0.24, { x: s * 0.15, y: up + 0.2, z: -0.1, ry: s * 0.45, rx: 0.25 }, 6));
-    one.ball('skin', 0.115, { y: up + 0.43 });
+    head(one, up + 0.43);
     hatOn(one, nation, hat, up + 0.43);
     if (armed) {
       const stock = arms === 'smg' ? 0.24 : 0.34;
@@ -81,7 +85,7 @@ export const spruce = (kit: Kit, x: number, z: number, tall = 0.9) => { kit.bar(
 export function flag(kit: Kit, nation: Nation, x: number, z: number, tall: number, stuff: Stuff = 'paint'): void {
   kit.bar('wood', 'y', 0.018, 0.022, tall, { x, y: tall / 2, z }, 6).ball('brass', 0.035, { x, y: tall, z }, 6);
   kit.box(stuff, 0.46, 0.28, 0.02, { x: x + 0.24, y: tall - 0.17, z });
-  mark(kit, nation, 0.1, { x: x + 0.24, y: tall - 0.17, z: z + 0.012, rx: PI / 2 });
+  kit.both((s) => mark(kit, nation, 0.1, { x: x + 0.24, y: tall - 0.17, z: z + s * 0.012, rx: (s * PI) / 2 }));
 }
 const bagWall = (kit: Kit, r: number, from: number, to: number, layers = 2) => {
   for (let layer = 0; layer < layers; layer++) for (let i = 0; i < 7 - layer; i++) {
@@ -212,7 +216,7 @@ const halfTrack: Maker = (nation) => {
 
 const palm = (kit: Kit, x: number, z: number) => {
   for (let i = 0; i < 4; i++) kit.bar('wood', 'y', 0.035, 0.045, 0.24, { x: x + i * 0.03, y: 0.12 + i * 0.22, z, rz: -0.13 }, 6);
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * PI; kit.plate('grass', [[0, 0], [0.09, -0.16], [0.03, -0.44], [-0.05, -0.18]], 0.015, { x: x + 0.12, y: 0.98, z, ry: a, rx: 0 }); }
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * PI; kit.plate('grass', [[0, 0], [0.09, -0.16], [0.03, -0.44], [-0.05, -0.18]], 0.015, { x: x + 0.1, y: 0.93, z, ry: a, rx: -0.45 }); }
 };
 const afrikaKorps: Maker = squad(THREE, { hat: 'cap' }, (kit) => palm(kit, -0.55, -0.46));
 

@@ -1,7 +1,8 @@
 /** What all models share: whose they are, how they stand, and the marks painted on them. */
 import { Kit, type Place, type Stuff } from './kit';
 
-export type Nation = 'churchill' | 'rommel' | 'roosevelt' | 'zhukov' | 'yamamoto' | 'mannerheim';
+/** `neutral` has no marks. It is for the pictures of cards that every leader can use. */
+export type Nation = 'churchill' | 'rommel' | 'roosevelt' | 'zhukov' | 'yamamoto' | 'mannerheim' | 'neutral';
 
 export interface Model {
   kit: Kit;

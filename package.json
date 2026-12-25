@@ -19,7 +19,8 @@
     "balance": "tsx src/runner/balance.ts",
     "campaign": "tsx src/runner/campaign.ts",
     "crowd": "tsx src/runner/crowd.ts",
-    "learn": "tsx src/runner/learn.ts"
+    "learn": "tsx src/runner/learn.ts",
+    "art": "tsx art/make.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

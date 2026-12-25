@@ -23,6 +23,7 @@ const SIDES: Record<Nation, [main: number, second: number]> = {
   zhukov: [0xcf5a48, 0x9d3d30],
   yamamoto: [0xa77bbd, 0x7b5590],
   mannerheim: [0x9dbccb, 0x6e92a4],
+  neutral: [0xaaa36a, 0x7c7747],
 };
 
 export function coloursOf(nation: Nation): Colours {

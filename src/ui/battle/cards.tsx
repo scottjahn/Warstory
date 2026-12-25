@@ -22,10 +22,18 @@ const BreakableName = ({ name }: { name: string }) => (
 export const typeName = (card: Card): string => `${card.elite ? 'Elite ' : ''}${card.kind === 'unit' ? TYPE_NAMES[card.type] : 'Operation'}`;
 const isLand = (card: Card): boolean => card.kind === 'unit' && isOfType(card, 'land');
 
-/** The picture for a card's type, on sky, land or sea. */
+/**
+ * A card's picture, with the sign for its type in the corner. `npm run art` draws them from the models. Until one is there
+ * the colour of sky, land or sea is behind the sign.
+ */
 export function Art({ card }: { card: Card }) {
   const ground = card.kind !== 'unit' ? '' : isLand(card) ? ' land' : ` ${card.type}`;
-  return <span className={`art${ground}`}>{TYPE_ICONS[card.kind === 'unit' ? card.type : 'operation']}</span>;
+  return (
+    <span className={`art${ground}`}>
+      <img src={`art/${card.id}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
+      <i>{TYPE_ICONS[card.kind === 'unit' ? card.type : 'operation']}</i>
+    </span>
+  );
 }
 
 const named = (keywords: Keyword[]): string[] => keywords.map((k) => `${KEYWORDS[k].name}.`);

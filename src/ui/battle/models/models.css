@@ -83,9 +83,14 @@
   margin: 0;
   visibility: hidden;
 }
+/* Not shown, so it is not fetched either. */
+.modelled .unit .art img {
+  display: none;
+}
 .modelled .unit .name {
   position: absolute;
   inset: auto -3px 0;
+  margin: 0;
   padding: 0;
   height: calc(2 * var(--line));
   font-size: var(--line);

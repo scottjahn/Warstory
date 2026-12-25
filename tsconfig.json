@@ -17,5 +17,5 @@
     "noUnusedLocals": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "tests", "pwa", "vite.config.ts"]
+  "include": ["src", "tests", "pwa", "art", "vite.config.ts"]
 }
