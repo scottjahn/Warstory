@@ -8,6 +8,7 @@ import { followDevice } from './settings';
 import { listen } from './sound/player';
 import './styles.css';
 import './battle/battle.css';
+import './battle/tables.css';
 import './battle/models/models.css';
 import './decks/decks.css';
 import './online/online.css';

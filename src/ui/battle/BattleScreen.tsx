@@ -7,7 +7,8 @@ import type { Room } from '../../game/online/protocol';
 import type { Guide, Lesson, Spot } from '../../game/tutorial';
 import { TYPE_NAMES } from '../../content/keywords';
 import { History } from '../campaign/History';
-import { ICONS, NATION_MARKS, TYPE_ICONS } from '../icons';
+import { ICONS, TYPE_ICONS } from '../icons';
+import { Portrait } from '../Portrait';
 import { Clock, TimeWarning } from '../online/Clock';
 import { Bubble, TalkButton, type Talk } from '../online/Phrases';
 import { SettingsButton } from '../SettingsDialog';
@@ -281,7 +282,7 @@ export function BattleScreen({ battle, online, story, guide, onLeave, onAgain, e
           data-look={`leader:${side.leader}`}
           onClick={() => tap(id, { kind: 'leader', mine })}
         >
-          <span className="mark">{NATION_MARKS[side.leader]}</span>
+          <Portrait leader={side.leader} />
           <span className="who">{name}</span>
           <span className="life">
             {ICONS.life}

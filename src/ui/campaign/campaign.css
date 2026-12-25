@@ -121,7 +121,7 @@
 }
 .wars button {
   display: grid;
-  grid-template-columns: 2.5rem 1fr;
+  grid-template-columns: 3rem 1fr;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
@@ -129,6 +129,5 @@
   border-left: 0.4rem solid var(--mine);
 }
 .wars .mark {
-  display: grid;
-  font-size: 2.25rem;
+  font-size: 3rem;
 }

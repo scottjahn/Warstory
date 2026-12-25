@@ -5,7 +5,7 @@ import { chosenDeck, type SavedDeck } from '../../game/decks';
 import { nextBattle, type Progress } from '../../game/progress';
 import type { Choices, SavedBattle } from '../../game/saves';
 import { goUp, open, swap } from '../address';
-import { NATION_MARKS } from '../icons';
+import { Portrait } from '../Portrait';
 import { DeckPick, LEVEL_NAMES, LevelPick } from '../Picks';
 import { describeSaved } from '../Menu';
 import { CampaignMap } from './CampaignMap';
@@ -38,7 +38,7 @@ export function CampaignPage({ campaign, picked, progress, saved, choices, decks
     <main className={`menu-page leader-page campaign-page you-${leader}`}>
       <header>
         <button type="button" className="back" aria-label="Back to the campaigns" onClick={() => goUp('#campaign')}>‹</button>
-        <span className="mark">{NATION_MARKS[leader]}</span>
+        <Portrait leader={leader} />
         <div>
           <h1>{campaignName(campaign, content)}</h1>
           <p>{wonOf([campaign], progress)}</p>

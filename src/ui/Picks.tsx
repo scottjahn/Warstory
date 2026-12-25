@@ -3,7 +3,7 @@ import { LEVELS, type Level } from '../ai/planner';
 import { content } from '../content';
 import { deckProblems } from '../engine';
 import type { SavedDeck } from '../game/decks';
-import { NATION_MARKS } from './icons';
+import { Portrait } from './Portrait';
 
 export const LEVEL_NAMES: Record<Level, string> = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
 
@@ -18,7 +18,7 @@ export function LeaderPick({ label, value, onPick }: { label: string; value: str
         {leaders.map((l) => (
           <label key={l.id} className={value === l.id ? 'chosen' : ''}>
             <input type="radio" name={label} value={l.id} checked={value === l.id} onChange={() => onPick(l.id)} />
-            <span className="mark">{NATION_MARKS[l.id]}</span>
+            <Portrait leader={l.id} />
             <span className="who">{lastName(l.id)}</span>
             <span className="nation">{l.nation}</span>
           </label>

@@ -1,6 +1,7 @@
 /** The pictures on the cards: that each card has one, and that what `npm run art` draws can be drawn. */
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { BUSTS } from '../art/leaders';
 import { portrait, SCENES } from '../art/pictures';
 import { THINGS } from '../art/things';
 import { content } from '../src/content';
@@ -11,9 +12,10 @@ const cards = Object.values(content.cards);
 const nations = [...Object.keys(content.leaders), 'neutral'] as Nation[];
 
 describe('pictures', () => {
-  it('has one for every card and none besides', () => {
-    const files = readdirSync('public/art').filter((file) => !file.startsWith('leader-'));
-    expect(files.sort()).toEqual(cards.map((card) => `${card.id}.webp`).sort());
+  it('has one for every card and leader, and none besides', () => {
+    const names = [...cards.map((card) => card.id), ...Object.keys(content.leaders).map((id) => `leader-${id}`)];
+    expect(readdirSync('public/art').sort()).toEqual(names.map((name) => `${name}.webp`).sort());
+    expect(Object.keys(BUSTS).sort()).toEqual(Object.keys(content.leaders).sort());
   });
 
   it('is small enough to fetch on a phone', () => {
@@ -38,5 +40,10 @@ describe('pictures', () => {
       expect(kit.shapes.length).toBeGreaterThan(0);
       for (const { geometry } of kit.shapes) expect(Array.from(geometry.getAttribute('position').array).every(Number.isFinite)).toBe(true);
     }
+  });
+
+  it('has a table of their own for every leader', () => {
+    const css = readFileSync('src/ui/battle/tables.css', 'utf8');
+    for (const id of Object.keys(content.leaders)) expect(css).toContain(`.you-${id} .mine,\n.against-${id} .theirs {`);
   });
 });

@@ -1,0 +1,59 @@
+/*
+ * Each side of the table is the country its leader fought over, as on a map: fields and hedges, dunes, a railway over
+ * surveyed land, the streets of a town, waves, forest and lakes. `--light` is the ground under the models, `--dark` the
+ * ground of the flat board. The pattern is a mask, so one drawing serves both.
+ */
+.you-churchill .mine,
+.against-churchill .theirs {
+  --light: #cbd09c;
+  --dark: #27352b;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 55C40 45 90 65 130 55S210 45 240 55M0 115C50 125 100 100 150 112S220 120 240 115M70 0C75 20 62 40 68 56M180 0C172 20 185 35 178 50M122 57C112 75 128 95 122 108M36 52C30 75 40 95 36 119M206 50C212 70 200 95 208 117M70 160C66 145 75 130 72 117M180 160C186 145 176 130 182 114'/%3E%3Cpath d='M82 14l34 6M80 24l36 6M79 34l34 6M134 70l58 2M134 80l60 2M133 90l62 2M133 100l60 2M88 128l70-4M87 138l72-4M86 148l74-4M8 70l18 2M8 80l18 2M8 90l18 2'  stroke-width='1.2'/%3E%3Ccircle cx='20' cy='52' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='100' cy='58' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='150' cy='53' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='224' cy='51' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='67' cy='30' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='180' cy='24' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='50' cy='118' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='110' cy='107' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='205' cy='84' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='35' cy='92' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='184' cy='136' r='4.500' fill='%23000' stroke='none'/%3E%3Ccircle cx='72' cy='140' r='4.500' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+}
+.you-rommel .mine,
+.against-rommel .theirs {
+  --light: #e2c88f;
+  --dark: #38321f;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 40C30 34 60 8 104 12C92 26 96 44 124 50C160 58 200 46 240 40M104 12C130 16 150 30 160 53M0 118C20 126 50 128 78 112C104 98 130 86 168 92C156 104 160 122 186 124C206 126 222 114 240 118M168 92C194 96 210 106 218 120'/%3E%3Cpath d='M22 58q14-6 28 0M44 70q14-6 28 0M184 24q14-6 28 0M206 14q12-5 24 0M96 136q14-6 28 0M118 148q14-6 28 0M20 146q14-6 28 0M112 72q12-5 24 0'  stroke-width='1.300'/%3E%3C/svg%3E");
+}
+.you-roosevelt .mine,
+.against-roosevelt .theirs {
+  --light: #d3d1a8;
+  --dark: #2f3524;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M40 0v160M120 0v160M200 0v160M0 40h240M0 120h240'  stroke-width='1' stroke-dasharray='2 6'/%3E%3Cpath d='M0 92C50 92 74 70 120 80S190 92 240 92'/%3E%3Cpath d='M0 92C50 92 74 70 120 80S190 92 240 92'  stroke-width='9' stroke-dasharray='2 8' stroke-linecap='butt'/%3E%3Cpath d='M34 14l12 12M46 14l-12 12M194 134l12 12M206 134l-12 12'  stroke-width='1.500'/%3E%3Cpath d='M136 0C150 20 170 26 176 44S204 60 240 58M0 58C16 57 24 50 30 40S60 10 64 0M64 160C68 146 92 140 110 142S136 152 136 160'  stroke-width='1.300'/%3E%3C/svg%3E");
+}
+.you-zhukov .mine,
+.against-zhukov .theirs {
+  --light: #d3c2a0;
+  --dark: #37302a;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Crect x='10' y='10' width='44' height='28'/%3E%3Crect x='64' y='10' width='30' height='46'/%3E%3Crect x='104' y='10' width='58' height='20'/%3E%3Crect x='172' y='10' width='58' height='34'/%3E%3Crect x='10' y='48' width='44' height='40'/%3E%3Crect x='104' y='40' width='24' height='34'/%3E%3Crect x='138' y='40' width='24' height='34'/%3E%3Crect x='172' y='54' width='24' height='46'/%3E%3Crect x='206' y='54' width='24' height='46'/%3E%3Crect x='64' y='66' width='30' height='40'/%3E%3Crect x='10' y='98' width='44' height='52'/%3E%3Crect x='104' y='84' width='58' height='28'/%3E%3Crect x='64' y='116' width='30' height='34'/%3E%3Crect x='104' y='122' width='26' height='28'/%3E%3Crect x='140' y='122' width='22' height='28'/%3E%3Crect x='172' y='110' width='58' height='40'/%3E%3Cpath d='M22 10v14h18v-14M10 66h20v22M118 84v12h20M190 150v-18h22v18M76 66v18h18M172 26h22v18M22 124h32'  stroke-width='1.200'/%3E%3C/svg%3E");
+}
+.you-yamamoto .mine,
+.against-yamamoto .theirs {
+  --light: #a9ccca;
+  --dark: #20343c;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cdefs%3E%3CclipPath id='a'%3E%3Cpath d='M0 0h80v40h-80z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M2 20a38 38 0 0 1 76 0M13 20a27 27 0 0 1 54 0M24 20a16 16 0 0 1 32 0M34 20a6 6 0 0 1 12 0'/%3E%3Cpath d='M-38 40a38 38 0 0 1 76 0M-27 40a27 27 0 0 1 54 0M-16 40a16 16 0 0 1 32 0M-6 40a6 6 0 0 1 12 0'/%3E%3Cpath d='M42 40a38 38 0 0 1 76 0M53 40a27 27 0 0 1 54 0M64 40a16 16 0 0 1 32 0M74 40a6 6 0 0 1 12 0'/%3E%3C/svg%3E");
+}
+.you-mannerheim .mine,
+.against-mannerheim .theirs {
+  --light: #dde5e3;
+  --dark: #2d383e;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 12l5 8h-10zM20 18l7 10h-14zM20 28v4M40 24l5 8h-10zM40 30l7 10h-14zM40 40v4M24 40l5 8h-10zM24 46l7 10h-14zM24 56v4M212 10l5 8h-10zM212 16l7 10h-14zM212 26v4M226 30l5 8h-10zM226 36l7 10h-14zM226 46v4M200 34l5 8h-10zM200 40l7 10h-14zM200 50v4M120 104l5 8h-10zM120 110l7 10h-14zM120 120v4M140 118l5 8h-10zM140 124l7 10h-14zM140 134v4M104 122l5 8h-10zM104 128l7 10h-14zM104 138v4M18 120l5 8h-10zM18 126l7 10h-14zM18 136v4M36 132l5 8h-10zM36 138l7 10h-14zM36 148v4M220 118l5 8h-10zM220 124l7 10h-14zM220 134v4M160 136l5 8h-10zM160 142l7 10h-14zM160 152v4M76 8l5 8h-10zM76 14l7 10h-14zM76 24v4M92 20l5 8h-10zM92 26l7 10h-14zM92 36v4'  stroke-width='1.300'/%3E%3Cpath d='M70 62C84 44 120 40 150 48S196 60 190 78S150 84 130 80S80 92 66 82S62 70 70 62zM82 66C94 54 120 52 142 57S178 68 172 73'/%3E%3Cpath d='M54 104C62 98 78 100 78 108S62 116 54 112S48 108 54 104z'/%3E%3C/svg%3E");
+}
+.row::before,
+.ground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0.085;
+  -webkit-mask-image: var(--pattern);
+  mask-image: var(--pattern);
+  pointer-events: none;
+}
+.ground::before {
+  background: var(--ink);
+  opacity: 0.14;
+}
+.modelled .row::before {
+  display: none;
+}

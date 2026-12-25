@@ -89,7 +89,7 @@
 }
 .leader .mark {
   grid-row: span 2;
-  font-size: 2rem;
+  font-size: 2.35rem;
 }
 /* The name sits above the life total, so the longest leader name still fits at 360 pixels. */
 .leader .who {
@@ -202,8 +202,8 @@
   gap: var(--gap);
   min-height: 0;
   padding: 0.35rem;
-  background-color: var(--ground-2);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%23e8d9b0' stroke-opacity='.07' stroke-width='1.5'%3E%3Cpath d='M-10 40c40-30 80-10 110 5s70 20 150-15M-10 62c45-28 85-8 112 8s75 18 148-14M-10 88c50-22 80-4 108 12s80 20 152-12M150 160c-10-30 20-50 45-45s40 25 55 45M166 160c-4-18 12-32 30-30s26 14 34 30'/%3E%3C/svg%3E");
+  position: relative;
+  background-color: var(--dark);
 }
 .row.theirs {
   grid-area: their-row;
@@ -721,6 +721,15 @@
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1;
+}
+.close-up header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.close-up header .mark {
+  flex: none;
+  font-size: 5.5rem;
 }
 .dialog p,
 .dialog dl {

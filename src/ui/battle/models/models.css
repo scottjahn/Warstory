@@ -16,14 +16,13 @@
 .battle:not(.modelled) > :is(.models-canvas, .ground) {
   visibility: hidden;
 }
-.battle.modelled {
-  --sand: #d8c78f;
+.modelled .row {
   --label: var(--ink);
-  --halo: 0 0 3px var(--sand), 0 0 3px var(--sand), 0 0 2px var(--sand);
+  --halo: 0 0 3px var(--light), 0 0 3px var(--light), 0 0 2px var(--light);
 }
 .ground {
-  background-color: var(--sand);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' fill='none' stroke='%231b1d18' stroke-opacity='.13' stroke-width='2'%3E%3Cpath d='M-10 40c40-30 80-10 110 5s70 20 150-15M-10 62c45-28 85-8 112 8s75 18 148-14M-10 88c50-22 80-4 108 12s80 20 152-12M150 160c-10-30 20-50 45-45s40 25 55 45M166 160c-4-18 12-32 30-30s26 14 34 30'/%3E%3C/svg%3E");
+  position: relative;
+  background-color: var(--light);
 }
 .ground.theirs {
   grid-area: their-row;

@@ -16,6 +16,8 @@ export interface Actor {
   lean?: number;
   /** How thick the ink is around it, where the usual line would hide thin things. */
   ink?: number;
+  /** Only what is above this height counts when the picture is framed. */
+  above?: number;
   /** Not counted when the picture is framed, so it may stand half outside. */
   extra?: boolean;
 }
@@ -32,7 +34,9 @@ export interface Puff {
 }
 export type Far = 'hills' | 'dunes' | 'forest' | 'mountains' | 'ruins' | 'factory' | 'city' | 'islands' | 'cliffs' | 'nothing';
 export interface Picture {
-  place: 'land' | 'desert' | 'snow' | 'sea' | 'sky' | 'mud' | 'table';
+  place: 'land' | 'desert' | 'snow' | 'sea' | 'sky' | 'mud' | 'table' | 'poster';
+  /** The colour of a poster, which has nothing behind it but a disc. */
+  ground?: string;
   time?: 'day' | 'dawn' | 'dusk' | 'night';
   far?: Far;
   actors: Actor[];
@@ -142,7 +146,7 @@ export const SCENES: Record<string, Picture> = {
   'night-action': { place: 'sea', time: 'night', far: 'islands', from: 9, actors: [{ model: 'yukikaze', turn: 0.75 }, { model: 'searchlight', x: 0.35, y: 0.5, z: 0.4, turn: 0.8 }] },
   'decisive-battle': { place: 'sea', time: 'dusk', far: 'nothing', from: 11, actors: [{ model: 'yamato', x: -0.5, z: 0.7, turn: 0.95, size: 1.15 }, { model: 'battleship', nation: 'neutral', x: 1.2, z: -2.6, turn: -0.9, size: 1.1 }], puffs: [{ of: 'spray', x: 1.7, z: 0.3, y: 0, size: 0.12, count: 24, wide: 0.12, high: 1 }, { of: 'spray', x: -1.2, z: -1.2, y: 0, size: 0.13, count: 24, wide: 0.12, high: 1.2 }, { of: 'fire', x: 0.62, y: 0.42, z: 1.35, size: 0.085, count: 8, wide: 0.1, high: 0.07 }, { of: 'fire', x: 0.2, y: 0.4, z: -2, size: 0.1, count: 8, wide: 0.12, high: 0.07 }] },
   'dawn-raid': { place: 'sea', time: 'dawn', far: 'islands', from: 5, actors: [{ model: 'a6m-zero', x: 0.45, y: 0.9, z: 0.3, turn: 0.7, lean: 0.15 }, { model: 'a6m-zero', x: -1.1, y: 1.3, z: -0.9, turn: 0.7, lean: 0.15 }, { model: 'a6m-zero', x: 1.6, y: 1.75, z: -2, turn: 0.7, lean: 0.15 }] },
-  'molotov-cocktail': { place: 'snow', time: 'dusk', far: 'forest', from: 8, actors: [{ model: 'bottle', x: 0.45, y: 0.1, z: 1.1, turn: 0.3, lean: 0.3 }, { model: 'light-tank', nation: 'neutral', x: -0.75, z: -0.9, turn: 0.5 }], puffs: [{ of: 'fire', x: -0.8, y: 0.55, z: -1, size: 0.15, count: 18, wide: 0.24, high: 0.35 }, { of: 'smoke', x: -0.9, y: 1, z: -1.3, size: 0.2, count: 18, wide: 0.24, high: 0.9 }] },
+  'molotov-cocktail': { place: 'snow', time: 'dusk', far: 'forest', from: 8, actors: [{ model: 'bottle', x: 0.25, y: 0.1, z: 1.1, turn: 0.3, lean: 0.12 }, { model: 'light-tank', nation: 'neutral', x: -0.95, z: -0.9, turn: 0.5 }], puffs: [{ of: 'fire', x: -1, y: 0.55, z: -1, size: 0.15, count: 18, wide: 0.24, high: 0.35 }, { of: 'smoke', x: -1.1, y: 1, z: -1.3, size: 0.2, count: 18, wide: 0.24, high: 0.9 }] },
   'motti-tactics': { place: 'snow', far: 'forest', from: 14, flakes: 25, actors: [{ model: 'lorry-crates', nation: 'neutral', x: -0.1, z: -0.7, turn: 1.3 }, { model: 'ski-patrol', x: 1, z: 0.7, turn: -2.3 }, { model: 'ski-patrol', x: -1.25, z: 0.5, turn: 2.5 }] },
   'deep-winter': { place: 'snow', far: 'forest', from: 10, flakes: 170, actors: [{ model: 'medium-tank', nation: 'neutral', turn: 0.7, y: -0.14, lean: 0.05 }], puffs: [{ of: 'snow', x: 0.35, z: 0.85, y: -0.08, size: 0.17, count: 22, wide: 0.5, high: 0.08 }, { of: 'snow', x: -0.7, z: 0.2, y: -0.08, size: 0.2, count: 20, wide: 0.45, high: 0.12 }, { of: 'snow', x: -0.12, y: 0.68, z: -0.12, size: 0.075, count: 12, wide: 0.18, high: 0.03 }] },
 };

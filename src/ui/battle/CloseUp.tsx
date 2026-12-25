@@ -2,6 +2,7 @@ import { content } from '../../content';
 import { TERMS, termsOn } from '../../content/keywords';
 import { isSuppressed, unitCard, unitStats, type Card, type Unit } from '../../engine';
 import { termIcon } from '../icons';
+import { Portrait } from '../Portrait';
 import { FullCard } from './cards';
 import { Dialog } from './Dialog';
 
@@ -13,8 +14,13 @@ export function CloseUp({ look, onClose }: { look: Look; onClose: () => void }) 
     const { name, nation, directive } = content.leaders[look.leader];
     return (
       <Dialog label={name} className="close-up" onClose={onClose}>
-        <h2>{name}</h2>
-        <p>{nation}</p>
+        <header>
+          <Portrait leader={look.leader} />
+          <div>
+            <h2>{name}</h2>
+            <p>{nation}</p>
+          </div>
+        </header>
         <dl>
           <dt>{`Directive: ${directive.name}`}</dt>
           <dd>{`${directive.text} Costs ${directive.cost} Supply, once per turn.`}</dd>

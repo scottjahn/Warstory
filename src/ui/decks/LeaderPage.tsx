@@ -6,7 +6,7 @@ import { freeName, type DeckBox, type SavedDeck } from '../../game/decks';
 import { cameFrom, goUp, open } from '../address';
 import { Dialog } from '../battle/Dialog';
 import { CopyText } from '../CopyText';
-import { NATION_MARKS } from '../icons';
+import { Portrait } from '../Portrait';
 import { PasteCode } from '../PasteCode';
 
 const SIDES: Record<Leader['side'], string> = { allies: 'Allies', axis: 'Axis', coBelligerent: 'Co-belligerent' };
@@ -34,7 +34,7 @@ export function LeaderPage({ leader, decks, box }: { leader: string; decks: Save
     <main className={`menu-page leader-page you-${leader}`}>
       <header>
         <button type="button" className="back" aria-label={`Back to the ${home ? 'campaign' : 'main menu'}`} onClick={() => goUp(home)}>‹</button>
-        <span className="mark">{NATION_MARKS[leader]}</span>
+        <Portrait leader={leader} />
         <div>
           <h1>{name}</h1>
           <p>{`${nation} · ${SIDES[side]} · ${years}`}</p>

@@ -4,7 +4,7 @@ import { campaignName, campaigns } from '../../content/campaigns';
 import { progressText, readProgress, type Progress } from '../../game/progress';
 import { goUp, open } from '../address';
 import { CopyText } from '../CopyText';
-import { NATION_MARKS } from '../icons';
+import { Portrait } from '../Portrait';
 import { PasteCode } from '../PasteCode';
 import { wonOf } from './wonOf';
 
@@ -24,7 +24,7 @@ export function CampaignsPage({ progress, onProgress }: { progress: Progress; on
         {campaigns.map((campaign) => (
           <li key={campaign.leader}>
             <button type="button" className={`you-${campaign.leader}`} onClick={() => open(`#campaign/${campaign.leader}`)}>
-              <span className="mark">{NATION_MARKS[campaign.leader]}</span>
+              <Portrait leader={campaign.leader} />
               <span>
                 {campaignName(campaign, content)}
                 <small>{wonOf([campaign], progress)}</small>

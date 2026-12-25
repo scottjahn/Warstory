@@ -4,11 +4,12 @@
  */
 import { BackSide, Box3, Color, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshToonMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Vector3, WebGLRenderer } from 'three';
 import { content } from '../src/content';
-import type { Kit } from '../src/ui/battle/models/kit';
+import { Kit } from '../src/ui/battle/models/kit';
 import { coloursOf, newLook, outlineOf } from '../src/ui/battle/models/looks';
 import type { Nation } from '../src/ui/battle/models/marks';
 import { makeModel, modelKey } from '../src/ui/battle/models/units';
 import { portrait, SCENES, type Actor, type Far, type Picture, type Puff } from './pictures';
+import { BUSTS } from './leaders';
 import { THINGS } from './things';
 
 const { PI, sin, tan, min, max } = Math;
@@ -25,7 +26,7 @@ const TIMES: Record<Time, { sky: string[]; sun: number; sunny: number; shade: nu
   dusk: { sky: ['#5a4a5e', '#96584f', '#d1754b', '#f3ae5c'], sun: 0xffbf86, sunny: 2.5, shade: 0.85, under: 0xa86a4c, tint: '#7c3a34', dim: 0.32 },
   night: { sky: ['#121c2c', '#1a2a3d', '#27405a', '#3b5a72'], sun: 0xbfd4f5, sunny: 1.7, shade: 0.75, under: 0x31465c, tint: '#14233a', dim: 0.58 },
 };
-const GROUNDS: Record<Picture['place'], string> = { land: '#bdb062', desert: '#dfbd78', snow: '#e9eff0', sea: '#4a93a4', sky: '#cfe3da', mud: '#9a875c', table: '#8b5d38' };
+const GROUNDS: Record<Picture['place'], string> = { land: '#bdb062', desert: '#dfbd78', snow: '#e9eff0', sea: '#4a93a4', sky: '#cfe3da', mud: '#9a875c', table: '#8b5d38', poster: '' };
 
 const mix = (a: string, b: string, k: number): string => `#${new Color(a).lerp(new Color(b), k).getHexString()}`;
 /** The same numbers every time, so that a picture only changes when somebody changes it. */
@@ -126,7 +127,13 @@ const FARS: Record<Far, (pen: Pen, w: number, h: number, line: number, colours: 
   },
 };
 
-function backdrop(pen: Pen, w: number, h: number, line: number, { place, time = 'day', far = 'nothing', beams = 0 }: Picture, roll: () => number): void {
+function backdrop(pen: Pen, w: number, h: number, line: number, { place, time = 'day', far = 'nothing', beams = 0, ground: poster = '' }: Picture, roll: () => number): void {
+  if (place === 'poster') {
+    pen.fillStyle = poster;
+    pen.fillRect(0, 0, w, h);
+    for (const [r, k] of [[0.56, 0.14], [0.45, 0.32]]) { pen.fillStyle = mix(poster, '#f3dfae', k); pen.beginPath(); pen.arc(w / 2, h * 0.46, h * r, 0, 2 * PI); pen.fill(); }
+    return;
+  }
   const { sky, tint, dim } = TIMES[time];
   const bands = 9;
   const top = place === 'sky' ? h : min(h, max(line, h * 0.3));
@@ -200,10 +207,14 @@ renderer.shadowMap.type = PCFShadowMap;
 function build(scene: Scene, look: ReturnType<typeof newLook>, { model, nation, x = 0, y = 0, z = 0, turn = 0, size = 1, nose = 0, lean = 0, ink = 0.026 }: Actor, usual: Nation): Group {
   const whose = nation ?? usual;
   const card = content.cards[model];
-  const { kit, height, lift = 0.3 } = THINGS[model]?.(whose) ?? makeModel(card?.kind === 'unit' ? modelKey(card.id, card.type) : model, whose);
+  const bust = BUSTS[model];
+  const built = new Kit();
+  bust?.build(built);
+  const { kit, height, lift = 0.3 } = (bust && { kit: built, height: 0, lift: 0 }) ?? THINGS[model]?.(whose) ?? makeModel(card?.kind === 'unit' ? modelKey(card.id, card.type) : model, whose);
   const body = new Group();
   const add = (parent: Group, part: Kit) => {
-    const mesh = new Mesh(part.build(coloursOf(whose)), look.materials.plain);
+    const own = Object.fromEntries(Object.entries(bust?.colours ?? {}).map(([stuff, hex]) => [stuff, new Color(hex)]));
+    const mesh = new Mesh(part.build({ ...coloursOf(whose), ...own }), look.materials.plain);
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
     const line = outlineOf(part, ink);
@@ -269,8 +280,11 @@ export async function draw(name: string, picture: Picture, nation: Nation, w: nu
       if (!(thing instanceof Mesh) || thing.material !== look.materials.plain) return;
       const box = new Box3().setFromObject(thing, true);
       const at = thing.geometry.getAttribute('position');
-      if (at.count > 0) for (let i = 0; i < at.count; i += max(1, Math.floor(at.count / 400))) points.push(new Vector3().fromBufferAttribute(at, i).applyMatrix4(thing.matrixWorld));
-      points.push(box.min, box.max);
+      for (let i = 0; i < at.count; i += max(1, Math.floor(at.count / 400))) {
+        const point = new Vector3().fromBufferAttribute(at, i).applyMatrix4(thing.matrixWorld);
+        if (point.y >= (actor.above ?? -Infinity)) points.push(point);
+      }
+      if (actor.above === undefined) points.push(box.min, box.max);
     });
   }
   const room = picture.room ?? 0.9;
@@ -290,7 +304,7 @@ export async function draw(name: string, picture: Picture, nation: Nation, w: nu
   camera.updateMatrixWorld();
 
   for (const cloud of picture.puffs ?? []) puff(scene, look, cloud, roll);
-  const flat = picture.place !== 'sky';
+  const flat = picture.place !== 'sky' && picture.place !== 'poster';
   if (flat) {
     const floor = new Mesh(new PlaneGeometry(200, 200).rotateX(-PI / 2), new ShadowMaterial({ opacity: picture.place === 'sea' ? 0.16 : 0.3 }));
     floor.receiveShadow = true;
@@ -334,8 +348,11 @@ export async function draw(name: string, picture: Picture, nation: Nation, w: nu
 /* ---------- Every card ---------- */
 
 export const SIZE = [480, 360] as const;
-export const names = Object.keys(content.cards);
+/** Every card by its name, and every leader as `leader-churchill`. */
+export const names = [...Object.keys(content.cards), ...Object.keys(BUSTS).map((id) => `leader-${id}`)];
 export async function drawCard(id: string): Promise<HTMLCanvasElement> {
+  const leader = id.replace(/^leader-/, '');
+  if (leader !== id) return draw(id, { place: 'poster', ground: BUSTS[leader]!.ground, from: 2, room: 0.98, actors: [{ model: leader, turn: 0.42, ink: 0.022, above: 0.14 }] }, leader as Nation, 320, 320);
   const card = content.cards[id];
   const own = card.pool in content.leaders ? (card.pool as Nation) : id === 'conscript' ? 'zhukov' : id === 'gi-squad' ? 'roosevelt' : 'neutral';
   return draw(id, card.kind === 'unit' ? portrait(id, card.type, card.pool) : SCENES[id], own, ...SIZE);
