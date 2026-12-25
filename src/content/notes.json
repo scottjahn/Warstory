@@ -1,0 +1,865 @@
+{
+  "rifle-squad": {
+    "text": "An American rifle squad of the war had twelve men. In 1948 the army cut it to nine, because twelve had proved too many to handle in combat.",
+    "sources": [
+      {
+        "name": "Squad, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Squad"
+      }
+    ]
+  },
+  "combat-engineers": {
+    "text": "Engineers clear mines, break through obstacles and build bridges, often under fire. They are also called pioneers or sappers.",
+    "sources": [
+      {
+        "name": "Combat engineer, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Combat_engineer"
+      }
+    ]
+  },
+  "motorcycle-scout": {
+    "text": "Some 56,000 Harley-Davidson WLAs were built during the war. About 30,000 went to the Soviet Union, where many got sidecars and were used at the front.",
+    "sources": [
+      {
+        "name": "Harley-Davidson WLA, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Harley-Davidson_WLA"
+      }
+    ]
+  },
+  "veteran-infantry": {
+    "text": "The infantry had the most casualties and the least public recognition. To change that, the US Army created a badge in 1943 for those who had fought in it.",
+    "sources": [
+      {
+        "name": "Combat Infantryman Badge, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Combat_Infantryman_Badge"
+      }
+    ]
+  },
+  "machine-gun-nest": {
+    "text": "The German MG 42 fired about 1,200 rounds a minute, at least twice as many as most machine guns of its time. American and British soldiers called it “Hitler's buzzsaw” for its sound.",
+    "sources": [
+      {
+        "name": "MG 42, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/MG_42"
+      }
+    ]
+  },
+  "field-medic": {
+    "text": "Desmond Doss, an American medic, refused to carry a weapon. On Okinawa in 1945 he saved 75 to 100 wounded men, acting on his own, and received the Medal of Honor.",
+    "sources": [
+      {
+        "name": "Desmond Doss, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Desmond_Doss"
+      }
+    ]
+  },
+  "quartermaster": {
+    "text": "For 83 days in 1944, the trucks of the Red Ball Express brought up to 12,500 tons a day to the American front in Europe. Three quarters of the men who ran it were African Americans.",
+    "sources": [
+      {
+        "name": "Red Ball Express, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Red_Ball_Express"
+      }
+    ]
+  },
+  "fighter-patrol": {
+    "text": "Of the 2,936 pilots who flew for the Royal Air Force in the Battle of Britain, 595 were not British. The highest-scoring squadron, No. 303, was Polish.",
+    "sources": [
+      {
+        "name": "Battle of Britain, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Battle_of_Britain"
+      }
+    ]
+  },
+  "sharpshooter": {
+    "text": "Lyudmila Pavlichenko of the Red Army, a sniper at Odessa and Sevastopol, was credited with 309 kills. In 1942 she toured the United States and called for a second front in Europe.",
+    "sources": [
+      {
+        "name": "Lyudmila Pavlichenko, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lyudmila_Pavlichenko"
+      }
+    ]
+  },
+  "torpedo-boat": {
+    "text": "In August 1943 a Japanese destroyer rammed and sank the American torpedo boat PT-109. Her commander, John F. Kennedy, brought the survivors to an island, and later became President.",
+    "sources": [
+      {
+        "name": "Patrol torpedo boat PT-109, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Patrol_torpedo_boat_PT-109"
+      }
+    ]
+  },
+  "light-tank": {
+    "text": "The American M3 Stuart first fought in North Africa in November 1941, with British crews. They liked its speed and smooth ride, and often called it the “Honey”.",
+    "sources": [
+      {
+        "name": "M3 Stuart, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/M3_Stuart"
+      }
+    ]
+  },
+  "field-gun": {
+    "text": "The 25-pounder was the most used British field gun of the war. It could fire straight at a target or lob shells in a high arc, and stayed in service well into the 1960s.",
+    "sources": [
+      {
+        "name": "Ordnance QF 25-pounder, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Ordnance_QF_25-pounder"
+      }
+    ]
+  },
+  "mortar-team": {
+    "text": "The modern mortar, light enough for one person to carry, goes back to a simple metal tube on a base plate that Wilfred Stokes devised in Britain in 1915.",
+    "sources": [
+      {
+        "name": "Mortar (weapon), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mortar_(weapon)"
+      }
+    ]
+  },
+  "entrenched-infantry": {
+    "text": "In 1941 the garrison of Tobruk, mostly Australians at first, held its trenches and strongpoints against Rommel for more than seven months, until the Eighth Army got through.",
+    "sources": [
+      {
+        "name": "Siege of Tobruk, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Siege_of_Tobruk"
+      }
+    ]
+  },
+  "flak-battery": {
+    "text": "The Swedish Bofors 40 mm gun fired on both sides: most of the western Allies used it, and so did Germany and Hungary. By 1939 it was in service with 18 countries.",
+    "sources": [
+      {
+        "name": "Bofors 40 mm L/60 gun, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bofors_40_mm_L/60_gun"
+      }
+    ]
+  },
+  "medium-tank": {
+    "text": "The American M3 carried its main gun in the side of its hull, because the factories did not yet know how to make a turret for one that big. It was only meant to serve until the M4 Sherman was ready.",
+    "sources": [
+      {
+        "name": "M3 Lee, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/M3_Lee"
+      }
+    ]
+  },
+  "anti-tank-gun": {
+    "text": "Germany built 23,303 of the 7.5 cm Pak 40, its main anti-tank gun in the later part of the war. It was so heavy that on soft ground it could hardly be moved without a tractor.",
+    "sources": [
+      {
+        "name": "7.5 cm Pak 40, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/7.5_cm_Pak_40"
+      }
+    ]
+  },
+  "field-officer": {
+    "text": "Audie Murphy was promoted to officer in the field in October 1944. Three months later he climbed onto a burning tank destroyer and held off a German attack with its machine gun.",
+    "sources": [
+      {
+        "name": "Audie Murphy, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Audie_Murphy"
+      }
+    ]
+  },
+  "destroyer": {
+    "text": "The US Navy commissioned 175 destroyers of the Fletcher class, more than of any other. Of the 25 that were sunk or beyond repair, 17 were lost off Okinawa in 1945.",
+    "sources": [
+      {
+        "name": "Fletcher-class destroyer, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Fletcher-class_destroyer"
+      }
+    ]
+  },
+  "medium-bomber": {
+    "text": "On 18 April 1942 sixteen B-25 bombers took off from an aircraft carrier and made the first air raid on Japan. Chinese villagers and soldiers helped most of the crews to safety, and the Japanese army took a terrible revenge on them.",
+    "sources": [
+      {
+        "name": "Doolittle Raid, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Doolittle_Raid"
+      }
+    ]
+  },
+  "heavy-tank": {
+    "text": "In June 1941 a single Soviet KV tank stopped on a road behind the German lines and held up part of the 6th Panzer Division. Four anti-tank guns hit it many times and could not harm it, and it knocked out all four.",
+    "sources": [
+      {
+        "name": "KV tank family, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/KV_tank_family"
+      }
+    ]
+  },
+  "cruiser": {
+    "text": "HMS Belfast escorted convoys to the Soviet Union, helped to sink the Scharnhorst in December 1943 and shelled the coast of Normandy. Today she is a museum on the Thames in London.",
+    "sources": [
+      {
+        "name": "HMS Belfast, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HMS_Belfast"
+      }
+    ]
+  },
+  "battleship": {
+    "text": "In May 1941 torpedoes from Swordfish biplanes jammed the rudders of the German battleship Bismarck, so that she could not escape. British ships sank her the next day, and only 115 of her crew were saved.",
+    "sources": [
+      {
+        "name": "Last battle of Bismarck, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Last_battle_of_Bismarck"
+      }
+    ]
+  },
+  "field-repairs": {
+    "text": "Until 1942 several corps of the British Army each looked after their own part of its equipment. On 1 October it formed one for nearly all repairs, the Royal Electrical and Mechanical Engineers, which it still has.",
+    "sources": [
+      {
+        "name": "Royal Electrical and Mechanical Engineers, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Royal_Electrical_and_Mechanical_Engineers"
+      }
+    ]
+  },
+  "forced-march": {
+    "text": "The American general Lucian Truscott trained his men to march at five miles an hour for the first mile and at four after that. The usual speed was 2.5, and they called it the “Truscott Trot”.",
+    "sources": [
+      {
+        "name": "Lucian Truscott, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lucian_Truscott"
+      }
+    ]
+  },
+  "fortify": {
+    "text": "From 1942 to 1944 Germany built bunkers, guns and obstacles along the coast of western Europe, the Atlantic Wall. More than half a million French workers were drafted for it.",
+    "sources": [
+      {
+        "name": "Atlantic Wall, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Atlantic_Wall"
+      }
+    ]
+  },
+  "smoke-screen": {
+    "text": "When the Red Army crossed the Dnieper in October 1943, it hid behind a smoke screen 30 km long. At Anzio, American troops kept the harbour under haze all day long for two months.",
+    "sources": [
+      {
+        "name": "Smoke screen, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Smoke_screen"
+      }
+    ]
+  },
+  "strafing-run": {
+    "text": "The word began as a joke of the First World War, made from the German slogan “Gott strafe England”: may God punish England.",
+    "sources": [
+      {
+        "name": "Strafing, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Strafing"
+      }
+    ]
+  },
+  "air-strike": {
+    "text": "In North Africa, British aircraft took turns: one attacked, one was on its way, and one was refuelling at its base. This was called the “cab rank”, and people on the ground called them in by radio.",
+    "sources": [
+      {
+        "name": "Close air support, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Close_air_support"
+      }
+    ]
+  },
+  "requisition": {
+    "text": "The liner Queen Mary was taken over to carry troops. In July 1943 she crossed the Atlantic with 16,683 people on board, which is still the record for any ship.",
+    "sources": [
+      {
+        "name": "RMS Queen Mary, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/RMS_Queen_Mary"
+      }
+    ]
+  },
+  "artillery-barrage": {
+    "text": "The Second Battle of El Alamein began at 21:40 on 23 October 1942. The first shells of 882 guns were timed to land at the same moment along a front of 64 km.",
+    "sources": [
+      {
+        "name": "Second Battle of El Alamein, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Second_Battle_of_El_Alamein"
+      }
+    ]
+  },
+  "direct-hit": {
+    "text": "HMS Hood was the largest warship in the world for twenty years. On 24 May 1941 a shell from the Bismarck set off one of her magazines. She blew up, and all but three of the 1,418 people on board died.",
+    "sources": [
+      {
+        "name": "HMS Hood, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HMS_Hood"
+      }
+    ]
+  },
+  "home-guard": {
+    "text": "More than 1.5 million volunteers served in Britain's Home Guard: men too young, too old or not fit enough for the army, and those whose work was needed at home. Over 1,000 were killed while finding and guarding unexploded bombs.",
+    "sources": [
+      {
+        "name": "Home Guard (United Kingdom), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Home_Guard_(United_Kingdom)"
+      }
+    ]
+  },
+  "commandos": {
+    "text": "They were formed in June 1940, when Churchill asked for troops who could raid the coast of occupied Europe. The name comes from the Boer commandos, whose way was to strike quickly and be gone.",
+    "sources": [
+      {
+        "name": "Commandos (United Kingdom), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Commandos_(United_Kingdom)"
+      }
+    ]
+  },
+  "operation-dynamo": {
+    "text": "Large ships could not reach the shallow beaches of Dunkirk, so small boats were collected all around the coast. The smallest, the fishing boat Tamzine, was less than five metres long and is now in the Imperial War Museum.",
+    "sources": [
+      {
+        "name": "Little Ships of Dunkirk, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Little_Ships_of_Dunkirk"
+      }
+    ]
+  },
+  "spitfire-squadron": {
+    "text": "In the Battle of Britain there were more Hurricanes, and they flew more sorties, but people fell in love with the Spitfire. It was the only British fighter built all through the war.",
+    "sources": [
+      {
+        "name": "Supermarine Spitfire, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Supermarine_Spitfire"
+      }
+    ]
+  },
+  "desert-rats": {
+    "text": "The 7th Armoured Division took its nickname from the animal on its badge, the jerboa, a small jumping rodent of the desert. It was formed in Egypt in 1938, and in July 1945 it was in the victory parade in Berlin.",
+    "sources": [
+      {
+        "name": "7th Armoured Division (United Kingdom), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/7th_Armoured_Division_(United_Kingdom)"
+      }
+    ]
+  },
+  "matilda-ii": {
+    "text": "The Matilda was slow but so heavily armoured that in 1940 and 1941 it was called “Queen of the Desert”. No other British tank served from the first day of the war to the last.",
+    "sources": [
+      {
+        "name": "Matilda II, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Matilda_II"
+      }
+    ]
+  },
+  "their-finest-hour": {
+    "text": "On 18 June 1940, after France had asked for an armistice, Churchill told Parliament what he expected: that the Battle of Britain was about to begin. The speech is named after its last words.",
+    "sources": [
+      {
+        "name": "This was their finest hour, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/This_was_their_finest_hour"
+      }
+    ]
+  },
+  "bletchley-park": {
+    "text": "Codebreakers at this country house read German messages sent with the Enigma machine, building on what Polish mathematicians had found out before the war. Three quarters of those who worked there were women.",
+    "sources": [
+      {
+        "name": "Bletchley Park, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Bletchley_Park"
+      }
+    ]
+  },
+  "lancaster-bomber": {
+    "text": "The main aircraft of Britain's bombing by night, which was also aimed at the people of Germany's cities and is still disputed. Of the 125,000 men who flew with Bomber Command, 55,573 were killed.",
+    "sources": [
+      {
+        "name": "Avro Lancaster, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Avro_Lancaster"
+      },
+      {
+        "name": "RAF Bomber Command, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/RAF_Bomber_Command"
+      }
+    ]
+  },
+  "hms-warspite": {
+    "text": "No other ship of the Royal Navy has earned as many battle honours. She fought at Jutland in 1916, at Narvik in 1940 and off Normandy in 1944, and in 1940 hit an Italian battleship from about 24 km away.",
+    "sources": [
+      {
+        "name": "HMS Warspite (03), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/HMS_Warspite_(03)"
+      }
+    ]
+  },
+  "armored-car": {
+    "text": "The Sd.Kfz. 222 was the German army's standard light armoured car. It scouted ahead of the tank divisions, and did well where there were good roads, as in western Europe.",
+    "sources": [
+      {
+        "name": "Leichter Panzerspähwagen, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Leichter_Panzersp%C3%A4hwagen"
+      }
+    ]
+  },
+  "panzergrenadiers": {
+    "text": "The infantry of the German tank divisions got this name in 1942. They were meant to ride in armoured half-tracks, but in September 1943 only 26 of 226 battalions had them. The others rode in trucks.",
+    "sources": [
+      {
+        "name": "Panzergrenadier, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Panzergrenadier"
+      }
+    ]
+  },
+  "captured-fuel": {
+    "text": "When Rommel took Tobruk in June 1942, his army captured 1,400 tons of petrol, 5,000 tons of food and more than 1,000 vehicles that still ran.",
+    "sources": [
+      {
+        "name": "Battle of Gazala, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Battle_of_Gazala"
+      }
+    ]
+  },
+  "devils-gardens": {
+    "text": "This was Rommel's name for the belts of mines and barbed wire in front of his army at El Alamein. About 3 million mines were laid there, and most are still in the ground.",
+    "sources": [
+      {
+        "name": "Devil's gardens, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Devil's_gardens"
+      }
+    ]
+  },
+  "panzer-iii": {
+    "text": "The Panzer III was built to fight other tanks. A crew with a commander who did nothing but command was one of its strengths. But its turret was too small for a gun that could stop the Soviet T-34.",
+    "sources": [
+      {
+        "name": "Panzer III, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Panzer_III"
+      }
+    ]
+  },
+  "relentless-advance": {
+    "text": "In May 1940 Rommel's 7th Panzer Division moved so fast that at times neither the enemy nor its own high command knew where it was. People called it the Ghost Division.",
+    "sources": [
+      {
+        "name": "Erwin Rommel, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Erwin_Rommel"
+      }
+    ]
+  },
+  "88-mm-gun": {
+    "text": "The 88 was built to shoot down aircraft, but its shells could go through 84 mm of armour from two kilometres away. In the desert Rommel let his tanks pretend to flee, and drew the British after them in front of these guns.",
+    "sources": [
+      {
+        "name": "8.8 cm Flak 18/36/37/41, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/8.8_cm_Flak_18/36/37/41"
+      }
+    ]
+  },
+  "stuka": {
+    "text": "Some Stukas had sirens on their landing gear to frighten the people below. In the Battle of Britain the aircraft proved too slow and too lightly armed to be sent out without fighters.",
+    "sources": [
+      {
+        "name": "Junkers Ju 87, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Junkers_Ju_87"
+      }
+    ]
+  },
+  "afrika-korps": {
+    "text": "Hitler sent it to Libya in February 1941 to help the Italian army, which had just been routed. It fought in Africa for more than two years, until it surrendered in May 1943.",
+    "sources": [
+      {
+        "name": "Afrika Korps, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Afrika_Korps"
+      }
+    ]
+  },
+  "tiger-i": {
+    "text": "Its gun came from the feared 88. But according to its own handbook every Tiger took 300,000 hours of work, and only 1,347 were ever built.",
+    "sources": [
+      {
+        "name": "Tiger I, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Tiger_I"
+      }
+    ]
+  },
+  "war-bonds": {
+    "text": "Americans lent their government the money for the war by buying bonds. 85 million people bought them, for about 185 billion dollars in all. Film stars held rallies, and children could collect savings stamps.",
+    "sources": [
+      {
+        "name": "War bond, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/War_bond"
+      }
+    ]
+  },
+  "production-line": {
+    "text": "Near Detroit, Ford built the Willow Run bomber plant with an assembly line more than a mile long. 42,500 people worked there, building B-24 bombers.",
+    "sources": [
+      {
+        "name": "Willow Run, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Willow_Run"
+      }
+    ]
+  },
+  "liberty-ship": {
+    "text": "Eighteen American shipyards built 2,710 of these cargo ships between 1941 and 1945. The first took about 230 days each. By 1943 it was 39, with many women among the workers.",
+    "sources": [
+      {
+        "name": "Liberty ship, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Liberty_ship"
+      }
+    ]
+  },
+  "m4-sherman": {
+    "text": "The Sherman was reliable and easy to build: 49,324 were made, more than of any other American tank of the war. It first fought with the British, at El Alamein in October 1942.",
+    "sources": [
+      {
+        "name": "M4 Sherman, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/M4_Sherman"
+      }
+    ]
+  },
+  "p-51-mustang": {
+    "text": "The Mustang was designed for Britain, and the first one was ready 102 days after the order. Later a British engine made it fast at great heights as well, and it could go with the bombers deep into Germany.",
+    "sources": [
+      {
+        "name": "North American P-51 Mustang, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang"
+      }
+    ]
+  },
+  "101st-airborne": {
+    "text": "The 101st landed by parachute and glider in the night before D-Day. That September it fought to hold a road and its bridges in the Netherlands, and in December it was surrounded at Bastogne.",
+    "sources": [
+      {
+        "name": "101st Airborne Division, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/101st_Airborne_Division"
+      }
+    ]
+  },
+  "us-marines": {
+    "text": "On Iwo Jima in 1945, six Navajo code talkers worked around the clock for the first two days, sending messages in their own language. Their signal officer said that without the Navajos the Marines would never have taken the island.",
+    "sources": [
+      {
+        "name": "Battle of Iwo Jima, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Battle_of_Iwo_Jima"
+      }
+    ]
+  },
+  "b-17-flying-fortress": {
+    "text": "B-17s bombed by day, in close formation. Over Schweinfurt on 14 October 1943, about 650 of the 2,900 men did not come back. Raids deep into Germany stopped until there were fighters that could go all the way with them.",
+    "sources": [
+      {
+        "name": "Boeing B-17 Flying Fortress, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Boeing_B-17_Flying_Fortress"
+      }
+    ]
+  },
+  "operation-overlord": {
+    "text": "The largest landing from the sea in history. On 6 June 1944 eight navies brought 6,939 ships and boats to Normandy, more than 4,000 of them landing craft.",
+    "sources": [
+      {
+        "name": "Normandy landings, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Normandy_landings"
+      }
+    ]
+  },
+  "uss-enterprise": {
+    "text": "The most decorated American ship of the war, with 20 battle stars. Three times Japan announced that she had been sunk, so she was called “the Grey Ghost”.",
+    "sources": [
+      {
+        "name": "USS Enterprise (CV-6), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/USS_Enterprise_(CV-6)"
+      }
+    ]
+  },
+  "conscript-squad": {
+    "text": "The Red Army had 4.8 million soldiers when Germany attacked, and called up more than 29 million after that. By the official count 8.7 million of them died.",
+    "sources": [
+      {
+        "name": "Red Army, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Red_Army"
+      },
+      {
+        "name": "World War II casualties of the Soviet Union, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/World_War_II_casualties_of_the_Soviet_Union"
+      }
+    ]
+  },
+  "partisans": {
+    "text": "By the end of 1943 Soviet partisans held about 60 percent of Belarus, behind the German front. They attacked the railways, and destroyed hundreds of engines and thousands of cars.",
+    "sources": [
+      {
+        "name": "Soviet partisans, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Soviet_partisans"
+      }
+    ]
+  },
+  "ura": {
+    "text": "“Ura!” was the battle cry of the Russian Empire's army, then of the Red Army, and is still heard in several countries of eastern Europe. It may go back to a word of the Turkic peoples of the steppe.",
+    "sources": [
+      {
+        "name": "Battle cry, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Battle_cry"
+      }
+    ]
+  },
+  "night-witches": {
+    "text": "The women of the 588th Night Bomber Regiment flew more than 23,000 sorties in old wood and canvas biplanes. Near the target they let the engine idle and glided in, with only the sound of the wind.",
+    "sources": [
+      {
+        "name": "Night Witches, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Night_Witches"
+      }
+    ]
+  },
+  "t-34": {
+    "text": "The most-produced tank of the war. When the Germans came close in 1941, whole tank factories were moved east to the Urals. No tank was lost in greater numbers either: 44,900 were destroyed or damaged.",
+    "sources": [
+      {
+        "name": "T-34, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/T-34"
+      }
+    ]
+  },
+  "siberian-reserves": {
+    "text": "In the autumn of 1941 Moscow was in danger, and the Red Army brought troops there from Siberia and the Far East. On 5 December it began to push the Germans back.",
+    "sources": [
+      {
+        "name": "Battle of Moscow, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Battle_of_Moscow"
+      }
+    ]
+  },
+  "katyusha-battery": {
+    "text": "The rocket launchers were top secret, so soldiers named them after a popular song about a woman whose beloved is away at war. The Germans feared their howl and called them “Stalin's organ”.",
+    "sources": [
+      {
+        "name": "Katyusha rocket launcher, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Katyusha_rocket_launcher"
+      }
+    ]
+  },
+  "shock-army": {
+    "text": "The shock armies were given more guns and tanks than others, to break through where the enemy was strongest. Soldiers of the 3rd Shock Army raised the red flag over the Reichstag in Berlin in 1945.",
+    "sources": [
+      {
+        "name": "3rd Shock Army, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/3rd_Shock_Army"
+      }
+    ]
+  },
+  "operation-bagration": {
+    "text": "On 22 June 1944 the Red Army attacked in Byelorussia. Within two months it destroyed 28 German divisions, about 450,000 men: the largest defeat in German military history.",
+    "sources": [
+      {
+        "name": "Operation Bagration, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Operation_Bagration"
+      }
+    ]
+  },
+  "pavlovs-house": {
+    "text": "A block of flats in Stalingrad, named after Sergeant Yakov Pavlov, who led the men that took it. They held it for about 60 days in the autumn of 1942, with civilians sheltering in the basement.",
+    "sources": [
+      {
+        "name": "Pavlov's House, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Pavlov's_House"
+      }
+    ]
+  },
+  "a6m-zero": {
+    "text": "When it was new, the Zero was the best carrier fighter in the world: agile, fast, and able to fly very far. It paid for that with no armour for the pilot and fuel tanks that burned easily.",
+    "sources": [
+      {
+        "name": "Mitsubishi A6M Zero, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+      }
+    ]
+  },
+  "long-lance-torpedo": {
+    "text": "This torpedo ran on pure oxygen instead of air, which took it further than any other and left few bubbles to see. The name “Long Lance” was given to it only after the war, by an American historian.",
+    "sources": [
+      {
+        "name": "Type 93 torpedo, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Type_93_torpedo"
+      }
+    ]
+  },
+  "night-action": {
+    "text": "Off Savo Island in August 1942, Japanese cruisers surprised the Allied ships in the dark. Three American cruisers and an Australian one were lost, one of the worst defeats the US Navy ever had.",
+    "sources": [
+      {
+        "name": "Battle of Savo Island, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Battle_of_Savo_Island"
+      }
+    ]
+  },
+  "kate-torpedo-bomber": {
+    "text": "“Kate” was the Allied name for the Nakajima B5N, Japan's standard torpedo bomber. 144 of them attacked Pearl Harbor, and a bomb from one of them is said to have sunk the battleship Arizona.",
+    "sources": [
+      {
+        "name": "Nakajima B5N, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+      }
+    ]
+  },
+  "submarine-i-19": {
+    "text": "On 15 September 1942 the I-19 fired six torpedoes at once. They sank the carrier Wasp and the destroyer O'Brien and damaged the battleship North Carolina.",
+    "sources": [
+      {
+        "name": "Japanese submarine I-19, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Japanese_submarine_I-19"
+      }
+    ]
+  },
+  "yukikaze": {
+    "text": "The only ship of her class to survive the war. She fought at Midway, Guadalcanal and Leyte Gulf without major damage, and after the war served in the navy of the Republic of China until 1966.",
+    "sources": [
+      {
+        "name": "Japanese destroyer Yukikaze (1939), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Yukikaze_(1939)"
+      }
+    ]
+  },
+  "decisive-battle": {
+    "text": "After its victory at Tsushima, Japan's navy planned to win a war in one great battle at sea. Yamamoto thought such a battle was not likely to come, and that aircraft would decide instead.",
+    "sources": [
+      {
+        "name": "Kantai Kessen, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Kantai_Kessen"
+      }
+    ]
+  },
+  "dawn-raid": {
+    "text": "The attack on Pearl Harbor began at 7:48 on a Sunday morning, 7 December 1941. 353 aircraft from six carriers came in two waves, and after ninety minutes it was over.",
+    "sources": [
+      {
+        "name": "Attack on Pearl Harbor, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Attack_on_Pearl_Harbor"
+      }
+    ]
+  },
+  "carrier-akagi": {
+    "text": "She was begun as a battlecruiser and became a carrier when a treaty limited big warships. She led the attack on Pearl Harbor, and was lost at Midway six months later. Her wreck was found in 2019.",
+    "sources": [
+      {
+        "name": "Japanese aircraft carrier Akagi, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Akagi"
+      }
+    ]
+  },
+  "yamato": {
+    "text": "Yamato and her sister Musashi were the heaviest battleships ever built, with the largest guns. In April 1945 she was sent to Okinawa with no plan for her return. Aircraft sank her on the way, and most of her crew died.",
+    "sources": [
+      {
+        "name": "Japanese battleship Yamato, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato"
+      }
+    ]
+  },
+  "ski-patrol": {
+    "text": "Finnish soldiers were good skiers, and their white capes made them almost invisible in the snow. The Soviet troops were not used to skis, had to keep to the roads and got white suits only in late January 1940.",
+    "sources": [
+      {
+        "name": "Winter War, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Winter_War"
+      }
+    ]
+  },
+  "molotov-cocktail": {
+    "text": "Molotov, the Soviet foreign minister, claimed that his bombers were dropping food on Finland. So the Finns called the bombs his bread baskets, and their own fire bottles “a drink to go with” the food.",
+    "sources": [
+      {
+        "name": "Molotov cocktail, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Molotov_cocktail"
+      }
+    ]
+  },
+  "lotta-svard-medics": {
+    "text": "The Lottas were volunteers who worked in hospitals and at air raid posts, 242,000 of them by 1944. They were named after a soldier's wife in a poem, who stayed on the battlefield to care for the wounded.",
+    "sources": [
+      {
+        "name": "Lotta Svärd, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Lotta_Sv%C3%A4rd"
+      }
+    ]
+  },
+  "mannerheim-line": {
+    "text": "Soviet propaganda called it stronger than the famous Maginot Line in France. In truth it was mostly trenches and obstacles, many of them made from fallen trees and boulders, and it had few large bunkers.",
+    "sources": [
+      {
+        "name": "Mannerheim Line, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mannerheim_Line"
+      }
+    ]
+  },
+  "sissi-rangers": {
+    "text": "Sissi is an old Finnish word for a partisan. Small groups got behind the enemy lines, or stayed behind when the army moved back, to watch, raid and lay ambushes.",
+    "sources": [
+      {
+        "name": "Sissi (Finnish light infantry), Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Sissi_(Finnish_light_infantry)"
+      }
+    ]
+  },
+  "motti-tactics": {
+    "text": "A motti is a cubic metre of firewood. In the Winter War it became the word for a cut-off part of a Soviet column. The Finns had few heavy guns and often did not attack one directly, but the men inside froze and starved.",
+    "sources": [
+      {
+        "name": "Winter War, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Winter_War"
+      }
+    ]
+  },
+  "brewster-squadron": {
+    "text": "The Brewster was already out of date when the United States entered the war. American pilots at Midway called it a “flying coffin”. Finnish pilots flew it for years with great success, and 36 of them became aces.",
+    "sources": [
+      {
+        "name": "Brewster F2A Buffalo, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Brewster_F2A_Buffalo"
+      }
+    ]
+  },
+  "captured-t-26": {
+    "text": "The T-26 was a Soviet tank with thin armour, which even an anti-tank rifle could get through. The Finnish army used those it had captured, and some were kept until 1961.",
+    "sources": [
+      {
+        "name": "T-26, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/T-26"
+      }
+    ]
+  },
+  "deep-winter": {
+    "text": "The winter of 1939 was one of the coldest: on 16 January 1940 it was 43 degrees below zero on the Karelian Isthmus. Some Soviet units had a tenth of their men frostbitten before they had even crossed the border.",
+    "sources": [
+      {
+        "name": "Winter War, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Winter_War"
+      }
+    ]
+  },
+  "simo-hayha": {
+    "text": "A farmer who loved hunting and skiing. He is believed to have killed more than 500 enemy soldiers in the Winter War. In his private memoir he called the count his “sin list”.",
+    "sources": [
+      {
+        "name": "Simo Häyhä, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Simo_H%C3%A4yh%C3%A4"
+      }
+    ]
+  },
+  "conscript": {
+    "text": "About 800,000 women served in the Red Army. Most worked as medics, but there were also women who were pilots, snipers, machine gunners and tank crew.",
+    "sources": [
+      {
+        "name": "Soviet women in World War II, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Soviet_women_in_World_War_II"
+      }
+    ]
+  },
+  "gi-squad": {
+    "text": "“G.I.” was first written in US Army papers for things made of galvanized iron. In time it came to mean anything from the army, and then the soldiers themselves.",
+    "sources": [
+      {
+        "name": "G.I., Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/G.I."
+      }
+    ]
+  },
+  "reserve-crate": {
+    "text": "The K-ration was three boxes for a day in combat: breakfast, dinner and supper. The scientist Ancel Keys picked the food for the first ones in a supermarket.",
+    "sources": [
+      {
+        "name": "K-ration, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/K-ration"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 /** Finds mistakes in the cards, leaders and decks that no type can catch, because they are read from JSON. */
 import { deckProblems, type Ability, type Aura, type Card, type Condition, type Content, type Duration, type Effect, type Reach, type TypeGroup, type UnitType } from '../engine';
-import type { Deck } from './index';
+import type { Deck, Source } from './index';
 import { KEYWORDS, TYPE_NAMES } from './keywords';
 
 const TYPES: UnitType[] = ['infantry', 'tank', 'artillery', 'air', 'naval'];
@@ -138,3 +138,21 @@ export function contentProblems(content: Content, decks: Record<string, Deck> = 
   for (const [leader, deck] of Object.entries(decks)) problems.push(...deckProblems(deck.cards, leader, content).map((p) => `${deck.name}: ${p}`));
   return problems;
 }
+
+/** More than this is a paragraph, and nobody reads a paragraph in the middle of a game. */
+const LONGEST_CARD_NOTE = 270;
+
+/** Every card has a short note on the history behind it, and every note says where it was checked. */
+export function noteProblems(notes: Record<string, { text: string; sources: Source[] }>, content: Content): string[] {
+  const problems = Object.keys(content.cards).filter((id) => !notes[id]).map((id) => `${id}: has no note`);
+  for (const [id, { text, sources }] of Object.entries(notes)) {
+    if (!content.cards[id]) problems.push(`${id}: a note, but no such card`);
+    if (text.length < 60 || text.length > LONGEST_CARD_NOTE || !/[.!?”]$/.test(text)) problems.push(`${id}: its note has ${text.length} letters, or no end`);
+    if (sources.length === 0) problems.push(`${id}: its note has no source`);
+    problems.push(...sourceProblems(sources).map((problem) => `${id}: ${problem}`));
+  }
+  return problems;
+}
+
+/** A source needs a name, and an address that is written so that a browser can open it. */
+export const sourceProblems = (sources: Source[]): string[] => sources.filter(({ name, url }) => !name || !/^https:\/\/[\w.-]+\/\S+$/.test(url)).map(({ name }) => `source "${name}" has no address`);

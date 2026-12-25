@@ -227,42 +227,16 @@ own cards may go up to 2 over, because they are the reason to pick that leader.
 
 ## Checks on the history
 
-### Cards, still to check
+Every card has a short note in `src/content/notes.json`, shown when you look at it closely, and every note names the page it was
+checked against. The leaders' biographies and the notes on the campaign battles have their sources in `biographies.json` and
+`campaigns.json`, and the game shows those too. The biographies were checked on 22 and 23 December 2026 and the cards on
+24 December 2026, nearly all against Wikipedia. The tests make sure that no card, leader or battle is without a source.
 
-The card names come from general knowledge and must be checked against a source before release (milestone 10). Points to
-look at first:
+What was decided along the way:
 
-- **Night Witches** were the Soviet 588th Night Bomber Regiment, which flew light biplanes.
-- **Devil's Gardens** were the minefields in front of El Alamein.
-- **Captured T-26:** Finland used many tanks captured from the Red Army.
-- **Yukikaze** was a destroyer known for surviving nearly every major battle it fought in.
-- **P-51 Mustang** and other late-war equipment arrived after some of the leaders' famous battles. The set covers the whole
-  war, so this is allowed.
+- **Units and leaders do not have to be from the same year.** The P-51 Mustang and other late equipment came after some of the
+  leaders' famous battles. The set covers the whole war, so this is allowed.
 - **Suicide attacks** are left out. They began in late 1944, after Yamamoto's death, and make poor material for a game.
-
-### Sources for the biographies
-
-The leaders' biographies in the game (`src/content/biographies.json`) were compared with these pages on 22 December 2026:
-
-- **Winston Churchill:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Winston_Churchill); the speech of 4 June 1940,
-  [Hansard](https://api.parliament.uk/historic-hansard/commons/1940/jun/04/war-situation); how many died in the Bengal
-  famine, [Wikipedia](https://en.wikipedia.org/wiki/Bengal_famine_of_1943)
-- **Erwin Rommel:** his life, death and place under Hitler,
-  [US Holocaust Memorial Museum](https://encyclopedia.ushmm.org/content/en/article/erwin-rommel) and
-  [Wikipedia](https://en.wikipedia.org/wiki/Erwin_Rommel); how the "good German" picture was made,
-  [Wikipedia](https://en.wikipedia.org/wiki/Rommel_myth)
-
-And these on 23 December 2026:
-
-- **Franklin D. Roosevelt:** his life and the criticism over refugees,
-  [Wikipedia](https://en.wikipedia.org/wiki/Franklin_D._Roosevelt); what was sent to whom,
-  [Wikipedia](https://en.wikipedia.org/wiki/Lend-Lease); the camps,
-  [Wikipedia](https://en.wikipedia.org/wiki/Internment_of_Japanese_Americans)
-- **Georgy Zhukov:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Georgy_Zhukov); the losses,
-  [Wikipedia](https://en.wikipedia.org/wiki/Operation_Mars)
-- **Isoroku Yamamoto:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Isoroku_Yamamoto); how many were killed,
-  [Wikipedia](https://en.wikipedia.org/wiki/Attack_on_Pearl_Harbor)
-- **Gustaf Mannerheim:** his life, [Wikipedia](https://en.wikipedia.org/wiki/Carl_Gustaf_Emil_Mannerheim); the prisoners of
-  1918, [Wikipedia](https://en.wikipedia.org/wiki/Finnish_Civil_War); the land given up,
-  [Wikipedia](https://en.wikipedia.org/wiki/Winter_War); the camps in the east,
-  [Wikipedia](https://en.wikipedia.org/wiki/East_Karelian_concentration_camps)
+- **A common card tells one country's story,** since a note about all of them would say nothing. Together the common cards cover
+  both sides.
+- **Notes leave out what the sources disagree on,** or say that it is disputed.

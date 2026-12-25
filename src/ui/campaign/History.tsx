@@ -1,4 +1,5 @@
 import type { CampaignBattle } from '../../content/campaigns';
+import { Sources } from '../Sources';
 
 /** What really happened, and where to read more. */
 export function History({ battle: { note, sources } }: { battle: CampaignBattle }) {
@@ -6,15 +7,7 @@ export function History({ battle: { note, sources } }: { battle: CampaignBattle 
     <section aria-label="What really happened" className="history">
       <h3>What really happened</h3>
       <p>{note}</p>
-      <p className="sources">
-        {sources.length === 1 ? 'Source: ' : 'Sources: '}
-        {sources.map(({ name, url }, i) => (
-          <span key={url}>
-            {i > 0 && '; '}
-            <a href={url} target="_blank" rel="noreferrer">{name}</a>
-          </span>
-        ))}
-      </p>
+      <Sources of={sources} />
     </section>
   );
 }

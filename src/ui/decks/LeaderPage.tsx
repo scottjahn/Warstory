@@ -8,6 +8,7 @@ import { Dialog } from '../battle/Dialog';
 import { CopyText } from '../CopyText';
 import { Portrait } from '../Portrait';
 import { PasteCode } from '../PasteCode';
+import { Sources } from '../Sources';
 
 const SIDES: Record<Leader['side'], string> = { allies: 'Allies', axis: 'Axis', coBelligerent: 'Co-belligerent' };
 const { deckSize } = content.rules;
@@ -16,7 +17,7 @@ const { deckSize } = content.rules;
 export function LeaderPage({ leader, decks, box }: { leader: string; decks: SavedDeck[]; box: DeckBox }) {
   const [sheet, setSheet] = useState<'starter' | 'code' | null>(null);
   const { name, nation, side, directive } = content.leaders[leader];
-  const { years, role, style, text } = biographies[leader];
+  const { years, role, style, text, sources } = biographies[leader];
   const mine = decks.filter((deck) => deck.leader === leader);
   // The campaign leads here too.
   const home = cameFrom().startsWith('#campaign/') ? cameFrom() : '';
@@ -75,6 +76,7 @@ export function LeaderPage({ leader, decks, box }: { leader: string; decks: Save
         <h2>Biography</h2>
         <p><b>{role}</b></p>
         {text.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        <Sources of={sources} />
       </section>
 
       {sheet === 'starter' && <StarterSheet leader={leader} onClose={() => setSheet(null)} onCopy={() => build(starterDecks[leader].cards, starterDecks[leader].name)} />}

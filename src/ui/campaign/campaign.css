@@ -79,8 +79,7 @@
   box-shadow: 0 0 0 3px var(--go);
 }
 
-.campaign-page h3,
-.history h3 {
+.campaign-page h3 {
   margin: 0;
   font-size: 1.0625rem;
   font-weight: 700;
@@ -99,17 +98,6 @@
   padding: 0.4rem 0.6rem;
   border-left: 0.3rem solid var(--signal);
   background: var(--ground-2);
-}
-.history a {
-  color: var(--go);
-}
-.history .sources {
-  font-size: 0.9375rem;
-}
-.result .history {
-  display: grid;
-  gap: 0.3rem;
-  text-align: left;
 }
 
 .wars {

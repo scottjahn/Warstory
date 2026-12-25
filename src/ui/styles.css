@@ -260,6 +260,15 @@ button small {
     font-size: 2.6rem;
   }
 }
+/* Where a piece of history was checked */
+p.sources {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+p.sources a {
+  color: var(--go);
+}
+
 @media (max-width: 310px) {
   .leaders {
     grid-template-columns: 1fr !important;

@@ -4,6 +4,7 @@ import cards from './cards.json';
 import numbers from './codeNumbers.json';
 import decks from './decks.json';
 import leaders from './leaders.json';
+import cardNotes from './notes.json';
 import rules from './rules.json';
 
 const byId = <T extends { id: string }>(items: T[]): Record<string, T> => {
@@ -20,15 +21,25 @@ export const content: Content = {
   leaders: byId(leaders as unknown as Leader[]),
 };
 
-/** Who a leader was, for their page in the game. Every fact is checked; `CARDS.md` lists the sources. */
+/** Where a fact was checked. */
+export interface Source {
+  name: string;
+  url: string;
+}
+
+/** Who a leader was, for their page in the game. Every fact is in its sources. */
 export interface Biography {
   years: string;
   role: string;
   /** How they play, in a sentence. */
   style: string;
   text: string[];
+  sources: Source[];
 }
 export const biographies: Record<string, Biography> = lives;
+
+/** The history behind each card, in a sentence or two. Every fact is in its sources. */
+export const notes: Record<string, { text: string; sources: Source[] }> = cardNotes;
 
 /**
  * The number of a leader, card or campaign battle in a code is its place in these lists. New ones go at the end, and

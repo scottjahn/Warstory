@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { content } from '../../src/content';
+import { content, notes } from '../../src/content';
 import { BENCH_CASES, benchGame } from '../../src/game/bench';
 import { readGame, replay } from '../../src/game/record';
 import { loadBattle, saveBattle } from '../../src/game/saves';
@@ -325,6 +325,9 @@ describe('keywords and conditions', () => {
     press(/^About Mortar Team$/);
     const words = () => [...screen.getByRole('dialog').querySelectorAll('dt')].map((el) => el.textContent);
     expect(words()).toEqual(['Deploy', 'Suppressed']);
+    const history = within(screen.getByRole('dialog')).getByRole('region', { name: 'History' });
+    expect(history.textContent).toContain(notes['mortar-team'].text);
+    expect(within(history).getByRole('link').getAttribute('href')).toMatch(/^https:/);
     press(/^Close$/);
     press(/^Your Afrika Korps/);
     expect(desk().textContent).toContain('Your other units have +1 Strength.');

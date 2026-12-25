@@ -1,6 +1,7 @@
 /** Finds mistakes in the campaigns that no type can catch, because they are read from JSON. */
 import { deckProblems, type Content, type SideRules } from '../engine';
 import { enemySetup, mapSize, onMap, rulesInWords, type Campaign, type CampaignBattle } from './campaigns';
+import { sourceProblems } from './check';
 import { KEYWORDS, TYPE_NAMES } from './keywords';
 
 /** Every rule a side can have. A name that is not here would do nothing at all. */
@@ -52,7 +53,7 @@ function battleProblems(battle: CampaignBattle, { map }: Campaign, content: Cont
   if (scene.length < 1 || scene.length > 3 || scene.join(' ').length > LONGEST_SCENE) problems.push(`its scene has ${scene.length} paragraphs and ${scene.join(' ').length} letters`);
   if (!note || note.length > LONGEST_NOTE) problems.push(`its note has ${note.length} letters`);
   if (sources.length === 0) problems.push('its note has no source');
-  for (const { name, url } of sources) if (!name || !url.startsWith('https://')) problems.push(`source "${name}" has no address`);
+  problems.push(...sourceProblems(sources));
   const { width, height } = mapSize(map);
   const margin = (APART / 2) * (width / SCREEN);
   for (const [what, spot, edge] of [['place', place, 0], ['button', badge, margin]] as const) {

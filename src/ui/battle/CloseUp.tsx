@@ -1,8 +1,9 @@
-import { content } from '../../content';
+import { content, notes } from '../../content';
 import { TERMS, termsOn } from '../../content/keywords';
 import { isSuppressed, unitCard, unitStats, type Card, type Unit } from '../../engine';
 import { termIcon } from '../icons';
 import { Portrait } from '../Portrait';
+import { Sources } from '../Sources';
 import { FullCard } from './cards';
 import { Dialog } from './Dialog';
 
@@ -38,7 +39,7 @@ export function CloseUp({ look, onClose }: { look: Look; onClose: () => void }) 
   return (
     <Dialog label={card.name} className="close-up" onClose={onClose}>
       <FullCard card={card} cost={'cost' in look ? look.cost : undefined} />
-      <div>
+      <div className="about">
         {changed && <p>{`Now ${now.strength} Strength and ${now.toughness} of ${now.maxToughness} Toughness.`}</p>}
         <dl>
           {terms.map((term) => (
@@ -51,8 +52,14 @@ export function CloseUp({ look, onClose }: { look: Look; onClose: () => void }) 
             </div>
           ))}
         </dl>
-        <button type="button" className="primary" onClick={onClose}>Close</button>
+        {notes[card.id] && (
+          <section aria-label="History" className="history">
+            <p>{notes[card.id].text}</p>
+            <Sources of={notes[card.id].sources} />
+          </section>
+        )}
       </div>
+      <button type="button" className="primary" onClick={onClose}>Close</button>
     </Dialog>
   );
 }

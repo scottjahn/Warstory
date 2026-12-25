@@ -1,6 +1,7 @@
 /** Decks the player builds: what fits in them, the codes they travel in, and how they are kept. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { biographies, codeNumbers, content, starterDecks } from '../src/content';
+import { sourceProblems } from '../src/content/check';
 import { canAdd, canUse, copiesAllowed, deckProblems, nextInt, seedRng } from '../src/engine';
 import { deckCode, deckText, readDeckCode } from '../src/game/deckCode';
 import { chosenDeck, deckBox, freeName, NAME_LENGTH, type SavedDeck } from '../src/game/decks';
@@ -240,14 +241,13 @@ describe('a leader', () => {
 });
 
 describe('biographies', () => {
-  it('there is one for every leader, with sources in CARDS.md', async () => {
-    const { readFileSync } = await import('node:fs');
-    const sources = readFileSync('CARDS.md', 'utf8').split('### Sources for the biographies')[1] ?? '';
+  it('there is one for every leader, with sources', () => {
     expect(Object.keys(biographies).sort()).toEqual([...leaders].sort());
-    for (const [leader, { years, role, style, text }] of Object.entries(biographies)) {
+    for (const [leader, { years, role, style, text, sources }] of Object.entries(biographies)) {
       expect(years).toMatch(/^\d{4}–\d{4}$/);
       expect([role, style, ...text].every((part) => part.length > 20)).toBe(true);
-      expect(sources, leader).toContain(content.leaders[leader].name);
+      expect(sources.length, leader).toBeGreaterThan(0);
+      expect(sourceProblems(sources), leader).toEqual([]);
     }
   });
 });

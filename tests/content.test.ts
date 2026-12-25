@@ -1,8 +1,8 @@
 /** The real cards, leaders and decks: well formed, as printed in CARDS.md, and each does what its text says. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { content, starterDecks } from '../src/content';
-import { contentProblems } from '../src/content/check';
+import { content, notes, starterDecks } from '../src/content';
+import { contentProblems, noteProblems } from '../src/content/check';
 import { KEYWORDS, TERMS, termsOn } from '../src/content/keywords';
 import { costOf, legalCommands, unitStats, viewFor, type Card, type Content, type GameState, type OperationCard, type UnitCard } from '../src/engine';
 import { actWith, refusal, table, type Side } from './fixture';
@@ -54,6 +54,22 @@ describe('the content checker', () => {
     const [first, ...rest] = starterDecks.rommel.cards;
     expect(contentProblems(content, { rommel: { name: 'Short', cards: rest } })).toEqual(['Short: A deck has 30 cards; this one has 29.']);
     expect(contentProblems(content, { churchill: { name: 'Stolen', cards: [first, ...starterDecks.churchill.cards.slice(1)] } }).join()).toContain('cannot use');
+  });
+});
+
+describe('the notes on the history behind the cards', () => {
+  it('there is one for every card, with a source', () => {
+    expect(noteProblems(notes, content)).toEqual([]);
+  });
+
+  it('finds what is wrong with one', () => {
+    const { conscript, ...rest } = notes;
+    const wrong = (change: Partial<typeof conscript>) => noteProblems({ ...rest, conscript: { ...conscript, ...change } }, content).join();
+    expect(noteProblems(rest, content)).toEqual(['conscript: has no note']);
+    expect(wrong({ text: 'Short.' })).toContain('its note has 6 letters');
+    expect(wrong({ sources: [] })).toContain('no source');
+    expect(wrong({ sources: [{ name: 'A book', url: 'somewhere' }] })).toContain('no address');
+    expect(noteProblems({ ...notes, dragon: conscript }, content)).toEqual(['dragon: a note, but no such card']);
   });
 });
 

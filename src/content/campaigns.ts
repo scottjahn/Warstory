@@ -1,6 +1,7 @@
 /** The campaigns: battles from each leader's war, each with rules of its own. You always sit in seat 0. */
 import type { BattleRules, Content, PlayerSetup, Seat, SideRules, TypeGroup } from '../engine';
 import data from './campaigns.json';
+import type { Source } from './index';
 import { KEYWORDS, TYPE_NAMES } from './keywords';
 
 /** Degrees north and east. */
@@ -19,7 +20,7 @@ export interface CampaignBattle {
   enemy: { leader: string; deck: Record<string, number> };
   /** What really happened. Every fact is in one of the sources. */
   note: string;
-  sources: { name: string; url: string }[];
+  sources: Source[];
 }
 
 export interface Campaign {
