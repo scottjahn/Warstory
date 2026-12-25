@@ -318,7 +318,7 @@ falls behind draws fewer pixels, then no shadows, then no ink lines.
 1. Hand it to someone who has never seen it. They finish a game without your help.
 2. Try it on the oldest phone you can find.
 
-*Built 24 December 2026 (0.10.0), and waiting for your tests. It becomes 1.0.0 once they are passed:*
+*Built 24 December 2026 (1.0.0, the first full release), and waiting for your tests:*
 - **Tutorial:** "Learn to play" in the main menu is a real battle with a chosen deal. Each lesson lets you make only the move it is
   about, and then you finish the battle on your own
 - **Pictures:** all 95 cards and the six leaders, drawn by the game's own 3D models with `npm run art`. Each leader's side of
